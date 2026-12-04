@@ -1,8 +1,8 @@
 ---
 titulo: llms.txt
 descricao: Um arquivo na raiz do site que diz às IAs o que existe aqui e onde está a versão em texto.
-data: 2026-12-04
-categoria: Formatos
+data: 2026-12-04T01:00:00-03:00
+categoria: "Práticas e formatos"
 link: https://llmstxt.org
 ---
 

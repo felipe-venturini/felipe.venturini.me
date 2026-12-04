@@ -1,0 +1,93 @@
+---
+import Base from '../../layouts/Base.astro';
+import { publicados } from '../../lib';
+import { CATEGORIAS } from '../../config';
+const itens = await publicados('biblioteca');
+const ordem = (a: any, b: any) => a.data.titulo.localeCompare(b.data.titulo, 'pt-BR');
+const grupos = CATEGORIAS.map((c) => ({ c, id: c.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+  lista: itens.filter((i) => i.data.categoria === c).sort(ordem) })).filter((g) => g.lista.length);
+const dominio = (u: string) => new URL(u).hostname.replace(/^www\./, '');
+---
+<Base titulo="Biblioteca" descricao="As ferramentas, linguagens e práticas que eu uso de verdade para construir com IA, do assistente ao render de vídeo." ghost="B">
+  <div class="pagina__inner pagina__inner--largo">
+    <p class="label reveal">O que eu uso</p>
+    <h1 data-split>Biblioteca</h1>
+    <p class="intro reveal">O que eu uso de verdade, com o que é, como eu uso e onde já usei. São {itens.length} itens, e a lista cresce toda vez que algo novo prova que vale a pena.</p>
+
+    <form class="filtro reveal" role="search" data-filtro hidden onsubmit="return false">
+      <label class="filtro__busca">
+        <span class="label">Buscar</span>
+        <input type="search" name="q" placeholder="Nome, uso ou projeto" autocomplete="off" data-busca />
+      </label>
+      <div class="filtro__cats" role="group" aria-label="Filtrar por categoria">
+        <button type="button" class="filtro__cat" aria-pressed="true" data-cat="" title="Mostrar todos os itens">Todos <span>{itens.length}</span></button>
+        {grupos.map((g) => <button type="button" class="filtro__cat" aria-pressed="false" data-cat={g.id} title={`Mostrar só ${g.c}`}>{g.c} <span>{g.lista.length}</span></button>)}
+      </div>
+      <p class="filtro__vazio" data-vazio hidden>Nada encontrado. Tente outro termo ou volte para <button type="button" data-cat="" class="inline" title="Mostrar todos os itens">todos</button>.</p>
+    </form>
+
+    {grupos.map((g) => (
+      <section class="grupo" id={g.id} data-grupo={g.id}>
+        <h2 class="label reveal">{g.c} <span class="grupo__n">· {g.lista.length}</span></h2>
+        <ul class="lista lista--grade">
+          {g.lista.map((i) => (
+            <li class="reveal" data-item data-busca-texto={[i.data.titulo, i.data.descricao, i.data.categoria, ...(i.data.tags ?? []), i.body ?? ''].join(' ').toLowerCase()}>
+              <div class="cartao cartao--bib">
+                <span class="selo">{g.c}</span>
+                <h3 data-content-type="biblioteca" data-content-id={i.id}><a href={`/biblioteca/${i.id}`} title={`${i.data.titulo}: o que é, como eu uso e onde usei`}>{i.data.titulo}</a></h3>
+                <p>{i.data.descricao}</p>
+                <span class="cartao__links">
+                  <a href={`/biblioteca/${i.id}`} title={`Ver detalhes de ${i.data.titulo}`}>Detalhes</a>
+                  {i.data.link && <a href={i.data.link} title={`Site oficial de ${i.data.titulo} (${dominio(i.data.link)})`}>Site oficial ↗</a>}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<script>
+  // Filtro e busca no navegador. Sem JavaScript, o formulário fica escondido e tudo aparece.
+  const form = document.querySelector<HTMLFormElement>('[data-filtro]');
+  if (form) {
+    form.hidden = false;
+    const busca = form.querySelector<HTMLInputElement>('[data-busca]')!;
+    const botoes = [...document.querySelectorAll<HTMLButtonElement>('.filtro__cat')];
+    const grupos = [...document.querySelectorAll<HTMLElement>('[data-grupo]')];
+    const vazio = form.querySelector<HTMLElement>('[data-vazio]')!;
+    const enviar = (ev: string, p: Record<string, unknown>) => { if ((window as any).__gaCarregado) (window as any).gtag('event', ev, { ...(window as any).__ga?.pagina, ...p }); };
+    let cat = '';
+    const aplicar = () => {
+      const q = busca.value.trim().toLowerCase();
+      let total = 0;
+      for (const g of grupos) {
+        let n = 0;
+        g.querySelectorAll<HTMLElement>('[data-item]').forEach((li) => {
+          const ok = (!cat || g.dataset.grupo === cat) && (!q || (li.dataset.buscaTexto ?? '').includes(q));
+          li.hidden = !ok;
+          if (ok) { n++; li.style.opacity = '1'; li.style.transform = 'none'; }
+        });
+        g.hidden = n === 0;
+        total += n;
+      }
+      vazio.hidden = total > 0;
+    };
+    const escolher = (c: string) => {
+      cat = c;
+      botoes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === c)));
+      aplicar();
+      enviar('select_content', { content_type: 'filtro_biblioteca', content_id: c || 'todos', item_id: c || 'todos', ui_location: 'filtro' });
+    };
+    form.querySelectorAll<HTMLButtonElement>('[data-cat]').forEach((b) => b.addEventListener('click', () => escolher(b.dataset.cat ?? '')));
+    let espera: number | undefined;
+    busca.addEventListener('input', () => {
+      aplicar();
+      clearTimeout(espera);
+      const termo = busca.value.trim();
+      if (termo.length >= 2) espera = window.setTimeout(() => enviar('search', { search_term: termo.slice(0, 100) }), 900);
+    });
+  }
+</script>
