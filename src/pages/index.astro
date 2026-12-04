@@ -185,7 +185,9 @@ const en = (x) => (typeof x === "string" ? x : x.en);
     import { gsap } from "gsap";
     import { ScrollTrigger } from "gsap/ScrollTrigger";
     import { SplitText } from "gsap/SplitText";
+    import { initFx, scramble } from "../scripts/fx.js";
     gsap.registerPlugin(ScrollTrigger, SplitText);
+    initFx();
 
     function smoothstep(a, b, x) {
       const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -233,9 +235,28 @@ const en = (x) => (typeof x === "string" ? x : x.en);
       el.addEventListener("mouseleave", () => { xTo(0); yTo(0); });
     });
 
-    // reveal dos textos
+    // reveal dos textos: o bloco sobe, o rótulo decodifica e o título entra palavra a palavra
+    const motion = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add("in")),
+      (entries) => entries.forEach((e) => {
+        if (!e.isIntersecting || e.target.classList.contains("in")) return;
+        e.target.classList.add("in");
+        if (!motion) return;
+        const label = e.target.querySelector(".label, .eyebrow");
+        if (label) scramble(label);
+        const role = e.target.querySelector(".role");
+        if (role) setTimeout(() => scramble(role, { duration: 1.4 }), 900);
+        const title = e.target.querySelector(".title");
+        if (title) {
+          const split = new SplitText(title, { type: "words", wordsClass: "w" });
+          gsap.from(split.words, {
+            yPercent: 100, opacity: 0, rotate: 2, duration: 1.1, ease: "power4.out", stagger: 0.06, delay: 0.1,
+          });
+        }
+        gsap.from(e.target.querySelectorAll(".links li"), {
+          x: -24, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.06, delay: 0.35,
+        });
+      }),
       { threshold: 0.35 }
     );
     document.querySelectorAll(".ch__text").forEach((el) => io.observe(el));
@@ -243,7 +264,6 @@ const en = (x) => (typeof x === "string" ? x : x.en);
     const canvas = document.getElementById("gl");
     initParticles(canvas).then((engine) => {
       window.__cinematicReady = true;
-      const NCH = document.querySelectorAll(".ch").length; // 7
       if (engine.reduce) return;
 
       const lenis = new Lenis({
@@ -255,6 +275,16 @@ const en = (x) => (typeof x === "string" ? x : x.en);
       gsap.ticker.add((time) => lenis.raf(time * 1000));
       gsap.ticker.lagSmoothing(0);
 
+      // posição de scroll em que cada capítulo fica centralizado na tela;
+      // recalculada a cada refresh (resize, fontes, imagens)
+      const chapters = Array.from(document.querySelectorAll(".ch"));
+      let centers = [];
+      const measure = () => {
+        centers = chapters.map((ch) => ch.offsetTop + ch.offsetHeight / 2 - window.innerHeight / 2);
+      };
+      measure();
+      ScrollTrigger.addEventListener("refresh", measure);
+
       ScrollTrigger.create({
         start: 0,
         end: "max",
@@ -262,15 +292,16 @@ const en = (x) => (typeof x === "string" ? x : x.en);
           // fio âmbar acompanha o scroll
           document.documentElement.style.setProperty("--progress", self.progress.toFixed(4));
 
-          // hold-then-morph: cada forma assenta antes de transformar.
-          // segs = NCH-1 → a forma k assenta quando a seção k está centralizada
-          const segs = NCH - 1;
-          const fp = self.progress * segs;
-          let i = Math.floor(fp);
-          if (i >= segs) i = segs - 1;
-          const p = fp - i;
-          const u = i + smoothstep(0.42, 1.0, p);
-          engine.setU(Math.min(u, engine.nForms - 1));
+          // hold-then-morph: a forma k assenta com o capítulo k centralizado e
+          // só começa a virar a próxima na segunda metade do caminho até ele
+          const y = self.scroll();
+          let k = 0;
+          while (k < centers.length - 2 && y >= centers[k + 1]) k++;
+          const span = Math.max(1, centers[k + 1] - centers[k]);
+          const p = Math.max(0, Math.min(1, (y - centers[k]) / span));
+          engine.setU(Math.min(k + smoothstep(0.42, 1.0, p), engine.nForms - 1));
+          // energia extra nas partículas quando o scroll é rápido
+          engine.kick(self.getVelocity() / 4000);
         },
       });
 

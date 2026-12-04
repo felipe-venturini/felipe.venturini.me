@@ -2,7 +2,7 @@
 import { dataBR } from '../lib';
 const { href, titulo, descricao, data, capa, selo } = Astro.props;
 ---
-<li class="reveal"><a class="cartao magnetic" href={href}>
+<li class="reveal"><a class="cartao" href={href}>
   {capa && <img src={capa} alt="" loading="lazy" width="1600" height="900" />}
   <span class="selo">{selo ?? (data && dataBR(data))}</span>
   <h3>{titulo}</h3>

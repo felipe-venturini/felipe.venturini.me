@@ -1,13 +1,14 @@
 /* ============================================================
    Particle morph engine (three.js) — experiência completa
-   Formas: poeira → código → rede neural → cidade → globo → FV → dispersão
+   Home: poeira → código → rede neural → cidade → globo → FV → páginas → dispersão
+   Páginas internas (mode "page"): poeira → letra da seção → dispersão
    Duotone âmbar+ciano (cor muda de sentido por cena) · câmera viaja no volume
    Cada forma é normalizada para exatamente N pontos, cacheada no init.
    ============================================================ */
 import * as THREE from "three";
 
 const isMobile = window.innerWidth < 768;
-const N = isMobile ? 14000 : 28000;
+let N = isMobile ? 14000 : 28000; // redefinido no init conforme o modo
 
 /* ---------- utilidades ---------- */
 
@@ -133,6 +134,56 @@ async function sampleFV(url) {
   const pts = pixelsFromCanvas(c, { bright: true }); // letras claras = FV
   const arr = resampleXY(pts, pts.length / 2, 1, 0.7);
   return normalize(arr, 4.6, { flatten: 1 });
+}
+
+// letra/monograma da seção desenhado em Fraunces (páginas internas)
+async function sampleGlyph(text) {
+  try { await document.fonts.load(`300 300px Fraunces`); } catch {}
+  const S = 420;
+  const c = document.createElement("canvas");
+  c.width = S; c.height = S;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const fs = text.length > 1 ? 230 : 340;
+  ctx.font = `300 ${fs}px Fraunces, Georgia, serif`;
+  ctx.fillText(text, S / 2, S / 2 + fs * 0.04);
+  const pts = pixelsFromCanvas(c);
+  const arr = resampleXY(pts, pts.length / 2, 1, 1.1);
+  return normalize(arr, 4.7, { flatten: 1 });
+}
+
+// bastidores: leque de páginas abertas, cada uma com linhas de texto
+function samplePages() {
+  const arr = new Float32Array(N * 3);
+  const sheets = 5, W = 3.4, H = 4.6, rows = 13;
+  const hash = (n) => { const x = Math.sin(n) * 43758.5453; return x - Math.floor(x); };
+  for (let i = 0; i < N; i++) {
+    const s = i % sheets;
+    let u, v;
+    if (Math.random() < 0.24) {
+      // contorno da folha
+      const e = Math.random() * 2 * (W + H);
+      if (e < W) { u = e; v = 0; }
+      else if (e < W + H) { u = W; v = e - W; }
+      else if (e < 2 * W + H) { u = 2 * W + H - e; v = H; }
+      else { u = 0; v = 2 * (W + H) - e; }
+    } else {
+      // linhas de texto; a primeira é um título curto e mais grosso
+      const row = (Math.random() * rows) | 0;
+      const len = row === 0 ? 0.5 : 0.45 + hash(row * 12.99 + s * 78.23) * 0.5;
+      u = 0.32 + Math.random() * (W - 0.64) * len;
+      v = 0.5 + row * 0.3 + (Math.random() - 0.5) * (row === 0 ? 0.12 : 0.05);
+    }
+    // folha gira em torno da lombada (borda esquerda), como um caderno aberto
+    const ang = -0.15 + s * 0.32;
+    const px = u;
+    arr[i * 3] = px * Math.cos(ang) - W * 0.35;
+    arr[i * 3 + 1] = H / 2 - v;
+    arr[i * 3 + 2] = px * Math.sin(ang) + (Math.random() - 0.5) * 0.04;
+  }
+  return normalize(arr, 4.8, { flatten: 1 });
 }
 
 // rede neural: nós num elipsoide (cérebro) + conexões
@@ -267,6 +318,7 @@ const frag = /* glsl */ `
   uniform vec3 uColorA; // âmbar
   uniform vec3 uColorB; // ciano
   uniform float uHue;   // 0 = ciano, 1 = âmbar
+  uniform float uAlpha;
   varying float vRand;
   void main(){
     vec2 uv = gl_PointCoord - 0.5;
@@ -275,14 +327,16 @@ const frag = /* glsl */ `
     if (alpha < 0.01) discard;
     float amberness = clamp(vRand * 0.55 + uHue * 0.8 - 0.12, 0.0, 1.0);
     vec3 col = mix(uColorB, uColorA, amberness);
-    gl_FragColor = vec4(col, alpha * 0.92);
+    gl_FragColor = vec4(col, alpha * uAlpha);
   }
 `;
 
 /* ---------- engine ---------- */
 
-export async function initParticles(canvas) {
+export async function initParticles(canvas, opts = {}) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const page = opts.mode === "page";
+  N = page ? (isMobile ? 7000 : 15000) : (isMobile ? 14000 : 28000);
 
   const renderer = new THREE.WebGLRenderer({
     canvas, antialias: false, alpha: true, powerPreference: "high-performance",
@@ -295,21 +349,32 @@ export async function initParticles(canvas) {
   const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
   camera.position.set(0, 0, 20);
 
-  // formas cacheadas (ordem da narrativa)
-  const forms = [
-    sampleDust(),    // 0 intro
-    sampleCode(),    // 1 origem
-    sampleBrain(),   // 2 mente / IA
-    sampleCity(),    // 3 construção
-    sampleGlobe(),   // 4 raízes
-    await sampleFV("/fv.svg"), // 5 identidade
-    sampleScatter(), // 6 contato
-  ];
-  // por-forma: cor (0 ciano … 1 âmbar), distância de câmera, rotação base (rad)
-  const HUE = [0.5, 0.12, 0.5, 0.9, 0.3, 0.95, 0.5];
-  const CAMZ = [19, 14, 14, 14.5, 14.5, 12.5, 18];
-  const ROTX = [0, 0, 0.08, 0.04, 0.06, 0, 0];
-  const ROTY = [0, 0, 0, 0, 0, 0, 0];
+  let forms, HUE, CAMZ, ROTX, ROTY;
+  if (page) {
+    // poeira → letra da seção (assenta na chegada) → dispersão (conforme lê)
+    forms = [sampleScatter(), opts.glyph ? await sampleGlyph(opts.glyph) : sampleDust(), sampleScatter()];
+    HUE = [0.45, opts.glyph ? 0.78 : 0.6, 0.35];
+    CAMZ = [19, opts.glyph ? 13 : 17, 19];
+    ROTX = [0, 0.04, 0];
+    ROTY = [0, -0.22, 0];
+  } else {
+    // formas cacheadas (ordem da narrativa = ordem dos capítulos)
+    forms = [
+      sampleDust(),    // 0 intro
+      sampleCode(),    // 1 origem
+      sampleBrain(),   // 2 mente / IA
+      sampleCity(),    // 3 construção
+      sampleGlobe(),   // 4 raízes
+      await sampleFV("/fv.svg"), // 5 identidade
+      samplePages(),   // 6 bastidores
+      sampleScatter(), // 7 contato
+    ];
+    // por-forma: cor (0 ciano … 1 âmbar), distância de câmera, rotação base (rad)
+    HUE = [0.5, 0.12, 0.5, 0.9, 0.3, 0.95, 0.7, 0.5];
+    CAMZ = [19, 14, 14, 14.5, 14.5, 12.5, 13.5, 18];
+    ROTX = [0, 0, 0.08, 0.04, 0.06, 0, 0.1, 0];
+    ROTY = [0, 0, 0, 0, 0, 0, -0.35, 0];
+  }
   const NFORMS = forms.length;
   const mix = (a, b, t) => a + (b - a) * t;
 
@@ -331,6 +396,7 @@ export async function initParticles(canvas) {
     uPixelRatio: { value: DPR },
     uDrift: { value: 1 },
     uHue: { value: HUE[0] },
+    uAlpha: { value: page ? 0.5 : 0.92 },
     uColorA: { value: new THREE.Color(0xf5a623) },
     uColorB: { value: new THREE.Color(0x21e6d0) },
   };
@@ -344,9 +410,9 @@ export async function initParticles(canvas) {
   points.frustumCulled = false;
   scene.add(points);
 
-  // --- linhas de conexão da rede neural (cena 2) ---
-  const brain = forms[2];
-  const nodeCount = 90;
+  // --- linhas de conexão da rede neural (cena 2, só na home) ---
+  const brain = forms[2] || forms[0];
+  const nodeCount = page ? 0 : 90;
   const nodes = [];
   for (let i = 0; i < nodeCount; i++) {
     const j = (Math.random() * N) | 0;
@@ -376,11 +442,11 @@ export async function initParticles(canvas) {
   });
   const lines = new THREE.LineSegments(lineGeo, lineMat);
   lines.frustumCulled = false;
-  points.add(lines); // herda rotação/offset do grupo
+  if (!page) points.add(lines); // herda rotação/offset do grupo
 
   // estado
   let curFrom = 0, curTo = 1;
-  const state = { u: 0, mx: 0, my: 0 }; // u ∈ [0, NFORMS-1]
+  const state = { u: 0, mx: 0, my: 0, kick: 0 }; // u ∈ [0, NFORMS-1]
   const target = { u: 0, mx: 0, my: 0 };
 
   function setPair(from, to) {
@@ -397,7 +463,7 @@ export async function initParticles(canvas) {
 
   // desloca a forma p/ a direita no desktop, liberando a coluna de texto à esquerda
   function applyOffset() {
-    points.position.x = window.innerWidth > 820 ? 2.6 : 0;
+    points.position.x = window.innerWidth > 820 ? (page ? 5.2 : 2.6) : 0;
   }
   applyOffset();
 
@@ -427,6 +493,9 @@ export async function initParticles(canvas) {
     uniforms.uMorph.value = t;
     uniforms.uHue.value = mix(HUE[from], HUE[to], t);
     uniforms.uDrift.value = from === 0 ? 1.4 : 1.0;
+    // scroll rápido = partículas mais agitadas (energia decai sozinha)
+    state.kick *= 0.94;
+    uniforms.uDrift.value += state.kick;
 
     camera.position.z = mix(CAMZ[from], CAMZ[to], t);
     // rotação base por-forma (NÃO acumula) + parallax do mouse + wobble suave
@@ -436,7 +505,7 @@ export async function initParticles(canvas) {
     points.rotation.x = baseX - state.my * 0.18 + Math.sin(elapsed * 0.1) * 0.02;
 
     // linhas da rede neural só visíveis quando a cena "cérebro" está assentada
-    lineMat.opacity = Math.max(0, 1 - Math.abs(state.u - 2) * 1.8) * 0.4;
+    if (!page) lineMat.opacity = Math.max(0, 1 - Math.abs(state.u - 2) * 1.8) * 0.4;
 
     renderer.render(scene, camera);
   }
@@ -449,10 +518,12 @@ export async function initParticles(canvas) {
   }
 
   if (reduce) {
-    target.u = state.u = NFORMS - 1; // mostra dispersão/forma final estática
-    setPair(NFORMS - 2, NFORMS - 1);
+    // estático: na home a dispersão final; nas páginas, a letra da seção já formada
+    const k = page ? 1 : NFORMS - 1;
+    target.u = state.u = k;
+    setPair(k - 1, k);
     uniforms.uMorph.value = 1;
-    camera.position.z = CAMZ[NFORMS - 1];
+    camera.position.z = CAMZ[k];
     render();
   } else {
     requestAnimationFrame(loop);
@@ -463,5 +534,7 @@ export async function initParticles(canvas) {
     reduce,
     // u global ∈ [0, NFORMS-1]
     setU(u) { target.u = Math.max(0, Math.min(NFORMS - 1, u)); },
+    // impulso de energia vindo da velocidade do scroll
+    kick(v) { state.kick = Math.min(1.6, Math.max(state.kick, Math.abs(v))); },
   };
 }

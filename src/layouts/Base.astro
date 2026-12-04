@@ -54,6 +54,11 @@ const nav = [
     </nav>
   </header>
 
+  {!home && <>
+    <canvas id="gl" class="gl-page" data-glyph={ghost ?? ''} aria-hidden="true"></canvas>
+    <div class="scrim-page" aria-hidden="true"></div>
+  </>}
+
   {home ? <slot /> : (
     <main class="pagina">
       {ghost && <span class="ghost" aria-hidden="true">{ghost}</span>}

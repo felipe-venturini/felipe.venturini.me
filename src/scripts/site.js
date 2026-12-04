@@ -1,18 +1,24 @@
 /* ============================================================
-   Motor das páginas internas — Lenis + GSAP
-   Scroll suave · título em cascata · reveals · fio de leitura
-   parallax da capa e do numeral · spotlight e ímã nos cards
+   Motor das páginas internas — Lenis + GSAP + partículas
+   letra da seção montada em partículas (e desfeita ao ler)
+   título em cascata · rótulos decodificando · reveals
+   capas que se abrem · cards com inclinação 3D e spotlight
    ============================================================ */
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import { initParticles } from "./particles.js";
+import { initFx, scrambleOnView } from "./fx.js";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 window.__cinematicReady = true;
 
 const root = document.documentElement;
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const smoothstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+initFx();
 
 // spotlight âmbar que segue o cursor dentro dos cards (barato, sem rAF)
 document.querySelectorAll(".cartao").forEach((el) => {
@@ -21,6 +27,29 @@ document.querySelectorAll(".cartao").forEach((el) => {
     el.style.setProperty("--mx", `${e.clientX - r.left}px`);
     el.style.setProperty("--my", `${e.clientY - r.top}px`);
   });
+});
+
+// campo de partículas: forma a letra da seção e se dispersa conforme a leitura
+let engine = null;
+const intro = { u: 0 };
+let scrollPart = 0;
+const pushU = () => engine && engine.setU(Math.min(intro.u, 1) + scrollPart * intro.u);
+const canvas = document.getElementById("gl");
+if (canvas) {
+  initParticles(canvas, { mode: "page", glyph: canvas.dataset.glyph || "" })
+    .then((e) => {
+      engine = e;
+      document.body.classList.add("has-gl");
+      if (reduce) return;
+      gsap.to(intro, { u: 1, duration: 2.8, ease: "power2.inOut", delay: 0.1, onUpdate: pushU });
+    })
+    .catch(() => canvas.remove()); // sem WebGL: fica a letra fantasma em CSS
+}
+
+// prosa dos artigos entra bloco a bloco
+document.querySelectorAll(".prosa").forEach((p) => {
+  if (p.closest(".cartao")) return;
+  p.querySelectorAll(":scope > *").forEach((el) => el.classList.add("reveal"));
 });
 
 if (reduce) {
@@ -37,14 +66,19 @@ if (reduce) {
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
 
-  // fio âmbar = progresso de leitura
+  // fio âmbar = progresso de leitura; partículas se desfazem e ganham energia
   ScrollTrigger.create({
     start: 0,
     end: "max",
-    onUpdate: (self) => root.style.setProperty("--progress", self.progress.toFixed(4)),
+    onUpdate: (self) => {
+      root.style.setProperty("--progress", self.progress.toFixed(4));
+      scrollPart = smoothstep(0.02, 0.85, self.progress);
+      pushU();
+      if (engine) engine.kick(self.getVelocity() / 4000);
+    },
   });
 
-  // título: palavras sobem em cascata
+  // título: letras sobem em cascata, com leve giro
   document.querySelectorAll("[data-split]").forEach((el) => {
     const split = new SplitText(el, { type: "words,chars", wordsClass: "w" });
     gsap.from(split.chars, {
@@ -52,6 +86,20 @@ if (reduce) {
       stagger: 0.018, duration: 1.0, ease: "power4.out", delay: 0.15,
     });
   });
+
+  // subtítulos da prosa: palavras sobem quando chegam na tela
+  document.querySelectorAll(".prosa h2").forEach((h) => {
+    if (h.closest(".cartao")) return;
+    h.classList.remove("reveal");
+    const split = new SplitText(h, { type: "words", wordsClass: "w" });
+    gsap.from(split.words, {
+      yPercent: 100, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.05,
+      scrollTrigger: { trigger: h, start: "top 88%" },
+    });
+  });
+
+  // rótulos e selos mono decodificam ao entrar
+  scrambleOnView(".pagina .label, .pagina .selo, .pagina .meta");
 
   // reveals: entram em cascata quando chegam na tela
   const reveals = gsap.utils.toArray(".reveal");
@@ -63,23 +111,40 @@ if (reduce) {
   });
   document.body.classList.add("revealed");
 
-  // parallax da capa e do numeral fantasma
+  // capas: abrem como cortina de baixo para cima e fazem parallax
+  // (a cortina vai na própria imagem: o batch dos reveals usa overwrite no container)
+  document.querySelectorAll(".cartao img, .capa img").forEach((img) => {
+    gsap.fromTo(img,
+      { clipPath: "inset(100% 0% 0% 0%)" },
+      { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "expo.out",
+        scrollTrigger: { trigger: img, start: "top 92%" } });
+  });
   document.querySelectorAll(".capa img").forEach((img) =>
-    gsap.to(img, { yPercent: -6, ease: "none", scrollTrigger: { trigger: img, start: "top bottom", end: "bottom top", scrub: true } })
+    gsap.fromTo(img, { yPercent: 4, scale: 1.14 }, { yPercent: -6, scale: 1.06, ease: "none",
+      scrollTrigger: { trigger: img, start: "top bottom", end: "bottom top", scrub: true } })
   );
   document.querySelectorAll(".ghost").forEach((g) =>
     gsap.to(g, { yPercent: -30, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: true } })
   );
 
-  // ímã sutil nos cards e links marcados
-  document.querySelectorAll(".magnetic").forEach((el) => {
-    const xTo = gsap.quickTo(el, "x", { duration: 0.6, ease: "elastic.out(1,0.5)" });
-    const yTo = gsap.quickTo(el, "y", { duration: 0.6, ease: "elastic.out(1,0.5)" });
-    el.addEventListener("pointermove", (e) => {
-      const r = el.getBoundingClientRect();
-      xTo((e.clientX - r.left - r.width / 2) * 0.04);
-      yTo((e.clientY - r.top - r.height / 2) * 0.06);
+  // cards: inclinação 3D que segue o cursor, com retorno elástico
+  if (window.matchMedia("(pointer: fine)").matches) {
+    document.querySelectorAll(".cartao").forEach((el) => {
+      gsap.set(el, { transformPerspective: 900 });
+      const rx = gsap.quickTo(el, "rotationX", { duration: 0.6, ease: "power3" });
+      const ry = gsap.quickTo(el, "rotationY", { duration: 0.6, ease: "power3" });
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        // cards altos (portfólio, biblioteca) inclinam menos
+        const k = Math.min(1, 520 / r.height);
+        ry(px * 9 * k);
+        rx(-py * 7 * k);
+      });
+      el.addEventListener("pointerleave", () => {
+        gsap.to(el, { rotationX: 0, rotationY: 0, duration: 1.1, ease: "elastic.out(1,0.45)" });
+      });
     });
-    el.addEventListener("pointerleave", () => { xTo(0); yTo(0); });
-  });
+  }
 }
