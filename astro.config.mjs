@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import fs from 'node:fs';
-import { comHora, modificado } from './src/datas.mjs';
+import { comHora, modificado, rehypeSoPublicados } from './src/datas.mjs';
 
 const SITE = 'https://felipe.venturini.me';
 
@@ -75,5 +75,5 @@ export default defineConfig({
       return item;
     },
   }), sitemapXml],
-  markdown: { shikiConfig: { theme: 'github-dark' }, rehypePlugins: [rehypeTitulos] },
+  markdown: { shikiConfig: { theme: 'github-dark' }, rehypePlugins: [rehypeSoPublicados, rehypeTitulos] },
 });

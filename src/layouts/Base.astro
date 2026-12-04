@@ -19,6 +19,8 @@ const og = new URL(imagem, SITE.url).href;
 const [ogW, ogH] = imagem === '/og.png' ? [1200, 630] : [1600, 900];
 const ogAlt = imagemAlt ?? `${titulo ?? SITE.titulo} · ${SITE.nome}`;
 const path = Astro.url.pathname;
+// A página de erro não tem endereço próprio: sem canonical, fora do índice.
+const erro = path.startsWith('/404');
 
 // Parâmetros que acompanham cada page_view no GA4: seção do site e tipo de página.
 const partes = path.split('/').filter(Boolean);
@@ -52,11 +54,11 @@ const nav = [
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{t}</title>
   <meta name="description" content={descricao} />
-  <link rel="canonical" href={canonical} />
+  {!erro && <link rel="canonical" href={canonical} />}
   <meta property="og:title" content={t} />
   <meta property="og:description" content={descricao} />
   <meta property="og:type" content={tipo} />
-  <meta property="og:url" content={canonical} />
+  {!erro && <meta property="og:url" content={canonical} />}
   <meta property="og:image" content={og} />
   <meta property="og:image:width" content={String(ogW)} />
   <meta property="og:image:height" content={String(ogH)} />
@@ -67,9 +69,8 @@ const nav = [
   {(atualizado ?? publicado) && <meta property="article:modified_time" content={(atualizado ?? publicado)!.toISOString()} />}
   {tags.map((tag) => <meta property="article:tag" content={tag} />)}
   <meta name="author" content={SITE.nome} />
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-  <link rel="alternate" hreflang="pt-BR" href={canonical} />
-  <link rel="alternate" hreflang="x-default" href={canonical} />
+  <meta name="robots" content={erro ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1"} />
+  {!erro && <><link rel="alternate" hreflang="pt-BR" href={canonical} /><link rel="alternate" hreflang="x-default" href={canonical} /></>}
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={t} />
   <meta name="twitter:description" content={descricao} />
