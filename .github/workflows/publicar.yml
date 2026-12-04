@@ -25,7 +25,7 @@ jobs:
         with:
           # histórico completo: a data de modificação de cada página vem do último commit do arquivo
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
