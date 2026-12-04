@@ -37,9 +37,11 @@ const links = [
         <span class="repo__v">{v} <span aria-hidden="true">↗</span></span>
       </a>
     ))}
-    <h2 class="label reveal">Textos no site</h2>
-    {textos.length
-      ? <ul class="lista lista--grade">{textos.map((t) => <Cartao href={t.href} titulo={t.e.data.titulo} descricao={t.e.data.descricao} data={t.e.data.data} capa={t.e.data.capa} />)}</ul>
-      : <p class="reveal">Os textos de {a.data.nome} aparecem aqui no dia da publicação.</p>}
+    <section class="grupo">
+      <h2 class="label reveal">Textos no site <span class="grupo__n">· {textos.length}</span></h2>
+      {textos.length
+        ? <ul class="lista lista--grade">{textos.map((t) => <Cartao href={t.href} titulo={t.e.data.titulo} descricao={t.e.data.descricao} data={t.e.data.data} capa={t.e.data.capa} />)}</ul>
+        : <p class="vazio reveal">Os textos de {a.data.nome} aparecem aqui no dia da publicação.</p>}
+    </section>
   </article>
 </Base>
