@@ -1,0 +1,23 @@
+[
+  {
+    "arquivo": "capa-artigo-ia-hoje-8-12.jpg",
+    "tema": "onda",
+    "data": "08.12.2026",
+    "titulo": "Enquanto eu durmo, uma IA produz um jornal inteiro.",
+    "destaque": "E aprende com os próprios erros."
+  },
+  {
+    "arquivo": "capa-artigo-15-12.jpg",
+    "tema": "regra",
+    "data": "15.12.2026",
+    "titulo": "Ninguém me ensinou a usar IA.",
+    "destaque": "Então eu aprendi errando em público."
+  },
+  {
+    "arquivo": "capa-artigo-22-12.jpg",
+    "tema": "caminho",
+    "data": "22.12.2026",
+    "titulo": "Um ano construindo com IA",
+    "destaque": "Comece pela necessidade, não pela ferramenta."
+  }
+]

@@ -1,0 +1,79 @@
+---
+titulo: "Enquanto eu durmo, uma IA produz um jornal inteiro. E aprende com os próprios erros."
+descricao: "Como funciona o IA Hoje, um jornal diário em vídeo produzido por IA num notebook entre 23h e 6h: as etapas da noite, as ferramentas abertas e as regras que nasceram de cada erro."
+data: 2026-12-08T08:30:00-03:00
+capa: /capas/capa-artigo-ia-hoje-8-12.jpg
+capaAlt: "Capa do artigo: partículas âmbar formando uma onda de voz sobre fundo escuro, com o título Enquanto eu durmo, uma IA produz um jornal inteiro"
+tags: [IA Hoje, automação, IA local, Claude Code, vídeo]
+serie: Bastidores com IA
+---
+
+Dezembro é o mês das retrospectivas e dos orçamentos do ano que vem. E a conversa sobre IA mudou de tom. Segundo a [Bain](https://www.bain.com/pt-br/insights/uso-de-ia-chega-a-95-das-empresas-no-brasil/), 95% das empresas brasileiras já usam IA. A pergunta deixou de ser "vale a pena testar?" e virou "o que dá para colocar de pé de verdade, e quanto isso custa?". Ao mesmo tempo, muita empresa [começou a trocar](https://www.computerweekly.com/br/reportagem/Soberania-de-IA-no-Brasil-Por-que-CIOs-estao-trocando-LLMs-globais-por-SLMs-em-2026) modelos gigantes na nuvem por modelos menores, rodando em casa.
+
+Eu quis ver até onde dá para ir com o que cabe num notebook. O resultado é o **[IA Hoje](https://www.iahoje.news/)**.
+
+## O que é
+
+O IA Hoje é um jornal diário sobre inteligência artificial: um episódio em vídeo de 8 a 12 minutos, mais um vídeo curto para cada notícia, publicados no YouTube, no TikTok e no Substack.
+
+Ninguém grava, edita ou sobe nada. Toda noite, às 23h, uma tarefa agendada do [Claude Code](/biblioteca/claude-code) acorda no meu notebook e faz o trabalho de uma redação inteira. Às 6h o episódio está no ar.
+
+A edição de 1º de dezembro, por exemplo, saiu com um episódio de 9min20, quatro Shorts e quatro destinos de publicação.
+
+## Uma noite do IA Hoje
+
+- **23h, ouvir antes de falar.** Pelo [Claude in Chrome](/biblioteca/claude-in-chrome), com as minhas sessões já abertas, a rotina entra no YouTube Studio e no TikTok Studio, anota views, CTR, retenção e horário de cada post, e lê os comentários novos. Desses dados sai uma ou duas mudanças para a edição daquela noite.
+- **Apuração.** Busca as notícias do dia, confirma cada fato na fonte original e descarta o que caiu fora da janela de 0h a 23h59. Uma notícia das 23h50 já ficou de fora por dez minutos. Regra é regra.
+- **Embalagem antes do texto.** Título (três versões para teste A/B) e miniatura são definidos antes do roteiro, como faz qualquer canal profissional.
+- **Roteiro em fala de conversa.** Uma história por pauta: o fato, a prova, o antes e depois, como funciona, duas ressalvas e o que fazer com isso. Pelo menos 40% de análise própria, não só resumo.
+- **Cenas palavra por palavra.** Cada frase ganha animações presas à palavra falada naquele instante.
+- **Voz.** Um modelo aberto, o [VoxCPM](/biblioteca/voxcpm), sintetiza a narração na placa de vídeo do notebook, uma GPU de 6 GB. Depois, o [Whisper](/biblioteca/whisper) escuta cada fala e compara com o roteiro. O que não bate é regravado.
+- **Render.** O vídeo é montado como uma página animada, com a linha do tempo no [GSAP](/biblioteca/gsap), e o [HyperFrames](/biblioteca/hyperframes) grava quadro a quadro num navegador sem tela. O [FFmpeg](/biblioteca/ffmpeg) fecha trilha, efeitos e volume no padrão das plataformas.
+- **Conferência e publicação.** Cada fonte ganha um link curto no [Short.io](/biblioteca/short-io) e uma validação final cobra tudo de uma vez. Se passar, o episódio é agendado para as 6h e os Shorts para 9h, 12h, 15h e 18h.
+
+A única peça paga é a IA que orquestra. Voz, animação, render e áudio rodam na minha máquina, com ferramentas abertas.
+
+Nada disso foi a primeira escolha. Antes do VoxCPM, testei outras vozes abertas (Kokoro, Chatterbox e Qwen TTS) e, antes do HyperFrames, montei vídeo com o Remotion. Ficou o que soou mais natural em português e o que dava o mesmo resultado a cada render. A lista completa, com o que é cada ferramenta e como eu uso, está na [Biblioteca](/biblioteca).
+
+## O que deu errado (e virou regra)
+
+Essa é a parte que mais me ensinou. Cada trava de qualidade do IA Hoje nasceu de um defeito que foi ao ar, ou quase foi.
+
+- Um episódio foi publicado com palavras embaralhadas na narração e precisou sair do ar. Hoje cada fala é transcrita e comparada com o roteiro. Abaixo de 80% de semelhança, regrava. Depois de quatro tentativas sem sucesso, a publicação é bloqueada.
+- Numa edição, 61 de 72 cenas eram só texto na tela. Agora são pelo menos oito tipos de cena diferentes e no máximo 3,6 segundos sem movimento.
+- Os roteiros soavam como texto escrito, não como fala. Agora nenhuma frase passa de 24 palavras, e nada de parêntese ou ponto e vírgula.
+- Um agendamento saiu com a data errada. Agora a rotina lê a data na tela antes de confirmar.
+
+O princípio por trás de todas: **corrigir a causa, nunca afrouxar o limite para passar.**
+
+## Um sistema que aprende, com paciência
+
+O IA Hoje mede o próprio desempenho toda noite, mas não sai mudando tudo a cada número. Abaixo de mil impressões, nenhum resultado é tratado como conclusão.
+
+Um exemplo de hipótese em teste agora: títulos em forma de pergunta direta. As duas primeiras amostras deram CTR de 0,4% e 0,9%. É pouco para concluir qualquer coisa, e o sistema sabe disso.
+
+Os comentários entram no mesmo ciclo. Erro apontado por alguém é conferido e corrigido. Sugestão vira pauta candidata. Crítica que se repete vira mudança obrigatória.
+
+## O que ela não faz
+
+Tão importante quanto o que a IA faz é o que eu decidi que ela não faz:
+
+- Não inventa fato. Sem notícia verificada, faz uma edição menor.
+- Não digita senha, não resolve CAPTCHA e não apaga vídeo publicado.
+- Não dá conselho financeiro, jurídico ou de saúde.
+- Comentário de crise, ofensa ou imprensa vem para mim.
+
+## O que isso diz sobre 2027
+
+A Bain chegou a uma conclusão que bate com o que vivi construindo o IA Hoje: a vantagem não vai estar na tecnologia, porque os modelos vão ficar acessíveis para todo mundo. Vai estar na capacidade de colocar o seu conhecimento dentro do processo.
+
+No IA Hoje, o modelo é a parte menos interessante. Dá para trocar a voz ou o motor de vídeo, como eu troquei. O que faz diferença são as regras, as travas, o histórico do que deu errado e a disciplina de medir antes de mudar. E o meu papel mudou: deixei de fazer e passei a definir o padrão e decidir o que é inegociável.
+
+Acho que essa é a pergunta certa para levar para o ano que vem. Não "qual IA você usa?", mas "qual processo você desenhou em volta dela?".
+
+**E você: se tivesse uma equipe de IA trabalhando enquanto você dorme, qual seria a primeira tarefa que entregaria para ela?**
+
+## Fontes
+
+- [Bain: uso de IA chega a 95% das empresas no Brasil (set/2026)](https://www.bain.com/pt-br/insights/uso-de-ia-chega-a-95-das-empresas-no-brasil/)
+- [Computer Weekly: CIOs trocando LLMs globais por SLMs em 2026](https://www.computerweekly.com/br/reportagen/Soberania-de-IA-no-Brasil-Por-que-CIOs-estao-trocando-LLMs-globais-por-SLMs-em-2026)
