@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Cartao from '../components/Cartao.astro';
+import { publicados } from '../lib';
+const artigos = (await publicados('artigos')).slice(0, 3);
+const tutoriais = (await publicados('tutoriais')).slice(0, 3);
+---
+<Base>
+  <p class="kicker">Bastidores com IA</p>
+  <h1>Eu construo coisas com IA e conto <span class="gradiente">como foi feito</span>.</h1>
+  <p class="lead">Artigos sobre o que dá certo e o que dá errado, tutoriais do passo a passo e uma biblioteca das ferramentas que uso de verdade. Tudo em markdown, aberto para pessoas e para IAs lerem.</p>
+
+  <div class="secao-titulo"><h2>Artigos recentes</h2><a href="/artigos">todos</a></div>
+  {artigos.length ? (
+    <ul class="lista">{artigos.map((a) => <Cartao href={`/artigos/${a.id}`} titulo={a.data.titulo} descricao={a.data.descricao} data={a.data.data} capa={a.data.capa} />)}</ul>
+  ) : <p class="nota">O primeiro artigo sai na terça, 8 de dezembro de 2026, às 8h30.</p>}
+
+  {tutoriais.length > 0 && <>
+    <div class="secao-titulo"><h2>Tutoriais</h2><a href="/tutoriais">todos</a></div>
+    <ul class="lista">{tutoriais.map((t) => <Cartao href={`/tutoriais/${t.id}`} titulo={t.data.titulo} descricao={t.data.descricao} data={t.data.data} />)}</ul>
+  </>}
+
+  <div class="secao-titulo"><h2>Também por aqui</h2></div>
+  <ul class="lista">
+    <li><a class="cartao" href="/portfolio"><h3>Portfólio</h3><p>Os projetos: do IA Hoje ao laboratório de IA local.</p></a></li>
+    <li><a class="cartao" href="/biblioteca"><h3>Biblioteca</h3><p>Ferramentas, práticas e setups que eu uso no dia a dia.</p></a></li>
+  </ul>
+</Base>

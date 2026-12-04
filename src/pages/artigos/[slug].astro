@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { render } from 'astro:content';
+import { publicados, dataBR } from '../../lib';
+import { SITE } from '../../config';
+export async function getStaticPaths() {
+  return (await publicados('artigos')).map((a) => ({ params: { slug: a.id }, props: { a } }));
+}
+const { a } = Astro.props;
+const { Content } = await render(a);
+const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: a.data.titulo, description: a.data.descricao,
+  datePublished: a.data.data.toISOString(), inLanguage: 'pt-BR', image: a.data.capa && new URL(a.data.capa, SITE.url).href,
+  author: { '@type': 'Person', name: SITE.nome, url: SITE.url } };
+---
+<Base titulo={a.data.titulo} descricao={a.data.descricao} imagem={a.data.capa} tipo="article" md={`/artigos/${a.id}.md`}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
+  <article class="artigo">
+    {a.data.serie && <p class="kicker">{a.data.serie}</p>}
+    <h1>{a.data.titulo}</h1>
+    <p class="meta">{dataBR(a.data.data)} · <a href={`/artigos/${a.id}.md`}>ver em markdown</a></p>
+    {a.data.capa && <img class="capa" src={a.data.capa} alt="" width="1600" height="900" />}
+    <div class="artigo-corpo"><Content /></div>
+  </article>
+</Base>

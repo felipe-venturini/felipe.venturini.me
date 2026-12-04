@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { render } from 'astro:content';
+import { publicados } from '../lib';
+const itens = (await publicados('portfolio')).sort((a, b) => a.data.ordem - b.data.ordem);
+const renderizados = await Promise.all(itens.map(async (i) => ({ i, C: (await render(i)).Content })));
+---
+<Base titulo="Portfólio" descricao="Projetos que eu construí com IA: o que fazem e como foram feitos.">
+  <h1>Portfólio</h1>
+  <p class="lead">Projetos pessoais construídos com IA. Os de trabalho ficam de fora: só aparecem nos artigos, e em linhas gerais.</p>
+  <ul class="lista">
+    {renderizados.map(({ i, C }) => (
+      <li class="cartao">
+        <span class="selo">{i.data.status}</span>
+        <h3>{i.data.link ? <a href={i.data.link}>{i.data.titulo}</a> : i.data.titulo}</h3>
+        <p>{i.data.descricao}</p>
+        <div class="artigo-corpo"><C /></div>
+      </li>
+    ))}
+  </ul>
+</Base>

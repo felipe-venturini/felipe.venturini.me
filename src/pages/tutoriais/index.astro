@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cartao from '../../components/Cartao.astro';
+import { publicados } from '../../lib';
+const itens = await publicados('tutoriais');
+---
+<Base titulo="Tutoriais" descricao="O passo a passo de como eu fiz: do jeito que dá para repetir.">
+  <h1>Tutoriais</h1>
+  <p class="lead">O "como eu fiz", com o passo a passo para quem quiser repetir. Os artigos mostram o que é possível; aqui fica o caminho.</p>
+  <ul class="lista">{itens.map((t) => <Cartao href={`/tutoriais/${t.id}`} titulo={t.data.titulo} descricao={t.data.descricao} data={t.data.data} selo={t.data.nivel} />)}</ul>
+</Base>

@@ -1,0 +1,51 @@
+---
+import { SITE } from '../config';
+import '../styles.css';
+interface Props { titulo?: string; descricao?: string; imagem?: string; tipo?: string; md?: string }
+const { titulo, descricao = SITE.descricao, imagem = '/og.jpg', tipo = 'website', md } = Astro.props;
+const t = titulo ? `${titulo} · ${SITE.nome}` : SITE.titulo;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const og = new URL(imagem, SITE.url).href;
+const path = Astro.url.pathname;
+const nav = [
+  ['/artigos', 'Artigos'], ['/tutoriais', 'Tutoriais'], ['/biblioteca', 'Biblioteca'], ['/portfolio', 'Portfólio'], ['/sobre', 'Sobre'],
+];
+---
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{t}</title>
+  <meta name="description" content={descricao} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:title" content={t} />
+  <meta property="og:description" content={descricao} />
+  <meta property="og:type" content={tipo} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:locale" content="pt_BR" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="alternate" type="application/rss+xml" title={SITE.titulo} href="/rss.xml" />
+  <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
+  {md && <link rel="alternate" type="text/markdown" href={md} />}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet" />
+  <slot name="head" />
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="/"><span class="ponto"></span>{SITE.nome}</a>
+    <nav>
+      {nav.map(([href, label]) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+    </nav>
+  </header>
+  <main><slot /></main>
+  <footer class="rodape">
+    <p>Escrito por uma pessoa, construído e publicado com IA. Todo o conteúdo está em markdown no <a href={SITE.repo}>repositório público</a>.</p>
+    <p><a href="/rss.xml">RSS</a> · <a href="/llms.txt">llms.txt</a>{SITE.linkedin && <> · <a href={SITE.linkedin}>LinkedIn</a></>} · <a href={SITE.github}>GitHub</a></p>
+  </footer>
+</body>
+</html>
