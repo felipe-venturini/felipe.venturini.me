@@ -10,7 +10,7 @@ Textos e imagens estão sob a licença [Creative Commons Atribuição-SemDeriva�
 
 **Com duas condições:**
 
-1. **Atribuição.** Dê o crédito: nome do autor, título do texto e link para a URL original.
+1. **Atribuição.** Dê o crédito: nome do autor (o que assina o texto), título do texto e link para a URL original.
 2. **Sem derivações.** Não publique versões alteradas: nada de remixar, traduzir, reescrever ou recortar mudando o sentido. Para isso, peça autorização.
 
 **Como citar:**
@@ -19,11 +19,14 @@ Textos e imagens estão sob a licença [Creative Commons Atribuição-SemDeriva�
 
 Ao reproduzir um trecho, mantenha-o igual ao original e coloque o link logo ao lado.
 
+**Textos de convidados.** Artigos e tutoriais assinados por outra pessoa (campo `autor` e arquivo em `autores/`) continuam sob CC BY-ND 4.0, com a atribuição a quem escreveu: cite o nome que aparece na assinatura do texto. Ao propor um texto por pull request, o autor concorda em licenciá-lo assim e mantém a autoria. Para usos fora dessas regras, fale com o autor do texto.
+
 **É conteúdo, sob CC BY-ND 4.0:**
 
 | Caminho | O que é |
 |---|---|
 | `artigos/` | Artigos |
+| `autores/` | Perfis dos autores (nome, links e bio) |
 | `tutoriais/` | Tutoriais (o texto; os blocos de código seguem a regra abaixo) |
 | `biblioteca/` | Descrições de ferramentas e práticas |
 | `portfolio/` | Descrições de projetos |

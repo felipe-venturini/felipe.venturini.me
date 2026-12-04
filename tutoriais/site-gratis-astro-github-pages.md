@@ -150,7 +150,10 @@ Os campos de cada tipo de conteúdo estão em `src/content.config.ts`. Se faltar
 | `atualizado` | Data da última revisão (opcional). Vai para o sitemap e para o `dateModified` |
 | `capa` | Imagem do card e do compartilhamento (1600x900, em `public/capas/`) |
 | `capaAlt` | Texto alternativo da capa: descreve a imagem para quem não a vê (opcional) |
+| `autor` | Usuário do GitHub de quem escreveu (opcional). Sem ele, o texto é seu. Precisa existir um arquivo com esse nome em `autores/` |
 | `rascunho: true` | Esconde o arquivo, mesmo com a data já passada |
+
+Cada autor tem um arquivo em `autores/`, com o usuário do GitHub como nome (`autores/seu-usuario.md`), e o campo `nome`, `github`, `bio` e, se quiser, `linkedin` e `site`. Troque o `autores/felipe-venturini.md` pelo seu e mude o autor padrão em `src/content.config.ts`. Cada texto sai com a assinatura "Por Nome", com link para o GitHub de quem escreveu, e cada autor ganha uma página em `/autores/usuario`.
 
 Para fazer a capa no mesmo visual do site, sem programa de design, use o molde que vem no projeto. Acrescente o artigo em `scripts/capa/capas.json` (arquivo, tema, data, título e destaque) e rode:
 
@@ -736,6 +739,45 @@ export async function GET() {
   return new Response(txt, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }
 ```
+
+**Autoria (opcional, para receber textos de convidados).** Se outras pessoas vão escrever no seu site, dê a cada texto um autor com perfil. Crie a coleção `autores/`, com um arquivo por pessoa e o usuário do GitHub como nome do arquivo:
+
+```md
+---
+nome: Seu Nome
+github: seu-usuario
+bio: Uma frase sobre quem você é.
+---
+```
+
+Em `src/content.config.ts`, registre a coleção e ligue o campo `autor` dos textos a ela com `reference`. Se o autor citado não existir em `autores/`, o build falha, e um erro de digitação não vai para o ar:
+
+```ts
+import { defineCollection, reference } from 'astro:content';
+
+const autores = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './autores' }),
+  schema: z.object({ nome: z.string(), github: z.string(), bio: z.string() }),
+});
+
+// Sem o campo autor, o texto é seu.
+const autor = z.preprocess((v) => v ?? 'seu-usuario', reference('autores'));
+// e no schema dos artigos: z.object({ titulo: z.string(), ..., autor })
+
+export const collections = { artigos, autores };
+```
+
+Na página do artigo, busque o autor com `getEntry` e mostre a assinatura com link para o GitHub:
+
+```astro
+---
+import { getEntry } from 'astro:content';
+const autor = await getEntry(artigo.data.autor);
+---
+<p>Por <a href={`https://github.com/${autor.data.github}`} rel="author">{autor.data.nome}</a></p>
+```
+
+Use o mesmo autor no JSON-LD (`author` como `Person`, com `name`, `url` e `sameAs` apontando para o GitHub), no `<meta name="author">`, na versão `.md` de cada texto e no RSS (`dc:creator`, porque o `<author>` do RSS exige e-mail). Este site faz assim e ainda tem uma página por autor em `/autores/usuario`, com a bio e os textos da pessoa.
 
 ### B7. Acrescente a privacidade: política e banner de cookies
 

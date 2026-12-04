@@ -4,7 +4,7 @@ labels: [conteúdo]
 body:
   - type: markdown
     attributes:
-      value: Os textos são autorais (CC BY-ND 4.0), então a correção é feita pelo autor. Aponte o trecho e, se puder, a fonte certa.
+      value: Os textos são autorais (CC BY-ND 4.0), então a correção é feita por quem assina o texto. Aponte o trecho e, se puder, a fonte certa. Quer propor um texto novo? Veja o CONTRIBUTING.md.
   - type: input
     id: pagina
     attributes:

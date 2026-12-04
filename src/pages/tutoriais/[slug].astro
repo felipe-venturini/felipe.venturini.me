@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { render } from 'astro:content';
-import { publicados, dataBR, ldConteudo, modificadoDe } from '../../lib';
+import { publicados, dataBR, ldConteudo, modificadoDe, autorDe, githubDe, paginaDoAutor } from '../../lib';
 import Compartilhar from '../../components/Compartilhar.astro';
 import { SITE } from '../../config';
 export async function getStaticPaths() {
@@ -9,15 +9,16 @@ export async function getStaticPaths() {
 }
 const { t } = Astro.props;
 const { Content } = await render(t);
-const ld = ldConteudo(t, 'tutoriais', 'TechArticle', { proficiencyLevel: t.data.nivel, ...(t.data.repo && { isBasedOn: t.data.repo }) });
+const autor = await autorDe(t);
+const ld = ldConteudo(t, 'tutoriais', 'TechArticle', autor, { proficiencyLevel: t.data.nivel, ...(t.data.repo && { isBasedOn: t.data.repo }) });
 ---
 <Base titulo={t.data.titulo} descricao={t.data.descricao} tipo="article" md={`/tutoriais/${t.id}.md`}
-  publicado={t.data.data} atualizado={modificadoDe(t)} tags={t.data.tags} idConteudo={t.id}>
+  publicado={t.data.data} atualizado={modificadoDe(t)} tags={t.data.tags} idConteudo={t.id} autor={autor.data.nome}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
   <article class="pagina__inner">
     <p class="label reveal">Tutorial{t.data.nivel && ` · ${t.data.nivel}`}</p>
     <h1 data-split>{t.data.titulo}</h1>
-    <p class="meta reveal">{dataBR(t.data.data)} · <a href={`/tutoriais/${t.id}.md`} title="Ver este tutorial em markdown">ver em markdown</a></p>
+    <p class="meta reveal">Por <a href={githubDe(autor)} rel="author" title={`${autor.data.nome} no GitHub (github.com/${autor.data.github})`}>{autor.data.nome}</a> · <a href={paginaDoAutor(autor)} title={`Perfil e textos de ${autor.data.nome}`}>perfil</a> · {dataBR(t.data.data)} · <a href={`/tutoriais/${t.id}.md`} title="Ver este tutorial em markdown">ver em markdown</a></p>
     {t.data.repo && (
       <a class="repo reveal" href={t.data.repo} title={`Abrir o código do tutorial no GitHub (${t.data.repo.replace('https://', '')})`}>
         <span class="repo__k">Código do tutorial</span>

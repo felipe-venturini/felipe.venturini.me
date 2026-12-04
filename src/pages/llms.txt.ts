@@ -1,7 +1,9 @@
 import { SITE } from '../config';
+import { getCollection } from 'astro:content';
 import { publicados } from '../lib';
 export async function GET() {
   const [artigos, tutoriais, biblioteca, portfolio] = await Promise.all(['artigos', 'tutoriais', 'biblioteca', 'portfolio'].map((c) => publicados(c as any)));
+  const autores = (await getCollection('autores')).sort((a, b) => a.data.nome.localeCompare(b.data.nome, 'pt-BR'));
   const l = (arr: any[], base: string) => arr.map((e) => `- [${e.data.titulo}](${SITE.url}/${base}/${e.id}.md): ${e.data.descricao}`).join('\n');
   const txt = `# ${SITE.nome}
 
@@ -21,6 +23,10 @@ ${l(tutoriais, 'tutoriais')}
 ## Biblioteca
 
 ${l(biblioteca.sort((a: any, b: any) => a.data.titulo.localeCompare(b.data.titulo, 'pt-BR')), 'biblioteca')}
+
+## Autores
+
+${autores.map((a) => `- [${a.data.nome}](${SITE.url}/autores/${a.id}.md): ${a.data.bio}`).join('\n')}
 
 ## Opcional
 
