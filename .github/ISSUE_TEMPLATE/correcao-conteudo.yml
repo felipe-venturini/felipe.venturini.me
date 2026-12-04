@@ -1,0 +1,28 @@
+name: Correção de conteúdo
+description: Um dado errado, um link quebrado ou um passo de tutorial que não funciona.
+labels: [conteúdo]
+body:
+  - type: markdown
+    attributes:
+      value: Os textos são autorais (CC BY-ND 4.0), então a correção é feita pelo autor. Aponte o trecho e, se puder, a fonte certa.
+  - type: input
+    id: pagina
+    attributes:
+      label: Página
+      placeholder: https://felipe.venturini.me/artigos/...
+    validations:
+      required: true
+  - type: textarea
+    id: trecho
+    attributes:
+      label: Trecho com problema
+      description: Copie o trecho exatamente como está.
+    validations:
+      required: true
+  - type: textarea
+    id: correcao
+    attributes:
+      label: O que está errado e a fonte
+      description: Explique a correção e coloque o link da fonte primária, se houver.
+    validations:
+      required: true

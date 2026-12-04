@@ -1,0 +1,17 @@
+/* EQUIPE */
+Autor: Felipe Venturini
+Site: https://felipe.venturini.me
+LinkedIn: https://www.linkedin.com/in/felipeventurini
+GitHub: https://github.com/felipe-venturini
+Local: São Paulo, Brasil
+
+/* AGRADECIMENTOS */
+Escrito por uma pessoa, construído e publicado com IA.
+
+/* SITE */
+Idioma: português (Brasil)
+Padrões: HTML5, CSS3, JSON-LD, llms.txt
+Componentes: Astro, three.js, GSAP, Lenis, Fontsource
+Hospedagem: GitHub Pages
+Código: https://github.com/felipe-venturini/felipe.venturini.me
+Licenças: código MIT, conteúdo CC BY-ND 4.0

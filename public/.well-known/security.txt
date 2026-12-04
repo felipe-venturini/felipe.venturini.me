@@ -1,0 +1,5 @@
+Contact: https://github.com/felipe-venturini/felipe.venturini.me/security/advisories/new
+Expires: 2027-12-04T00:00:00.000Z
+Preferred-Languages: pt, en
+Canonical: https://felipe.venturini.me/.well-known/security.txt
+Policy: https://github.com/felipe-venturini/felipe.venturini.me/blob/main/SECURITY.md

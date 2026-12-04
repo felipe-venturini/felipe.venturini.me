@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Vulnerabilidade de segurança
+    url: https://github.com/felipe-venturini/felipe.venturini.me/security/advisories/new
+    about: Reporte em particular pelo GitHub. Não abra issue pública.

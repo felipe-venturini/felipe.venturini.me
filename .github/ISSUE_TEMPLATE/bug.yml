@@ -1,0 +1,31 @@
+name: Problema no site
+description: Algo quebrado, lento ou inacessível no site ou no código.
+labels: [bug]
+body:
+  - type: input
+    id: pagina
+    attributes:
+      label: Página
+      description: Endereço onde o problema aparece.
+      placeholder: https://felipe.venturini.me/...
+    validations:
+      required: true
+  - type: textarea
+    id: problema
+    attributes:
+      label: O que aconteceu
+      description: O que você esperava e o que aconteceu no lugar.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduzir
+    attributes:
+      label: Como reproduzir
+      placeholder: |
+        1. Abra ...
+        2. Clique em ...
+  - type: input
+    id: ambiente
+    attributes:
+      label: Navegador e sistema
+      placeholder: Chrome 140 no Android 15
