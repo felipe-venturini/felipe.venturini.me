@@ -1,6 +1,6 @@
 ---
 titulo: Mind++ (segundo cérebro)
-descricao: Segundo cérebro open source: um cofre de notas em markdown com skills que fazem ata, pendências, resumo do dia e revisão da semana.
+descricao: "Segundo cérebro open source: um cofre de notas em markdown com skills que fazem ata, pendências, resumo do dia e revisão da semana."
 data: 2026-06-01
 status: Open source · em uso diário
 link: https://felipe-venturini.github.io/mind-plus-plus
