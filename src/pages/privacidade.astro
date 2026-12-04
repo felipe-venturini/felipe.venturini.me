@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { dataBR } from '../lib';
+import { comHora, modificado } from '../datas.mjs';
+import { Content, frontmatter } from '../../privacidade.md';
+const revisao = comHora(frontmatter.atualizado)!; // data da última revisão do texto, mostrada na página
+const atualizado = modificado('privacidade.md', revisao, revisao);
+---
+<Base titulo={frontmatter.titulo} descricao={frontmatter.descricao} md="/privacidade.md" atualizado={atualizado} ghost="§">
+  <article class="pagina__inner">
+    <p class="label reveal">Privacidade · LGPD e GDPR</p>
+    <h1 data-split>{frontmatter.titulo}</h1>
+    <p class="meta reveal">Atualizada em {dataBR(revisao)}</p>
+    <div class="prosa"><Content /></div>
+  </article>
+</Base>
