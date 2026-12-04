@@ -1,5 +1,5 @@
 /* ============================================================
-   Particle morph engine (three.js) — experiência completa
+   Particle morph engine (three.js): experiência completa
    Home: poeira → código → rede neural → cidade → globo → FV → páginas → dispersão
    Páginas internas (mode "page"): poeira → letra da seção → dispersão
    Duotone âmbar+ciano (cor muda de sentido por cena) · câmera viaja no volume
@@ -115,7 +115,7 @@ function sampleCode() {
   const ctx = c.getContext("2d");
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = "#fff";
-  ctx.font = `500 ${fs}px 'JetBrains Mono', monospace`;
+  ctx.font = `500 ${fs}px 'JetBrains Mono Variable', monospace`;
   ctx.textBaseline = "top";
   lines.forEach((ln, i) => ctx.fillText(ln, 14, 18 + i * lh));
   const pts = pixelsFromCanvas(c);
@@ -138,7 +138,7 @@ async function sampleFV(url) {
 
 // letra/monograma da seção desenhado em Fraunces (páginas internas)
 async function sampleGlyph(text) {
-  try { await document.fonts.load(`300 300px Fraunces`); } catch {}
+  try { await document.fonts.load(`300 300px 'Fraunces Variable'`); } catch {}
   const S = 420;
   const c = document.createElement("canvas");
   c.width = S; c.height = S;
@@ -147,7 +147,7 @@ async function sampleGlyph(text) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   const fs = text.length > 1 ? 230 : 340;
-  ctx.font = `300 ${fs}px Fraunces, Georgia, serif`;
+  ctx.font = `300 ${fs}px 'Fraunces Variable', Georgia, serif`;
   ctx.fillText(text, S / 2, S / 2 + fs * 0.04);
   const pts = pixelsFromCanvas(c);
   const arr = resampleXY(pts, pts.length / 2, 1, 1.1);

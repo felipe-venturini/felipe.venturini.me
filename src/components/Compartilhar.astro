@@ -1,0 +1,11 @@
+---
+// Barra de compartilhamento no fim de artigos e tutoriais. Os cliques viram o evento share do GA4.
+const { url } = Astro.props;
+const linkedin = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+---
+<div class="compartilhar">
+  <span>Compartilhar</span>
+  <a href={linkedin} target="_blank" rel="noopener" data-compartilhar="linkedin" title="Compartilhar no LinkedIn (linkedin.com)">LinkedIn</a>
+  <button type="button" data-compartilhar="copiar" title="Copiar o link desta página">Copiar link</button>
+  <button type="button" data-compartilhar="nativo" title="Compartilhar com outros aplicativos" hidden>Mais opções</button>
+</div>

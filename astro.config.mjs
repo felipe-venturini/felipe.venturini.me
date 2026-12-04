@@ -1,9 +1,79 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import fs from 'node:fs';
+import { comHora, modificado } from './src/datas.mjs';
+
+const SITE = 'https://felipe.venturini.me';
+
+// lastmod do sitemap: o mesmo valor do article:modified_time e do dateModified
+// (hora do último commit do arquivo, ver src/datas.mjs).
+function datas() {
+  const mapa = new Map();
+  const frontmatter = (arquivo) => fs.readFileSync(arquivo, 'utf8').match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
+  const campo = (fm, nome) => fm.match(new RegExp(`^${nome}:\\s*['"]?([0-9T:+\\-]+)`, 'm'))?.[1];
+  const registrar = (arquivo, url) => {
+    const fm = frontmatter(arquivo);
+    const publicado = comHora(campo(fm, 'data') ?? campo(fm, 'atualizado'));
+    if (publicado) mapa.set(url, modificado(arquivo, publicado, campo(fm, 'atualizado')));
+  };
+  for (const pasta of ['artigos', 'tutoriais', 'biblioteca']) {
+    if (!fs.existsSync(pasta)) continue;
+    for (const f of fs.readdirSync(pasta).filter((f) => f.endsWith('.md'))) {
+      registrar(`${pasta}/${f}`, `${SITE}/${pasta}/${f.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '')}/`);
+    }
+  }
+  for (const pagina of ['sobre', 'privacidade']) if (fs.existsSync(`${pagina}.md`)) registrar(`${pagina}.md`, `${SITE}/${pagina}/`);
+  return mapa;
+}
+
+// Além do sitemap-index.xml do plugin, publica /sitemap.xml (o endereço que muita ferramenta procura primeiro).
+const sitemapXml = {
+  name: 'sitemap-xml',
+  hooks: {
+    'astro:build:done': ({ dir }) => {
+      const origem = new URL('sitemap-0.xml', dir);
+      if (fs.existsSync(origem)) fs.copyFileSync(origem, new URL('sitemap.xml', dir));
+    },
+  },
+};
+const lastmod = datas();
+
+// Acessibilidade: todo link vindo do markdown ganha title (o texto do link e, nos externos,
+// o domínio), e toda imagem sem texto alternativo ganha um a partir do nome do arquivo.
+function rehypeTitulos() {
+  const texto = (no) => no.type === 'text' ? no.value : (no.children ?? []).map(texto).join('');
+  const visitar = (no) => {
+    if (no.type === 'element' && no.tagName === 'a' && no.properties?.href && !no.properties.title) {
+      const href = String(no.properties.href);
+      const rotulo = texto(no).replace(/\s+/g, ' ').trim() || href;
+      if (/^https?:\/\//.test(href)) {
+        const dominio = new URL(href).hostname.replace(/^www\./, '');
+        no.properties.title = `${rotulo} (${dominio})`;
+      } else if (href.startsWith('mailto:')) {
+        no.properties.title = `Enviar e-mail: ${rotulo}`;
+      } else {
+        no.properties.title = rotulo;
+      }
+    }
+    if (no.type === 'element' && no.tagName === 'img' && !no.properties?.alt) {
+      const nome = String(no.properties?.src ?? '').split('/').pop()?.replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ');
+      no.properties.alt = nome ? `Imagem: ${nome}` : 'Imagem';
+    }
+    (no.children ?? []).forEach(visitar);
+  };
+  return (arvore) => visitar(arvore);
+}
 
 export default defineConfig({
-  site: 'https://felipe.venturini.me',
+  site: SITE,
   trailingSlash: 'ignore',
-  integrations: [sitemap()],
-  markdown: { shikiConfig: { theme: 'github-dark' } },
+  integrations: [sitemap({
+    filter: (pagina) => !pagina.includes('/404'),
+    serialize(item) {
+      const d = lastmod.get(item.url);
+      if (d) item.lastmod = d.toISOString();
+      return item;
+    },
+  }), sitemapXml],
+  markdown: { shikiConfig: { theme: 'github-dark' }, rehypePlugins: [rehypeTitulos] },
 });

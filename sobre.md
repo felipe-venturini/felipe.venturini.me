@@ -5,7 +5,7 @@ descricao: Quem escreve, por que este site existe e como ele é feito.
 
 Oi, eu sou o **Felipe Venturini**. Eu construo coisas com IA todos os dias e escrevo sobre como foi feito: o que funcionou, o que quebrou e a regra que nasceu de cada erro.
 
-O projeto mais visível é o [IA Hoje](/portfolio), um jornal diário sobre inteligência artificial produzido de ponta a ponta por IA, de madrugada, num notebook. Mas boa parte do que eu faço é menos vistosa: rotinas que preparam o meu dia, o [Mind++](https://felipe-venturini.github.io/mind-plus-plus), meu segundo cérebro open source, protótipos que viram conversa antes de virar apresentação.
+O projeto mais visível é o [IA Hoje](https://www.iahoje.news/), um jornal diário sobre inteligência artificial produzido de ponta a ponta por IA, de madrugada, num notebook. Mas boa parte do que eu faço é menos vistosa: rotinas que preparam o meu dia, o [Mind++](https://felipe-venturini.github.io/mind-plus-plus), meu segundo cérebro open source, protótipos que viram conversa antes de virar apresentação.
 
 ## O que você encontra aqui
 
@@ -16,7 +16,7 @@ O projeto mais visível é o [IA Hoje](/portfolio), um jornal diário sobre inte
 
 ## Como este site é feito
 
-Tudo aqui é markdown num [repositório público](https://github.com/felipe-venturini/felipe.venturini.me). Eu escrevo e decido; a IA me ajuda a pesquisar, revisar, montar as capas e publicar. O site também foi pensado para ser lido por outras IAs: tem um [llms.txt](/llms.txt) e cada página existe em versão markdown. O passo a passo está no tutorial [Como este site é feito e publicado](/tutoriais/como-este-site-e-feito).
+Tudo aqui é markdown num [repositório público](https://github.com/felipe-venturini/felipe.venturini.me). Eu escrevo e decido; a IA me ajuda a pesquisar, revisar, montar as capas e publicar. O site também foi pensado para ser lido por outras IAs: tem um [llms.txt](/llms.txt) e cada página existe em versão markdown. Para fazer um igual, siga o tutorial [Como criar um site grátis com Astro e GitHub Pages](/tutoriais/site-gratis-astro-github-pages).
 
 ## Uma regra da casa
 

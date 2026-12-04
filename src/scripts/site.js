@@ -1,5 +1,5 @@
 /* ============================================================
-   Motor das páginas internas — Lenis + GSAP + partículas
+   Motor das páginas internas: Lenis + GSAP + partículas
    letra da seção montada em partículas (e desfeita ao ler)
    título em cascata · rótulos decodificando · reveals
    capas que se abrem · cards com inclinação 3D e spotlight

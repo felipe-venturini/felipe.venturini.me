@@ -7,7 +7,7 @@ export async function GET() {
   for (const c of ['artigos', 'tutoriais'] as const) for (const e of await publicados(c)) partes.push(comoMarkdown(e, c));
   for (const c of ['biblioteca', 'portfolio'] as const) {
     const itens = await publicados(c);
-    partes.push(`# ${c === 'biblioteca' ? 'Biblioteca' : 'Portfólio'}\n\n` + itens.map((e: any) => `## ${e.data.titulo}\n\n${e.data.descricao}${e.data.link ? `\n\n${e.data.link}` : ''}\n\n${e.body.trim()}`).join('\n\n'));
+    partes.push(`# ${c === 'biblioteca' ? 'Biblioteca' : 'Portfólio'}\n\n` + itens.map((e: any) => `## ${e.data.titulo}\n\n${e.data.descricao}${e.data.link ? `\n\n${e.data.link}` : ''}\n\n${e.body.trim().replace(/^## /gm, '### ')}`).join('\n\n'));
   }
   return new Response(partes.join('\n\n---\n\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }

@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { publicados } from '../lib';
+const recentes = (await publicados('artigos')).slice(0, 3);
+---
+<Base titulo="Página não encontrada" descricao="Esta página não existe ou mudou de endereço." ghost="?">
+  <article class="pagina__inner">
+    <p class="label reveal">Erro 404</p>
+    <h1 data-split>Esta página não existe</h1>
+    <div class="prosa">
+      <p>O endereço pode ter mudado ou ter sido digitado errado. Daqui você chega a tudo o que está no site:</p>
+      <ul>
+        <li><a href="/artigos" title="Ver todos os artigos">Artigos</a>: bastidores do que eu construo com IA.</li>
+        <li><a href="/tutoriais" title="Ver todos os tutoriais">Tutoriais</a>: passo a passo para reproduzir.</li>
+        <li><a href="/biblioteca" title="Ver a biblioteca de ferramentas e práticas">Biblioteca</a> e <a href="/portfolio" title="Ver o portfólio de projetos">Portfólio</a>.</li>
+        <li><a href="/llms.txt" title="Abrir o índice do site para IAs (llms.txt)">llms.txt</a>: o índice de tudo, num arquivo só.</li>
+      </ul>
+      {recentes.length > 0 && <>
+        <h2>Artigos recentes</h2>
+        <ul>{recentes.map((a) => <li><a href={`/artigos/${a.id}`} title={`Ler o artigo: ${a.data.titulo}`}>{a.data.titulo}</a></li>)}</ul>
+      </>}
+    </div>
+  </article>
+</Base>

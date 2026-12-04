@@ -4,7 +4,7 @@ descricao: Um jornal diário sobre IA, em vídeo e Shorts, produzido por IA entr
 data: 2025-05-01
 status: No ar todo dia
 ordem: 1
-link: https://www.youtube.com/watch?v=Jpkimi_viNM
+link: https://www.iahoje.news/
 tags: [automação, vídeo, IA local]
 ---
 

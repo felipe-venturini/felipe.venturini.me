@@ -21,7 +21,7 @@ export function scramble(el, { duration = 0.9 } = {}) {
       let out = final.slice(0, n);
       for (let i = n; i < final.length; i++) {
         const ch = final[i];
-        out += ch === " " || ch === "·" || ch === "—" ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+        out += ch === " " || ch === "·" ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
       }
       el.textContent = out;
     },

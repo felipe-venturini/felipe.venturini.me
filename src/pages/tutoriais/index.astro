@@ -6,7 +6,7 @@ const itens = await publicados('tutoriais');
 ---
 <Base titulo="Tutoriais" descricao="O passo a passo de como eu fiz: do jeito que dá para repetir." ghost="T">
   <div class="pagina__inner pagina__inner--largo">
-    <p class="label reveal">Como eu fiz</p>
+    <p class="label reveal">Passo a passo para reproduzir</p>
     <h1 data-split>Tutoriais</h1>
     <p class="intro reveal">O passo a passo para quem quiser repetir. Os artigos mostram o que é possível; aqui fica o caminho.</p>
     <ul class="lista lista--grade">{itens.map((t) => <Cartao href={`/tutoriais/${t.id}`} titulo={t.data.titulo} descricao={t.data.descricao} data={t.data.data} selo={t.data.nivel} />)}</ul>

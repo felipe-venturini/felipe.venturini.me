@@ -1,59 +1,65 @@
 ---
 import Base from "../layouts/Base.astro";
 import { publicados, dataBR } from "../lib";
-const artigos = (await publicados("artigos")).slice(0, 3);
+// Os bastidores: o último artigo e o último tutorial já publicados (o build diário das 8h31 atualiza sozinho).
+const [ultimoArtigo] = await publicados("artigos");
+const [ultimoTutorial] = await publicados("tutoriais");
+const destaques = [
+  ultimoArtigo && { tipo: { pt: "Artigo", en: "Article" }, href: `/artigos/${ultimoArtigo.id}`, e: ultimoArtigo,
+    todos: { href: "/artigos", pt: "Todos os artigos", en: "All articles", dica: "Ver todos os artigos: bastidores com IA, toda terça" } },
+  ultimoTutorial && { tipo: { pt: "Tutorial", en: "Tutorial" }, href: `/tutoriais/${ultimoTutorial.id}`, e: ultimoTutorial,
+    todos: { href: "/tutoriais", pt: "Todos os tutoriais", en: "All tutorials", dica: "Ver todos os tutoriais: passo a passo para você reproduzir" } },
+].filter(Boolean);
 const secoes = [
-  { href: "/artigos", k: { pt: "Artigos", en: "Articles" }, v: { pt: "Bastidores com IA, toda terça", en: "Behind the scenes, every Tuesday" } },
-  { href: "/tutoriais", k: { pt: "Tutoriais", en: "Tutorials" }, v: { pt: "Como eu fiz, passo a passo", en: "How I built it, step by step" } },
   { href: "/biblioteca", k: { pt: "Biblioteca", en: "Library" }, v: { pt: "O que eu uso de verdade", en: "What I actually use" } },
   { href: "/portfolio", k: { pt: "Portfólio", en: "Portfolio" }, v: { pt: "Projetos construídos com IA", en: "Projects built with AI" } },
 ];
 
-// narrativa bilíngue — ordem casa com as formas do motor de partículas
+// narrativa bilíngue (a ordem casa com as formas do motor de partículas)
 const chapters = [
   {
     n: "01", form: "código",
-    label: { pt: "01 — A faísca", en: "01 — The spark" },
+    label: { pt: "01 · A faísca", en: "01 · The spark" },
     title: { pt: "A tecnologia sempre foi linguagem.", en: "Technology was always a language." },
     body: {
-      pt: "Aos dezesseis, estagiário. Dez anos entendendo como sistemas pensam, falham e evoluem. Foi essa base que me deu o vocabulário para criar com IA — antes de saber que esse seria o caminho.",
-      en: "At sixteen, an intern. Ten years learning how systems think, fail and evolve. That foundation gave me the vocabulary to create with AI — before knowing that would be the path.",
+      pt: "Aos dezesseis, estagiário. Dez anos entendendo como sistemas pensam, falham e evoluem. Foi essa base que me deu o vocabulário para criar com IA, antes mesmo de saber que esse seria o caminho.",
+      en: "At sixteen, an intern. Ten years learning how systems think, fail and evolve. That foundation gave me the vocabulary to create with AI, before I knew that would be the path.",
     },
   },
   {
     n: "02", form: "rede neural",
-    label: { pt: "02 — A virada", en: "02 — The shift" },
+    label: { pt: "02 · A virada", en: "02 · The shift" },
     title: { pt: "IA não é ferramenta. É material.", en: "AI isn't a tool. It's a material." },
     body: {
-      pt: "Enquanto o mercado debatia 'adotar ou não', eu já construía — agentes, automações, um segundo cérebro open source. O Mind++ não é experimento. É prova de que IA pode ser criada, não só consumida.",
-      en: "While the market debated 'adopt or not', I was already building — agents, automations, an open-source second brain. Mind++ isn't an experiment. It's proof that AI can be created, not just consumed.",
+      pt: "Enquanto o mercado debatia 'adotar ou não', eu já construía: agentes, automações, um segundo cérebro open source. O Mind++ não é experimento. É prova de que IA pode ser criada, não só consumida.",
+      en: "While the market debated 'adopt or not', I was already building: agents, automations, an open-source second brain. Mind++ isn't an experiment. It's proof that AI can be created, not just consumed.",
     },
   },
   {
     n: "03", form: "cidade",
-    label: { pt: "03 — A prova", en: "03 — The proof" },
+    label: { pt: "03 · A prova", en: "03 · The proof" },
     title: { pt: "Funciona. Em empresas reais.", en: "It works. In real companies." },
     body: {
-      pt: "Entrego em grande escala. Ao lado de Adobe, Sicredi, AIG, CustoJusto e Tesouro Direto, construí sistemas, produtos e processos que funcionam. Hoje aplico o mesmo rigor a produtos de IA — na Sioux e além.",
-      en: "I deliver at scale. Alongside Adobe, Sicredi, AIG, CustoJusto and Tesouro Direto, I've built systems, products and processes that work. Today I apply the same rigor to AI products — at Sioux and beyond.",
+      pt: "Entrego em grande escala. Ao lado de Adobe, Sicredi, AIG, CustoJusto e Tesouro Direto, construí sistemas, produtos e processos que funcionam. Hoje aplico o mesmo rigor a produtos de IA, na Sioux e além.",
+      en: "I deliver at scale. Alongside Adobe, Sicredi, AIG, CustoJusto and Tesouro Direto, I've built systems, products and processes that work. Today I apply the same rigor to AI products, at Sioux and beyond.",
     },
   },
   {
     n: "04", form: "globo",
-    label: { pt: "04 — A perspectiva", en: "04 — The lens" },
+    label: { pt: "04 · A perspectiva", en: "04 · The lens" },
     title: { pt: "Raízes italianas. Visão de fora.", en: "Italian roots. Outside view." },
     body: {
-      pt: "Venturini é raiz que estou reconectando — em processo de dupla cidadania. Viajar me ensinou que os maiores saltos acontecem quando você importa uma lente de fora para dentro de casa. É o que faço com IA no Brasil.",
-      en: "Venturini is a root I'm reconnecting with — pursuing dual citizenship. Traveling taught me that the biggest leaps happen when you import an outside lens to home. That's what I do with AI in Brazil.",
+      pt: "Venturini é uma raiz que estou reconectando: estou em processo de dupla cidadania. Viajar me ensinou que os maiores saltos acontecem quando você importa uma lente de fora para dentro de casa. É o que faço com IA no Brasil.",
+      en: "Venturini is a root I'm reconnecting with: I'm pursuing dual citizenship. Traveling taught me that the biggest leaps happen when you import an outside lens to home. That's what I do with AI in Brazil.",
     },
   },
   {
     n: "05", form: "FV",
-    label: { pt: "05 — O próximo capítulo", en: "05 — The next chapter" },
+    label: { pt: "05 · O próximo capítulo", en: "05 · The next chapter" },
     title: { pt: "Construindo o próximo capítulo.", en: "Building the next chapter." },
     body: {
-      pt: "Quero estar onde as decisões de IA do Brasil são tomadas — construindo, não só aconselhando. Produtos que escalam. Autonomia para experimentar. O que faço hoje precisa importar amanhã.",
-      en: "I want to be where Brazil's AI decisions are made — building, not just advising. Products that scale. Autonomy to experiment. What I do today needs to matter tomorrow.",
+      pt: "Quero estar onde as decisões de IA do Brasil são tomadas, construindo e não só aconselhando. Produtos que escalam. Autonomia para experimentar. O que faço hoje precisa importar amanhã.",
+      en: "I want to be where Brazil's AI decisions are made, building and not just advising. Products that scale. Autonomy to experiment. What I do today needs to matter tomorrow.",
     },
   },
 ];
@@ -62,13 +68,13 @@ const ui = {
   eyebrow: { pt: "São Paulo · Brasil", en: "São Paulo · Brazil" },
   role: { pt: "Inovação & BI · Criador de Produtos de IA · Sioux", en: "Innovation & BI · AI Product Builder · Sioux" },
   hint: { pt: "role", en: "scroll" },
-  bastidoresLabel: { pt: "06 — Os bastidores", en: "06 — Behind the scenes" },
+  bastidoresLabel: { pt: "06 · Os bastidores", en: "06 · Behind the scenes" },
   bastidoresTitle: { pt: "Eu construo com IA<br>e conto como foi feito.", en: "I build with AI<br>and show how it was made." },
   bastidoresBody: {
     pt: "Artigos, tutoriais e a biblioteca do que eu uso. Tudo em markdown, aberto para pessoas e para IAs lerem.",
     en: "Articles, tutorials and a library of what I use. All in markdown, open for people and AIs to read.",
   },
-  contactLabel: { pt: "07 — Vamos conversar", en: "07 — Let's talk" },
+  contactLabel: { pt: "07 · Vamos conversar", en: "07 · Let's talk" },
   contactTitle: {
     pt: "Essa história ainda<br>está sendo escrita.",
     en: "This story is still<br>being written.",
@@ -76,9 +82,8 @@ const ui = {
 };
 const links = [
   { k: "LinkedIn", v: "/felipeventurini", href: "https://www.linkedin.com/in/felipeventurini" },
-  { k: "Mind++", v: "mind-plus-plus", href: "https://felipe-venturini.github.io/mind-plus-plus" },
   { k: { pt: "E-mail", en: "Email" }, v: "felipe@venturini.me", href: "mailto:felipe@venturini.me" },
-  { k: "WhatsApp", v: "+55 11 98249.0045", href: "https://api.whatsapp.com/send?phone=5511982490045" },
+  { k: "WhatsApp", v: "@felipeventurini", href: "https://wa.me/@felipeventurini" },
 ];
 const t = (x) => (typeof x === "string" ? x : x.pt);
 const en = (x) => (typeof x === "string" ? x : x.en);
@@ -123,19 +128,21 @@ const en = (x) => (typeof x === "string" ? x : x.en);
         <p class="label" data-i18n data-en={en(ui.bastidoresLabel)}>{t(ui.bastidoresLabel)}</p>
         <h2 class="title" data-i18n data-en={en(ui.bastidoresTitle)} set:html={t(ui.bastidoresTitle)} />
         <p class="body" data-i18n data-en={en(ui.bastidoresBody)}>{t(ui.bastidoresBody)}</p>
-        {artigos.length > 0 && (
-          <ul class="links links--artigos">
-            {artigos.map((a) => (
-              <li><a href={`/artigos/${a.id}`}>
-                <span class="links__k">{dataBR(a.data.data)}</span>
-                <span class="links__v">{a.data.titulo}</span>
-              </a></li>
+        {destaques.length > 0 && (
+          <ul class="links links--destaques">
+            {destaques.map((d) => (
+              <li><a href={d.href} title={`Ler o ${t(d.tipo).toLowerCase()}: ${d.e.data.titulo}`}>
+                <span class="links__k"><span data-i18n data-en={en(d.tipo)}>{t(d.tipo)}</span> · {dataBR(d.e.data.data)}</span>
+                <span class="links__v">{d.e.data.titulo}</span>
+                <span class="links__d">{d.e.data.descricao}</span>
+              </a>
+              <a class="links__todos" href={d.todos.href} title={d.todos.dica} data-i18n data-en={`${d.todos.en} →`}>{d.todos.pt} →</a></li>
             ))}
           </ul>
         )}
         <ul class="links">
           {secoes.map((s) => (
-            <li><a href={s.href}>
+            <li><a href={s.href} title={`${t(s.k)}: ${t(s.v)}`}>
               <span class="links__k" data-i18n data-en={en(s.k)}>{t(s.k)}</span>
               <span class="links__v" data-i18n data-en={en(s.v)}>{t(s.v)}</span>
             </a></li>
@@ -152,7 +159,7 @@ const en = (x) => (typeof x === "string" ? x : x.en);
         <ul class="links">
           {links.map((l) => (
             <li>
-              <a href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noopener">
+              <a href={l.href} title={`${t(l.k)}: ${l.v}`} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noopener">
                 <span class="links__k" data-i18n data-en={en(l.k)}>{t(l.k)}</span>
                 <span class="links__v">{l.v}</span>
               </a>
@@ -211,7 +218,7 @@ const en = (x) => (typeof x === "string" ? x : x.en);
     });
     applyLang();
 
-    // SplitText no nome — chars surgem com stagger depois do container revelar
+    // SplitText no nome: chars surgem com stagger depois do container revelar
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const nameEl = document.querySelector(".name");
       if (nameEl) {
@@ -421,8 +428,18 @@ const en = (x) => (typeof x === "string" ? x : x.en);
   }
   .links a:hover .links__k { color: var(--amber); }
   .links__v { font-family: var(--font-display); font-size: clamp(1.1rem, 1rem + 0.9vw, 1.6rem); text-align: right; }
-  .links--artigos .links__v { font-size: clamp(1rem, 0.95rem + 0.5vw, 1.25rem); max-width: 26rem; line-height: 1.25; }
-  .links--artigos + .links { margin-top: 1.4rem; }
+  .links--destaques a { flex-direction: column; align-items: flex-start; gap: 0.45rem; padding: 1.1rem 0.1rem; }
+  .links--destaques .links__v { text-align: left; font-size: clamp(1rem, 0.95rem + 0.5vw, 1.25rem); max-width: 30rem; line-height: 1.25; }
+  .links__d { font-size: 0.88rem; line-height: 1.5; color: var(--ink-dim); max-width: 30rem; }
+  .links--destaques li { padding-bottom: 1rem; }
+  .links--destaques a.links__todos {
+    display: inline-flex; padding: 0 0.1rem; font-family: var(--font-mono); font-size: 0.68rem;
+    letter-spacing: 0.2em; text-transform: uppercase; color: var(--amber);
+  }
+  .links--destaques a.links__todos:hover { color: var(--amber-bright); }
+  /* as duas listas viram uma só: sem borda dupla entre elas */
+  .links--destaques + .links { margin-top: 0; }
+  .links--destaques + .links li:first-child { border-top: 0; }
   .signoff {
     margin-top: 2.6rem; font-family: var(--font-mono); font-size: 0.7rem;
     letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-faint);

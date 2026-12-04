@@ -14,7 +14,7 @@ const r = await Promise.all(itens.map(async (i) => ({ i, C: (await render(i)).Co
       {r.map(({ i, C }, n) => (
         <li class="reveal"><div class="cartao">
           <span class="selo">{String(n + 1).padStart(2, '0')} · {i.data.status}</span>
-          <h3>{i.data.link ? <a href={i.data.link}>{i.data.titulo} ↗</a> : i.data.titulo}</h3>
+          <h3 data-content-type="portfolio" data-content-id={i.id}>{i.data.link ? <a href={i.data.link} title={`Abrir ${i.data.titulo} (${new URL(i.data.link).hostname.replace(/^www\./, '')})`}>{i.data.titulo} ↗</a> : i.data.titulo}</h3>
           <p>{i.data.descricao}</p>
           <div class="prosa"><C /></div>
         </div></li>

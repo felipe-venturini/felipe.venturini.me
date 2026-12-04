@@ -8,4 +8,4 @@ link: https://github.com/felipe-venturini/felipe.venturini.me
 tags: [markdown, llms.txt]
 ---
 
-Astro gerando HTML estático a partir de markdown, hospedado no GitHub Pages. Cada página tem versão em markdown e o site inteiro cabe num [llms-full.txt](/llms-full.txt). Veja o [tutorial](/tutoriais/como-este-site-e-feito).
+Astro gerando HTML estático a partir de markdown, hospedado no GitHub Pages. Cada página tem versão em markdown e o site inteiro cabe num [llms-full.txt](/llms-full.txt). Para fazer um igual, siga o [tutorial passo a passo](/tutoriais/site-gratis-astro-github-pages) ou baixe o [código no GitHub](https://github.com/felipe-venturini/felipe.venturini.me).
