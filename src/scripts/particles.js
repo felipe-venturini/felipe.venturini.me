@@ -1,0 +1,467 @@
+/* ============================================================
+   Particle morph engine (three.js) — experiência completa
+   Formas: poeira → código → rede neural → cidade → globo → FV → dispersão
+   Duotone âmbar+ciano (cor muda de sentido por cena) · câmera viaja no volume
+   Cada forma é normalizada para exatamente N pontos, cacheada no init.
+   ============================================================ */
+import * as THREE from "three";
+
+const isMobile = window.innerWidth < 768;
+const N = isMobile ? 14000 : 28000;
+
+/* ---------- utilidades ---------- */
+
+function loadImage(url) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => res(img);
+    img.onerror = rej;
+    img.src = url;
+  });
+}
+
+// recentraliza e escala um array (N*3) para meia-extensão alvo no maior eixo
+function normalize(arr, targetHalf, { flatten = 1 } = {}) {
+  let minX = 1e9, minY = 1e9, minZ = 1e9, maxX = -1e9, maxY = -1e9, maxZ = -1e9;
+  for (let i = 0; i < N; i++) {
+    const x = arr[i * 3], y = arr[i * 3 + 1], z = arr[i * 3 + 2];
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+    if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+  }
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, cz = (minZ + maxZ) / 2;
+  const ext = Math.max(maxX - minX, maxY - minY, maxZ - minZ) / 2 || 1;
+  const s = targetHalf / ext;
+  for (let i = 0; i < N; i++) {
+    arr[i * 3] = (arr[i * 3] - cx) * s;
+    arr[i * 3 + 1] = (arr[i * 3 + 1] - cy) * s;
+    arr[i * 3 + 2] = (arr[i * 3 + 2] - cz) * s * flatten;
+  }
+  return arr;
+}
+
+function resampleXY(pts, count, scale, depth) {
+  const arr = new Float32Array(N * 3);
+  if (count === 0) return sampleDust();
+  for (let i = 0; i < N; i++) {
+    const j = (Math.random() * count) | 0;
+    arr[i * 3] = pts[j * 2] * scale + (Math.random() - 0.5) * 0.04;
+    arr[i * 3 + 1] = pts[j * 2 + 1] * scale + (Math.random() - 0.5) * 0.04;
+    arr[i * 3 + 2] = (Math.random() - 0.5) * depth;
+  }
+  return arr;
+}
+
+/* ---------- samplers de forma ---------- */
+
+function sampleDust() {
+  const arr = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const r = 6 + Math.cbrt(Math.random()) * 10;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    arr[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    arr[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+    arr[i * 3 + 2] = r * Math.cos(phi);
+  }
+  return arr;
+}
+
+function sampleScatter() {
+  const arr = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    arr[i * 3] = (Math.random() - 0.5) * 34;
+    arr[i * 3 + 1] = (Math.random() - 0.5) * 20;
+    arr[i * 3 + 2] = (Math.random() - 0.5) * 14 - 2;
+  }
+  return arr;
+}
+
+// pixels opacos de um render 2D (texto/svg) → pontos
+function pixelsFromCanvas(c, { bright = false } = {}) {
+  const { width: w, height: h } = c;
+  const data = c.getContext("2d").getImageData(0, 0, w, h).data;
+  const pts = [];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const idx = (y * w + x) * 4;
+      const a = data[idx + 3];
+      const lum = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
+      if (a > 128 && (!bright || lum > 150)) {
+        pts.push(x - w / 2, h / 2 - y);
+      }
+    }
+  }
+  return pts;
+}
+
+function sampleCode() {
+  const lines = [
+    "const felipe = {",
+    "  role: 'Head de Inovação & BI',",
+    "  origem: 'código, aos 16',",
+    "  ia: 'segundo cérebro',",
+    "  constrói: ['BI','produtos','times'],",
+    "  move: ['impacto','escala','autonomia'],",
+    "};",
+    "while (true) felipe.evoluir();",
+    "0100110 1101001 0110100 0101",
+  ];
+  const W = 520, H = 360, fs = 22, lh = 34;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#fff";
+  ctx.font = `500 ${fs}px 'JetBrains Mono', monospace`;
+  ctx.textBaseline = "top";
+  lines.forEach((ln, i) => ctx.fillText(ln, 14, 18 + i * lh));
+  const pts = pixelsFromCanvas(c);
+  const arr = resampleXY(pts, pts.length / 2, 1, 0.5);
+  return normalize(arr, 5.2, { flatten: 0.5 });
+}
+
+async function sampleFV(url) {
+  const img = await loadImage(url);
+  const S = 280;
+  const c = document.createElement("canvas");
+  c.width = S; c.height = S;
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, S, S);
+  ctx.drawImage(img, 0, 0, S, S);
+  const pts = pixelsFromCanvas(c, { bright: true }); // letras claras = FV
+  const arr = resampleXY(pts, pts.length / 2, 1, 0.7);
+  return normalize(arr, 4.6, { flatten: 1 });
+}
+
+// rede neural: nós num elipsoide (cérebro) + conexões
+function sampleBrain() {
+  const arr = new Float32Array(N * 3);
+  const ax = 1.35, ay = 1.0, az = 1.1;
+  for (let i = 0; i < N; i++) {
+    // ponto na superfície do elipsoide + ruído (casca de nós)
+    const u = Math.random() * Math.PI * 2;
+    const v = Math.acos(2 * Math.random() - 1);
+    let x = ax * Math.sin(v) * Math.cos(u);
+    let y = ay * Math.cos(v);
+    let z = az * Math.sin(v) * Math.sin(u);
+    // sulco central (dois lobos)
+    x += Math.sign(x || 1) * 0.12;
+    const n = 0.12;
+    x += (Math.random() - 0.5) * n;
+    y += (Math.random() - 0.5) * n;
+    z += (Math.random() - 0.5) * n;
+    arr[i * 3] = x; arr[i * 3 + 1] = y; arr[i * 3 + 2] = z;
+  }
+  return normalize(arr, 4.4, { flatten: 1 });
+}
+
+// cidade: silhueta de skyline vista de frente (leitura imediata)
+function sampleCity() {
+  const W = 620, H = 340;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#fff";
+  const ground = H - 24;
+  // skyline: torres de larguras/alturas variadas, mais altas ao centro
+  let x = 18;
+  const seed = [0.5, 0.8, 1.4, 2.1, 1.6, 2.6, 3.4, 2.8, 3.9, 2.4, 1.7, 1.0, 0.6];
+  let k = 0;
+  while (x < W - 18) {
+    const w = 26 + Math.random() * 34;
+    const center = 1 - Math.abs(x + w / 2 - W / 2) / (W / 2);
+    const h = (50 + center * 200) * (0.6 + Math.random() * 0.7);
+    ctx.fillRect(x, ground - h, w, h);
+    // antena em algumas torres
+    if (Math.random() < 0.4) ctx.fillRect(x + w / 2 - 1.5, ground - h - 26, 3, 26);
+    // "janelas": recorta pontos (deixa malha)
+    x += w + 6 + Math.random() * 10;
+    k++;
+  }
+  // base/chão fino
+  ctx.fillRect(0, ground, W, 5);
+  const pts = pixelsFromCanvas(c);
+  const arr = resampleXY(pts, pts.length / 2, 1, 0.7);
+  return normalize(arr, 5.4, { flatten: 0.7 });
+}
+
+// globo + arcos de viagem
+function sampleGlobe() {
+  const arr = new Float32Array(N * 3);
+  const R = 4.2;
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  const arcCount = Math.floor(N * 0.1);
+  const surfCount = N - arcCount;
+  for (let i = 0; i < surfCount; i++) {
+    const y = 1 - (i / (surfCount - 1)) * 2;
+    const r = Math.sqrt(1 - y * y);
+    const t = i * golden;
+    arr[i * 3] = Math.cos(t) * r * R;
+    arr[i * 3 + 1] = y * R;
+    arr[i * 3 + 2] = Math.sin(t) * r * R;
+  }
+  // arcos great-circle entre pontos aleatórios (rotas)
+  const arcs = 5;
+  for (let a = 0; a < arcCount; a++) {
+    const arcIdx = a % arcs;
+    const seed = (arcIdx + 1) * 1.7;
+    const p0 = spherePoint(seed, R), p1 = spherePoint(seed + 2.3, R);
+    const tt = Math.random();
+    const mid = p0.clone().lerp(p1, tt);
+    mid.normalize().multiplyScalar(R + Math.sin(tt * Math.PI) * 1.6);
+    const idx = surfCount + a;
+    arr[idx * 3] = mid.x + (Math.random() - 0.5) * 0.05;
+    arr[idx * 3 + 1] = mid.y + (Math.random() - 0.5) * 0.05;
+    arr[idx * 3 + 2] = mid.z + (Math.random() - 0.5) * 0.05;
+  }
+  return arr;
+}
+function spherePoint(seed, R) {
+  const y = Math.sin(seed) * 0.8;
+  const r = Math.sqrt(1 - y * y);
+  const t = seed * 2.4;
+  return new THREE.Vector3(Math.cos(t) * r, y, Math.sin(t) * r).multiplyScalar(R);
+}
+
+/* ---------- shaders ---------- */
+
+const vert = /* glsl */ `
+  attribute vec3 aFrom;
+  attribute vec3 aTo;
+  attribute float aRand;
+  uniform float uMorph;
+  uniform float uTime;
+  uniform float uSize;
+  uniform float uPixelRatio;
+  uniform float uDrift;
+  varying float vRand;
+
+  vec3 drift(vec3 p, float t){
+    return vec3(
+      sin(p.y * 0.5 + t * 0.5),
+      sin(p.z * 0.5 + t * 0.45),
+      sin(p.x * 0.5 + t * 0.4)
+    );
+  }
+
+  void main(){
+    float m = smoothstep(0.0, 1.0, uMorph);
+    vec3 pos = mix(aFrom, aTo, m);
+    // deriva orgânica máxima no meio do morph (sensação de "voar")
+    float midBoost = sin(m * 3.14159) * 0.6;
+    float amt = uDrift * (0.18 + midBoost);
+    pos += drift(aFrom + aTo, uTime + aRand * 6.2831) * amt;
+    vRand = aRand;
+    vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+    gl_Position = projectionMatrix * mv;
+    float s = uSize * (0.55 + aRand * 0.95);
+    gl_PointSize = s * uPixelRatio * (15.0 / -mv.z);
+  }
+`;
+
+const frag = /* glsl */ `
+  precision highp float;
+  uniform vec3 uColorA; // âmbar
+  uniform vec3 uColorB; // ciano
+  uniform float uHue;   // 0 = ciano, 1 = âmbar
+  varying float vRand;
+  void main(){
+    vec2 uv = gl_PointCoord - 0.5;
+    float d = length(uv);
+    float alpha = smoothstep(0.5, 0.06, d);
+    if (alpha < 0.01) discard;
+    float amberness = clamp(vRand * 0.55 + uHue * 0.8 - 0.12, 0.0, 1.0);
+    vec3 col = mix(uColorB, uColorA, amberness);
+    gl_FragColor = vec4(col, alpha * 0.92);
+  }
+`;
+
+/* ---------- engine ---------- */
+
+export async function initParticles(canvas) {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas, antialias: false, alpha: true, powerPreference: "high-performance",
+  });
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(DPR);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 20);
+
+  // formas cacheadas (ordem da narrativa)
+  const forms = [
+    sampleDust(),    // 0 intro
+    sampleCode(),    // 1 origem
+    sampleBrain(),   // 2 mente / IA
+    sampleCity(),    // 3 construção
+    sampleGlobe(),   // 4 raízes
+    await sampleFV("/fv.svg"), // 5 identidade
+    sampleScatter(), // 6 contato
+  ];
+  // por-forma: cor (0 ciano … 1 âmbar), distância de câmera, rotação base (rad)
+  const HUE = [0.5, 0.12, 0.5, 0.9, 0.3, 0.95, 0.5];
+  const CAMZ = [19, 14, 14, 14.5, 14.5, 12.5, 18];
+  const ROTX = [0, 0, 0.08, 0.04, 0.06, 0, 0];
+  const ROTY = [0, 0, 0, 0, 0, 0, 0];
+  const NFORMS = forms.length;
+  const mix = (a, b, t) => a + (b - a) * t;
+
+  const rand = new Float32Array(N);
+  for (let i = 0; i < N; i++) rand[i] = Math.random();
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(forms[0], 3));
+  const aFrom = new THREE.BufferAttribute(forms[0].slice(), 3);
+  const aTo = new THREE.BufferAttribute(forms[1].slice(), 3);
+  geo.setAttribute("aFrom", aFrom);
+  geo.setAttribute("aTo", aTo);
+  geo.setAttribute("aRand", new THREE.BufferAttribute(rand, 1));
+
+  const uniforms = {
+    uMorph: { value: 0 },
+    uTime: { value: 0 },
+    uSize: { value: 2.0 },
+    uPixelRatio: { value: DPR },
+    uDrift: { value: 1 },
+    uHue: { value: HUE[0] },
+    uColorA: { value: new THREE.Color(0xf5a623) },
+    uColorB: { value: new THREE.Color(0x21e6d0) },
+  };
+
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: vert, fragmentShader: frag, uniforms,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+
+  const points = new THREE.Points(geo, mat);
+  points.frustumCulled = false;
+  scene.add(points);
+
+  // --- linhas de conexão da rede neural (cena 2) ---
+  const brain = forms[2];
+  const nodeCount = 90;
+  const nodes = [];
+  for (let i = 0; i < nodeCount; i++) {
+    const j = (Math.random() * N) | 0;
+    nodes.push([brain[j * 3], brain[j * 3 + 1], brain[j * 3 + 2]]);
+  }
+  const linePos = [];
+  for (let i = 0; i < nodeCount; i++) {
+    const d = [];
+    for (let k = 0; k < nodeCount; k++) {
+      if (k === i) continue;
+      const dx = nodes[i][0] - nodes[k][0];
+      const dy = nodes[i][1] - nodes[k][1];
+      const dz = nodes[i][2] - nodes[k][2];
+      d.push([dx * dx + dy * dy + dz * dz, k]);
+    }
+    d.sort((a, b) => a[0] - b[0]);
+    for (let c = 0; c < 2; c++) {
+      const k = d[c][1];
+      linePos.push(nodes[i][0], nodes[i][1], nodes[i][2], nodes[k][0], nodes[k][1], nodes[k][2]);
+    }
+  }
+  const lineGeo = new THREE.BufferGeometry();
+  lineGeo.setAttribute("position", new THREE.Float32BufferAttribute(linePos, 3));
+  const lineMat = new THREE.LineBasicMaterial({
+    color: 0x2f9f93, transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  const lines = new THREE.LineSegments(lineGeo, lineMat);
+  lines.frustumCulled = false;
+  points.add(lines); // herda rotação/offset do grupo
+
+  // estado
+  let curFrom = 0, curTo = 1;
+  const state = { u: 0, mx: 0, my: 0 }; // u ∈ [0, NFORMS-1]
+  const target = { u: 0, mx: 0, my: 0 };
+
+  function setPair(from, to) {
+    if (from === curFrom && to === curTo) return;
+    aFrom.array.set(forms[from]); aFrom.needsUpdate = true;
+    aTo.array.set(forms[to]); aTo.needsUpdate = true;
+    curFrom = from; curTo = to;
+  }
+
+  window.addEventListener("pointermove", (e) => {
+    target.mx = (e.clientX / window.innerWidth - 0.5) * 2;
+    target.my = (e.clientY / window.innerHeight - 0.5) * 2;
+  }, { passive: true });
+
+  // desloca a forma p/ a direita no desktop, liberando a coluna de texto à esquerda
+  function applyOffset() {
+    points.position.x = window.innerWidth > 820 ? 2.6 : 0;
+  }
+  applyOffset();
+
+  function resize() {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    applyOffset();
+  }
+  window.addEventListener("resize", resize);
+
+  let elapsed = 0, last = performance.now(), visible = true;
+  document.addEventListener("visibilitychange", () => { visible = !document.hidden; });
+
+  function render() {
+    state.u += (target.u - state.u) * 0.07;
+    state.mx += (target.mx - state.mx) * 0.05;
+    state.my += (target.my - state.my) * 0.05;
+
+    const u = Math.max(0, Math.min(NFORMS - 1 - 1e-4, state.u));
+    const from = Math.floor(u);
+    const to = Math.min(from + 1, NFORMS - 1);
+    const t = u - from;
+    setPair(from, to);
+
+    uniforms.uTime.value = elapsed;
+    uniforms.uMorph.value = t;
+    uniforms.uHue.value = mix(HUE[from], HUE[to], t);
+    uniforms.uDrift.value = from === 0 ? 1.4 : 1.0;
+
+    camera.position.z = mix(CAMZ[from], CAMZ[to], t);
+    // rotação base por-forma (NÃO acumula) + parallax do mouse + wobble suave
+    const baseY = mix(ROTY[from], ROTY[to], t);
+    const baseX = mix(ROTX[from], ROTX[to], t);
+    points.rotation.y = baseY + state.mx * 0.28 + Math.sin(elapsed * 0.12) * 0.04;
+    points.rotation.x = baseX - state.my * 0.18 + Math.sin(elapsed * 0.1) * 0.02;
+
+    // linhas da rede neural só visíveis quando a cena "cérebro" está assentada
+    lineMat.opacity = Math.max(0, 1 - Math.abs(state.u - 2) * 1.8) * 0.4;
+
+    renderer.render(scene, camera);
+  }
+
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    if (visible) { elapsed += dt; render(); }
+    requestAnimationFrame(loop);
+  }
+
+  if (reduce) {
+    target.u = state.u = NFORMS - 1; // mostra dispersão/forma final estática
+    setPair(NFORMS - 2, NFORMS - 1);
+    uniforms.uMorph.value = 1;
+    camera.position.z = CAMZ[NFORMS - 1];
+    render();
+  } else {
+    requestAnimationFrame(loop);
+  }
+
+  return {
+    nForms: NFORMS,
+    reduce,
+    // u global ∈ [0, NFORMS-1]
+    setU(u) { target.u = Math.max(0, Math.min(NFORMS - 1, u)); },
+  };
+}

@@ -9,10 +9,10 @@ const { t } = Astro.props;
 const { Content } = await render(t);
 ---
 <Base titulo={t.data.titulo} descricao={t.data.descricao} tipo="article" md={`/tutoriais/${t.id}.md`}>
-  <article class="artigo">
-    <p class="kicker">Tutorial{t.data.nivel && ` · ${t.data.nivel}`}</p>
-    <h1>{t.data.titulo}</h1>
-    <p class="meta">{dataBR(t.data.data)} · <a href={`/tutoriais/${t.id}.md`}>ver em markdown</a></p>
-    <div class="artigo-corpo"><Content /></div>
+  <article class="pagina__inner">
+    <p class="label reveal">Tutorial{t.data.nivel && ` · ${t.data.nivel}`}</p>
+    <h1 data-split>{t.data.titulo}</h1>
+    <p class="meta reveal">{dataBR(t.data.data)} · <a href={`/tutoriais/${t.id}.md`}>ver em markdown</a></p>
+    <div class="prosa"><Content /></div>
   </article>
 </Base>

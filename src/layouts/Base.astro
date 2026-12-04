@@ -1,8 +1,8 @@
 ---
 import { SITE } from '../config';
 import '../styles.css';
-interface Props { titulo?: string; descricao?: string; imagem?: string; tipo?: string; md?: string }
-const { titulo, descricao = SITE.descricao, imagem = '/og.jpg', tipo = 'website', md } = Astro.props;
+interface Props { titulo?: string; descricao?: string; imagem?: string; tipo?: string; md?: string; home?: boolean; ghost?: string }
+const { titulo, descricao = SITE.descricao, imagem = '/og.png', tipo = 'website', md, home = false, ghost } = Astro.props;
 const t = titulo ? `${titulo} · ${SITE.nome}` : SITE.titulo;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const og = new URL(imagem, SITE.url).href;
@@ -12,7 +12,7 @@ const nav = [
 ];
 ---
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="no-js">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -26,26 +26,54 @@ const nav = [
   <meta property="og:image" content={og} />
   <meta property="og:locale" content="pt_BR" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="twitter:image" content={og} />
+  <meta name="theme-color" content="#0a0a0b" />
+  <link rel="icon" href="/fv.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/fv.svg" />
   <link rel="alternate" type="application/rss+xml" title={SITE.titulo} href="/rss.xml" />
   <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
   {md && <link rel="alternate" type="text/markdown" href={md} />}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script is:inline>
+    document.documentElement.classList.remove("no-js");
+    document.documentElement.classList.add("js");
+    window.__cinematicReady = false;
+    window.addEventListener("DOMContentLoaded", function () {
+      setTimeout(function () { if (!window.__cinematicReady && document.body) document.body.classList.add("revealed"); }, 2500);
+    });
+  </script>
   <slot name="head" />
 </head>
 <body>
   <header class="topo">
-    <a class="marca" href="/"><span class="ponto"></span>{SITE.nome}</a>
-    <nav>
+    <a class="marca" href="/" aria-label="Início"><img src="/fv.svg" alt="" width="30" height="30" /><span>{SITE.nome}</span></a>
+    <nav class="menu">
       {nav.map(([href, label]) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
     </nav>
   </header>
-  <main><slot /></main>
+
+  {home ? <slot /> : (
+    <main class="pagina">
+      {ghost && <span class="ghost" aria-hidden="true">{ghost}</span>}
+      <slot />
+    </main>
+  )}
+
   <footer class="rodape">
-    <p>Escrito por uma pessoa, construído e publicado com IA. Todo o conteúdo está em markdown no <a href={SITE.repo}>repositório público</a>.</p>
-    <p><a href="/rss.xml">RSS</a> · <a href="/llms.txt">llms.txt</a>{SITE.linkedin && <> · <a href={SITE.linkedin}>LinkedIn</a></>} · <a href={SITE.github}>GitHub</a></p>
+    <div class="rodape__inner">
+      <p>Escrito por uma pessoa, construído e publicado com IA. Todo o conteúdo é markdown, num <a class="inline" href={SITE.repo}>repositório público</a>.</p>
+      <nav>
+        <a href="/rss.xml">RSS</a><a href="/llms.txt">llms.txt</a>
+        {SITE.linkedin && <a href={SITE.linkedin}>LinkedIn</a>}<a href={SITE.github}>GitHub</a>
+      </nav>
+    </div>
   </footer>
+
+  {!home && <>
+    <div class="thread" aria-hidden="true"><div class="thread__track"></div><div class="thread__fill"></div><div class="thread__node"></div></div>
+  </>}
+  {!home && <script>import "../scripts/site.js";</script>}
 </body>
 </html>

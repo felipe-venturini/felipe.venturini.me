@@ -12,6 +12,10 @@ Blog e portfólio do Felipe Venturini sobre construir com IA. Todo o conteúdo �
 
 Site: <https://felipe.venturini.me> · Índice para IAs: <https://felipe.venturini.me/llms.txt>
 
+## Visual
+
+Dark cinematográfico com acento âmbar. A home é um scrollytelling com um campo de partículas WebGL (three.js) que o scroll esculpe nas formas da história; as páginas internas usam GSAP + ScrollTrigger (títulos em cascata, reveals, fio de leitura), Lenis (scroll suave) e respeitam `prefers-reduced-motion`.
+
 ## Rodar localmente
 
 ```sh

@@ -1,28 +1,447 @@
 ---
-import Base from '../layouts/Base.astro';
-import Cartao from '../components/Cartao.astro';
-import { publicados } from '../lib';
-const artigos = (await publicados('artigos')).slice(0, 3);
-const tutoriais = (await publicados('tutoriais')).slice(0, 3);
+import Base from "../layouts/Base.astro";
+import { publicados, dataBR } from "../lib";
+const artigos = (await publicados("artigos")).slice(0, 3);
+const secoes = [
+  { href: "/artigos", k: { pt: "Artigos", en: "Articles" }, v: { pt: "Bastidores com IA, toda terça", en: "Behind the scenes, every Tuesday" } },
+  { href: "/tutoriais", k: { pt: "Tutoriais", en: "Tutorials" }, v: { pt: "Como eu fiz, passo a passo", en: "How I built it, step by step" } },
+  { href: "/biblioteca", k: { pt: "Biblioteca", en: "Library" }, v: { pt: "O que eu uso de verdade", en: "What I actually use" } },
+  { href: "/portfolio", k: { pt: "Portfólio", en: "Portfolio" }, v: { pt: "Projetos construídos com IA", en: "Projects built with AI" } },
+];
+
+// narrativa bilíngue — ordem casa com as formas do motor de partículas
+const chapters = [
+  {
+    n: "01", form: "código",
+    label: { pt: "01 — A faísca", en: "01 — The spark" },
+    title: { pt: "A tecnologia sempre foi linguagem.", en: "Technology was always a language." },
+    body: {
+      pt: "Aos dezesseis, estagiário. Dez anos entendendo como sistemas pensam, falham e evoluem. Foi essa base que me deu o vocabulário para criar com IA — antes de saber que esse seria o caminho.",
+      en: "At sixteen, an intern. Ten years learning how systems think, fail and evolve. That foundation gave me the vocabulary to create with AI — before knowing that would be the path.",
+    },
+  },
+  {
+    n: "02", form: "rede neural",
+    label: { pt: "02 — A virada", en: "02 — The shift" },
+    title: { pt: "IA não é ferramenta. É material.", en: "AI isn't a tool. It's a material." },
+    body: {
+      pt: "Enquanto o mercado debatia 'adotar ou não', eu já construía — agentes, automações, um segundo cérebro open source. O Mind++ não é experimento. É prova de que IA pode ser criada, não só consumida.",
+      en: "While the market debated 'adopt or not', I was already building — agents, automations, an open-source second brain. Mind++ isn't an experiment. It's proof that AI can be created, not just consumed.",
+    },
+  },
+  {
+    n: "03", form: "cidade",
+    label: { pt: "03 — A prova", en: "03 — The proof" },
+    title: { pt: "Funciona. Em empresas reais.", en: "It works. In real companies." },
+    body: {
+      pt: "Entrego em grande escala. Ao lado de Adobe, Sicredi, AIG, CustoJusto e Tesouro Direto, construí sistemas, produtos e processos que funcionam. Hoje aplico o mesmo rigor a produtos de IA — na Sioux e além.",
+      en: "I deliver at scale. Alongside Adobe, Sicredi, AIG, CustoJusto and Tesouro Direto, I've built systems, products and processes that work. Today I apply the same rigor to AI products — at Sioux and beyond.",
+    },
+  },
+  {
+    n: "04", form: "globo",
+    label: { pt: "04 — A perspectiva", en: "04 — The lens" },
+    title: { pt: "Raízes italianas. Visão de fora.", en: "Italian roots. Outside view." },
+    body: {
+      pt: "Venturini é raiz que estou reconectando — em processo de dupla cidadania. Viajar me ensinou que os maiores saltos acontecem quando você importa uma lente de fora para dentro de casa. É o que faço com IA no Brasil.",
+      en: "Venturini is a root I'm reconnecting with — pursuing dual citizenship. Traveling taught me that the biggest leaps happen when you import an outside lens to home. That's what I do with AI in Brazil.",
+    },
+  },
+  {
+    n: "05", form: "FV",
+    label: { pt: "05 — O próximo capítulo", en: "05 — The next chapter" },
+    title: { pt: "Construindo o próximo capítulo.", en: "Building the next chapter." },
+    body: {
+      pt: "Quero estar onde as decisões de IA do Brasil são tomadas — construindo, não só aconselhando. Produtos que escalam. Autonomia para experimentar. O que faço hoje precisa importar amanhã.",
+      en: "I want to be where Brazil's AI decisions are made — building, not just advising. Products that scale. Autonomy to experiment. What I do today needs to matter tomorrow.",
+    },
+  },
+];
+
+const ui = {
+  eyebrow: { pt: "São Paulo · Brasil", en: "São Paulo · Brazil" },
+  role: { pt: "Inovação & BI · Criador de Produtos de IA · Sioux", en: "Innovation & BI · AI Product Builder · Sioux" },
+  hint: { pt: "role", en: "scroll" },
+  bastidoresLabel: { pt: "06 — Os bastidores", en: "06 — Behind the scenes" },
+  bastidoresTitle: { pt: "Eu construo com IA<br>e conto como foi feito.", en: "I build with AI<br>and show how it was made." },
+  bastidoresBody: {
+    pt: "Artigos, tutoriais e a biblioteca do que eu uso. Tudo em markdown, aberto para pessoas e para IAs lerem.",
+    en: "Articles, tutorials and a library of what I use. All in markdown, open for people and AIs to read.",
+  },
+  contactLabel: { pt: "07 — Vamos conversar", en: "07 — Let's talk" },
+  contactTitle: {
+    pt: "Essa história ainda<br>está sendo escrita.",
+    en: "This story is still<br>being written.",
+  },
+};
+const links = [
+  { k: "LinkedIn", v: "/felipeventurini", href: "https://www.linkedin.com/in/felipeventurini" },
+  { k: "Mind++", v: "mind-plus-plus", href: "https://felipe-venturini.github.io/mind-plus-plus" },
+  { k: { pt: "E-mail", en: "Email" }, v: "felipe@venturini.me", href: "mailto:felipe@venturini.me" },
+  { k: "WhatsApp", v: "+55 11 98249.0045", href: "https://api.whatsapp.com/send?phone=5511982490045" },
+];
+const t = (x) => (typeof x === "string" ? x : x.pt);
+const en = (x) => (typeof x === "string" ? x : x.en);
 ---
-<Base>
-  <p class="kicker">Bastidores com IA</p>
-  <h1>Eu construo coisas com IA e conto <span class="gradiente">como foi feito</span>.</h1>
-  <p class="lead">Artigos sobre o que dá certo e o que dá errado, tutoriais do passo a passo e uma biblioteca das ferramentas que uso de verdade. Tudo em markdown, aberto para pessoas e para IAs lerem.</p>
 
-  <div class="secao-titulo"><h2>Artigos recentes</h2><a href="/artigos">todos</a></div>
-  {artigos.length ? (
-    <ul class="lista">{artigos.map((a) => <Cartao href={`/artigos/${a.id}`} titulo={a.data.titulo} descricao={a.data.descricao} data={a.data.data} capa={a.data.capa} />)}</ul>
-  ) : <p class="nota">O primeiro artigo sai na terça, 8 de dezembro de 2026, às 8h30.</p>}
+<Base home>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="scrim" aria-hidden="true"></div>
 
-  {tutoriais.length > 0 && <>
-    <div class="secao-titulo"><h2>Tutoriais</h2><a href="/tutoriais">todos</a></div>
-    <ul class="lista">{tutoriais.map((t) => <Cartao href={`/tutoriais/${t.id}`} titulo={t.data.titulo} descricao={t.data.descricao} data={t.data.data} />)}</ul>
-  </>}
+  <button id="lang" class="lang" type="button" aria-label="Trocar idioma">
+    <span class="lang__pt">PT</span><span class="lang__sep">/</span><span class="lang__en">EN</span>
+  </button>
 
-  <div class="secao-titulo"><h2>Também por aqui</h2></div>
-  <ul class="lista">
-    <li><a class="cartao" href="/portfolio"><h3>Portfólio</h3><p>Os projetos: do IA Hoje ao laboratório de IA local.</p></a></li>
-    <li><a class="cartao" href="/biblioteca"><h3>Biblioteca</h3><p>Ferramentas, práticas e setups que eu uso no dia a dia.</p></a></li>
-  </ul>
+  <main id="scroller">
+    <!-- 00 · INTRO -->
+    <section class="ch ch--intro" data-chapter="00">
+      <div class="ch__text intro">
+        <p class="eyebrow" data-i18n data-en={en(ui.eyebrow)}>{t(ui.eyebrow)}</p>
+        <h1 class="name">Felipe<br />Venturini</h1>
+        <p class="role" data-i18n data-en={en(ui.role)}>{t(ui.role)}</p>
+      </div>
+      <div class="hint" aria-hidden="true">
+        <span data-i18n data-en={en(ui.hint)}>{t(ui.hint)}</span>
+        <span class="hint__bar"></span>
+      </div>
+    </section>
+
+    {chapters.map((c) => (
+      <section class="ch" data-chapter={c.n}>
+        <div class="ch__text">
+          <p class="label" data-i18n data-en={en(c.label)}>{t(c.label)}</p>
+          <h2 class="title" data-i18n data-en={en(c.title)} set:html={t(c.title)} />
+          <p class="body" data-i18n data-en={en(c.body)}>{t(c.body)}</p>
+        </div>
+      </section>
+    ))}
+
+
+    <!-- 06 · BASTIDORES (blog) -->
+    <section class="ch ch--blog" data-chapter="06">
+      <div class="ch__text">
+        <p class="label" data-i18n data-en={en(ui.bastidoresLabel)}>{t(ui.bastidoresLabel)}</p>
+        <h2 class="title" data-i18n data-en={en(ui.bastidoresTitle)} set:html={t(ui.bastidoresTitle)} />
+        <p class="body" data-i18n data-en={en(ui.bastidoresBody)}>{t(ui.bastidoresBody)}</p>
+        {artigos.length > 0 && (
+          <ul class="links links--artigos">
+            {artigos.map((a) => (
+              <li><a href={`/artigos/${a.id}`}>
+                <span class="links__k">{dataBR(a.data.data)}</span>
+                <span class="links__v">{a.data.titulo}</span>
+              </a></li>
+            ))}
+          </ul>
+        )}
+        <ul class="links">
+          {secoes.map((s) => (
+            <li><a href={s.href}>
+              <span class="links__k" data-i18n data-en={en(s.k)}>{t(s.k)}</span>
+              <span class="links__v" data-i18n data-en={en(s.v)}>{t(s.v)}</span>
+            </a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 07 · CONTATO -->
+    <section class="ch ch--contact" data-chapter="07">
+      <div class="ch__text">
+        <p class="label" data-i18n data-en={en(ui.contactLabel)}>{t(ui.contactLabel)}</p>
+        <h2 class="title contact__title" data-i18n data-en={en(ui.contactTitle)} set:html={t(ui.contactTitle)} />
+        <ul class="links">
+          {links.map((l) => (
+            <li>
+              <a href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noopener">
+                <span class="links__k" data-i18n data-en={en(l.k)}>{t(l.k)}</span>
+                <span class="links__v">{l.v}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="signoff">Felipe Venturini · 2026</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- fio âmbar de progresso + contador de capítulo -->
+  <div class="thread" aria-hidden="true">
+    <div class="thread__track"></div>
+    <div class="thread__fill"></div>
+    <div class="thread__node"></div>
+  </div>
+  <span class="counter" aria-hidden="true"><b data-counter-current>00</b></span>
+
+  <noscript>
+    <div style="padding:8vh 8vw;color:#ededea">
+      <h1>Felipe Venturini</h1>
+      <p>Head de Inovação e BI · Sioux.</p>
+    </div>
+  </noscript>
+
+  <script>
+    import { initParticles } from "../scripts/particles.js";
+    import Lenis from "lenis";
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+    import { SplitText } from "gsap/SplitText";
+    gsap.registerPlugin(ScrollTrigger, SplitText);
+
+    function smoothstep(a, b, x) {
+      const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+      return t * t * (3 - 2 * t);
+    }
+
+    // i18n
+    const nodes = Array.from(document.querySelectorAll("[data-i18n]"));
+    nodes.forEach((n) => (n.dataset.pt = n.innerHTML));
+    let lang = localStorage.getItem("lang") || "pt";
+    const btn = document.getElementById("lang");
+    function applyLang() {
+      document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+      nodes.forEach((n) => (n.innerHTML = lang === "pt" ? n.dataset.pt : n.dataset.en));
+      btn.classList.toggle("is-en", lang === "en");
+    }
+    btn.addEventListener("click", () => {
+      lang = lang === "pt" ? "en" : "pt";
+      localStorage.setItem("lang", lang);
+      applyLang();
+    });
+    applyLang();
+
+    // SplitText no nome — chars surgem com stagger depois do container revelar
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const nameEl = document.querySelector(".name");
+      if (nameEl) {
+        const splitName = new SplitText(nameEl, { type: "chars" });
+        gsap.from(splitName.chars, {
+          opacity: 0, y: 30,
+          stagger: 0.04, duration: 0.9, ease: "power3.out", delay: 0.6,
+        });
+      }
+    }
+
+    // cursor magnético nos links de contato
+    document.querySelectorAll(".ch--contact .links a, .ch--blog .links a").forEach((el) => {
+      const xTo = gsap.quickTo(el, "x", { duration: 0.45, ease: "elastic.out(1,0.4)" });
+      const yTo = gsap.quickTo(el, "y", { duration: 0.45, ease: "elastic.out(1,0.4)" });
+      el.addEventListener("mousemove", (e) => {
+        const r = el.getBoundingClientRect();
+        xTo((e.clientX - r.left - r.width / 2) * 0.25);
+        yTo((e.clientY - r.top - r.height / 2) * 0.25);
+      });
+      el.addEventListener("mouseleave", () => { xTo(0); yTo(0); });
+    });
+
+    // reveal dos textos
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add("in")),
+      { threshold: 0.35 }
+    );
+    document.querySelectorAll(".ch__text").forEach((el) => io.observe(el));
+
+    const canvas = document.getElementById("gl");
+    initParticles(canvas).then((engine) => {
+      window.__cinematicReady = true;
+      const NCH = document.querySelectorAll(".ch").length; // 7
+      if (engine.reduce) return;
+
+      const lenis = new Lenis({
+        duration: 1.15,
+        easing: (x) => Math.min(1, 1.001 - Math.pow(2, -10 * x)),
+        smoothWheel: true,
+      });
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add((time) => lenis.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+
+      ScrollTrigger.create({
+        start: 0,
+        end: "max",
+        onUpdate: (self) => {
+          // fio âmbar acompanha o scroll
+          document.documentElement.style.setProperty("--progress", self.progress.toFixed(4));
+
+          // hold-then-morph: cada forma assenta antes de transformar.
+          // segs = NCH-1 → a forma k assenta quando a seção k está centralizada
+          const segs = NCH - 1;
+          const fp = self.progress * segs;
+          let i = Math.floor(fp);
+          if (i >= segs) i = segs - 1;
+          const p = fp - i;
+          const u = i + smoothstep(0.42, 1.0, p);
+          engine.setU(Math.min(u, engine.nForms - 1));
+        },
+      });
+
+      // contador de capítulo ativo
+      const counterEl = document.querySelector("[data-counter-current]");
+      if (counterEl) {
+        document.querySelectorAll(".ch[data-chapter]").forEach((ch) => {
+          ScrollTrigger.create({
+            trigger: ch,
+            start: "top 55%",
+            end: "bottom 55%",
+            onToggle: (self) => { if (self.isActive) counterEl.textContent = ch.dataset.chapter; },
+          });
+        });
+      }
+    });
+  </script>
 </Base>
+
+<style>
+  #gl {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    display: block;
+  }
+  /* scrim p/ legibilidade do texto (esquerda) sobre as partículas */
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgba(10, 10, 11, 0.92) 0%,
+      rgba(10, 10, 11, 0.7) 26%,
+      rgba(10, 10, 11, 0.15) 50%,
+      transparent 66%
+    );
+  }
+  #scroller { position: relative; z-index: 2; }
+
+  .ch {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: clamp(2rem, 7vw, 9rem);
+    pointer-events: none;
+  }
+  .ch__text {
+    max-width: 36rem;
+    opacity: 0;
+    transform: translateY(34px);
+    transition: opacity 1s var(--ease), transform 1s var(--ease);
+  }
+  .ch__text.in { opacity: 1; transform: none; }
+  .ch a { pointer-events: auto; }
+  .lang { pointer-events: auto; }
+
+  .eyebrow, .label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 1.4rem;
+  }
+  .name {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(3rem, 1rem + 11vw, 10rem);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 40px rgba(0, 0, 0, 0.7);
+  }
+  .role {
+    margin-top: 1.6rem;
+    font-family: var(--font-mono);
+    font-size: clamp(0.76rem, 0.7rem + 0.3vw, 0.96rem);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+  .title {
+    font-family: var(--font-display);
+    font-weight: 320;
+    font-size: clamp(2.2rem, 1rem + 4.6vw, 4.6rem);
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 40px rgba(0, 0, 0, 0.75);
+  }
+  .body {
+    margin-top: 1.6rem;
+    font-size: clamp(1rem, 0.94rem + 0.4vw, 1.22rem);
+    line-height: 1.65;
+    color: var(--ink-dim);
+    text-shadow: 0 1px 24px rgba(0, 0, 0, 0.85);
+  }
+
+  /* contato */
+  .links { list-style: none; margin-top: 2.4rem; }
+  .links li { border-top: 1px solid rgba(237, 237, 234, 0.14); }
+  .links li:last-child { border-bottom: 1px solid rgba(237, 237, 234, 0.14); }
+  .links a {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 1rem; padding: 1rem 0.1rem;
+    transition: color 0.4s var(--ease);
+    will-change: transform;
+  }
+  .links a:hover { color: var(--amber-bright); }
+  .links__k {
+    font-family: var(--font-mono); font-size: 0.72rem;
+    letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-faint);
+    transition: color 0.4s var(--ease);
+  }
+  .links a:hover .links__k { color: var(--amber); }
+  .links__v { font-family: var(--font-display); font-size: clamp(1.1rem, 1rem + 0.9vw, 1.6rem); text-align: right; }
+  .links--artigos .links__v { font-size: clamp(1rem, 0.95rem + 0.5vw, 1.25rem); max-width: 26rem; line-height: 1.25; }
+  .links--artigos + .links { margin-top: 1.4rem; }
+  .signoff {
+    margin-top: 2.6rem; font-family: var(--font-mono); font-size: 0.7rem;
+    letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-faint);
+  }
+
+  /* hint */
+  .ch--intro { position: relative; }
+  .hint {
+    position: absolute; bottom: clamp(1.5rem, 5vh, 3rem); left: clamp(2rem, 7vw, 9rem);
+    display: flex; align-items: center; gap: 0.9rem;
+    font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--ink-faint);
+  }
+  .hint__bar { width: 3rem; height: 1px; background: var(--ink-faint); position: relative; overflow: hidden; }
+  .hint__bar::after {
+    content: ""; position: absolute; inset: 0; background: var(--amber);
+    transform: translateX(-100%); animation: hint 2.4s var(--ease) infinite;
+  }
+  @keyframes hint {
+    0% { transform: translateX(-100%); }
+    50% { transform: translateX(0); }
+    100% { transform: translateX(100%); }
+  }
+
+  /* toggle idioma */
+  .lang {
+    position: fixed; bottom: clamp(1.1rem, 3vw, 2rem); right: clamp(1.1rem, 3vw, 2rem);
+    z-index: 50; background: rgba(20, 20, 24, 0.6); backdrop-filter: blur(8px);
+    border: 1px solid rgba(237, 237, 234, 0.16); border-radius: 100px;
+    padding: 0.5rem 0.9rem; cursor: pointer;
+    font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em;
+    color: var(--ink-dim); display: flex; gap: 0.35rem; transition: border-color 0.3s;
+  }
+  .lang:hover { border-color: var(--amber); }
+  .lang__sep { color: var(--ink-faint); }
+  .lang .lang__pt { color: var(--amber); }
+  .lang.is-en .lang__pt { color: var(--ink-faint); }
+  .lang.is-en .lang__en { color: var(--amber); }
+
+  @media (max-width: 720px) {
+    .scrim {
+      background: linear-gradient(
+        0deg,
+        rgba(10, 10, 11, 0.94) 0%,
+        rgba(10, 10, 11, 0.72) 34%,
+        rgba(10, 10, 11, 0.1) 64%,
+        transparent 80%
+      );
+    }
+    .ch { align-items: flex-end; padding-bottom: clamp(4rem, 16vh, 9rem); }
+    .ch--intro { align-items: center; }
+  }
+</style>

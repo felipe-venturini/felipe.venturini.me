@@ -5,7 +5,7 @@ descricao: Quem escreve, por que este site existe e como ele é feito.
 
 Oi, eu sou o **Felipe Venturini**. Eu construo coisas com IA todos os dias e escrevo sobre como foi feito: o que funcionou, o que quebrou e a regra que nasceu de cada erro.
 
-O projeto mais visível é o [IA Hoje](/portfolio), um jornal diário sobre inteligência artificial produzido de ponta a ponta por IA, de madrugada, num notebook. Mas boa parte do que eu faço é menos vistosa: rotinas que preparam o meu dia, um segundo cérebro em markdown, protótipos que viram conversa antes de virar apresentação.
+O projeto mais visível é o [IA Hoje](/portfolio), um jornal diário sobre inteligência artificial produzido de ponta a ponta por IA, de madrugada, num notebook. Mas boa parte do que eu faço é menos vistosa: rotinas que preparam o meu dia, o [Mind++](https://felipe-venturini.github.io/mind-plus-plus), meu segundo cérebro open source, protótipos que viram conversa antes de virar apresentação.
 
 ## O que você encontra aqui
 

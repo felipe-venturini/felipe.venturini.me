@@ -2,9 +2,10 @@
 import Base from '../layouts/Base.astro';
 import { Content, frontmatter } from '../../sobre.md';
 ---
-<Base titulo="Sobre" descricao={frontmatter.descricao} md="/sobre.md">
-  <article class="artigo">
-    <h1>{frontmatter.titulo}</h1>
-    <div class="artigo-corpo"><Content /></div>
+<Base titulo="Sobre" descricao={frontmatter.descricao} md="/sobre.md" ghost="FV">
+  <article class="pagina__inner">
+    <p class="label reveal">Sobre</p>
+    <h1 data-split>Felipe Venturini</h1>
+    <div class="prosa"><Content /></div>
   </article>
 </Base>

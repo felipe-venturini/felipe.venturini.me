@@ -14,11 +14,11 @@ const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline:
 ---
 <Base titulo={a.data.titulo} descricao={a.data.descricao} imagem={a.data.capa} tipo="article" md={`/artigos/${a.id}.md`}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
-  <article class="artigo">
-    {a.data.serie && <p class="kicker">{a.data.serie}</p>}
-    <h1>{a.data.titulo}</h1>
-    <p class="meta">{dataBR(a.data.data)} · <a href={`/artigos/${a.id}.md`}>ver em markdown</a></p>
-    {a.data.capa && <img class="capa" src={a.data.capa} alt="" width="1600" height="900" />}
-    <div class="artigo-corpo"><Content /></div>
+  <article class="pagina__inner">
+    {a.data.serie && <p class="label reveal">{a.data.serie}</p>}
+    <h1 data-split>{a.data.titulo}</h1>
+    <p class="meta reveal">{dataBR(a.data.data)} · <a href={`/artigos/${a.id}.md`}>ver em markdown</a></p>
+    {a.data.capa && <figure class="capa reveal"><img src={a.data.capa} alt="" width="1600" height="900" /></figure>}
+    <div class="prosa"><Content /></div>
   </article>
 </Base>

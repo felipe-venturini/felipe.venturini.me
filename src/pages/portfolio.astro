@@ -3,19 +3,22 @@ import Base from '../layouts/Base.astro';
 import { render } from 'astro:content';
 import { publicados } from '../lib';
 const itens = (await publicados('portfolio')).sort((a, b) => a.data.ordem - b.data.ordem);
-const renderizados = await Promise.all(itens.map(async (i) => ({ i, C: (await render(i)).Content })));
+const r = await Promise.all(itens.map(async (i) => ({ i, C: (await render(i)).Content })));
 ---
-<Base titulo="Portfólio" descricao="Projetos que eu construí com IA: o que fazem e como foram feitos.">
-  <h1>Portfólio</h1>
-  <p class="lead">Projetos pessoais construídos com IA. Os de trabalho ficam de fora: só aparecem nos artigos, e em linhas gerais.</p>
-  <ul class="lista">
-    {renderizados.map(({ i, C }) => (
-      <li class="cartao">
-        <span class="selo">{i.data.status}</span>
-        <h3>{i.data.link ? <a href={i.data.link}>{i.data.titulo}</a> : i.data.titulo}</h3>
-        <p>{i.data.descricao}</p>
-        <div class="artigo-corpo"><C /></div>
-      </li>
-    ))}
-  </ul>
+<Base titulo="Portfólio" descricao="Projetos que eu construí com IA: o que fazem e como foram feitos." ghost="P">
+  <div class="pagina__inner pagina__inner--largo">
+    <p class="label reveal">Projetos</p>
+    <h1 data-split>Portfólio</h1>
+    <p class="intro reveal">Projetos pessoais construídos com IA. Os de trabalho ficam de fora: só aparecem nos artigos, e em linhas gerais.</p>
+    <ul class="lista lista--grade">
+      {r.map(({ i, C }, n) => (
+        <li class="reveal"><div class="cartao">
+          <span class="selo">{String(n + 1).padStart(2, '0')} · {i.data.status}</span>
+          <h3>{i.data.link ? <a href={i.data.link}>{i.data.titulo} ↗</a> : i.data.titulo}</h3>
+          <p>{i.data.descricao}</p>
+          <div class="prosa"><C /></div>
+        </div></li>
+      ))}
+    </ul>
+  </div>
 </Base>
