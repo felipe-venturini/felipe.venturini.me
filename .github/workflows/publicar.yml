@@ -21,7 +21,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # histórico completo: a data de modificação de cada página vem do último commit do arquivo
           fetch-depth: 0
