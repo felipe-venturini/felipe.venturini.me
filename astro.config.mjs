@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { unified } from '@astrojs/markdown-remark';
 import fs from 'node:fs';
 import { comHora, modificado, rehypeSoPublicados } from './src/datas.mjs';
 
@@ -75,5 +76,5 @@ export default defineConfig({
       return item;
     },
   }), sitemapXml],
-  markdown: { shikiConfig: { theme: 'github-dark' }, rehypePlugins: [rehypeSoPublicados, rehypeTitulos] },
+  markdown: { shikiConfig: { theme: 'github-dark' }, processor: unified({ rehypePlugins: [rehypeSoPublicados, rehypeTitulos] }) },
 });

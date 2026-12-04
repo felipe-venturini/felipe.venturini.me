@@ -572,6 +572,7 @@ Sitemap: https://seu-usuario.github.io/sitemap-index.xml
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { unified } from '@astrojs/markdown-remark';
 import fs from 'node:fs';
 import { comHora, modificado } from './src/datas.mjs';
 
@@ -623,7 +624,7 @@ export default defineConfig({
     }),
     sitemapXml,
   ],
-  markdown: { rehypePlugins: [rehypeTitulos] },
+  markdown: { processor: unified({ rehypePlugins: [rehypeTitulos] }) },
 });
 ```
 
@@ -980,17 +981,17 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # histórico completo: a data de modificação de cada página vem do último commit do arquivo
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
   deploy:
@@ -1001,7 +1002,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 ```
 
 A cada push na `main`, ele instala as dependências, roda `npm run build` e publica a pasta `dist`. O `fetch-depth: 0` baixa o histórico inteiro do git; sem ele, o Actions baixa só o último commit e todas as páginas sairiam com a mesma data de modificação. É o fluxo descrito na [documentação oficial do Astro para GitHub Pages](https://docs.astro.build/pt-br/guides/deploy/github/). Agora, para os dois caminhos:
