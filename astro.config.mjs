@@ -3,6 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
 import fs from 'node:fs';
 import { comHora, modificado, rehypeSoPublicados } from './src/datas.mjs';
+import { paginas } from './scripts/paginas.mjs';
 
 const SITE = 'https://felipe.venturini.me';
 
@@ -56,6 +57,12 @@ function rehypeTitulos() {
         no.properties.title = rotulo;
       }
     }
+    // Link externo sempre abre em nova aba, com noopener e noreferrer somados ao rel que já existir.
+    if (no.type === 'element' && no.tagName === 'a' && /^https?:\/\//.test(String(no.properties?.href ?? ''))) {
+      no.properties.target = '_blank';
+      const rel = [].concat(no.properties.rel ?? []).flatMap((r) => String(r).split(/\s+/)).filter(Boolean);
+      no.properties.rel = [...new Set([...rel, 'noopener', 'noreferrer'])];
+    }
     if (no.type === 'element' && no.tagName === 'img' && !no.properties?.alt) {
       const nome = String(no.properties?.src ?? '').split('/').pop()?.replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ');
       no.properties.alt = nome ? `Imagem: ${nome}` : 'Imagem';
@@ -67,7 +74,9 @@ function rehypeTitulos() {
 
 export default defineConfig({
   site: SITE,
-  trailingSlash: 'ignore',
+  // Endereço único: sempre com barra no final, igual à canonical, ao sitemap e aos links internos.
+  trailingSlash: 'always',
+  build: { format: 'directory' },
   integrations: [sitemap({
     filter: (pagina) => !pagina.includes('/404'),
     serialize(item) {
@@ -75,6 +84,6 @@ export default defineConfig({
       if (d) item.lastmod = d.toISOString();
       return item;
     },
-  }), sitemapXml],
+  }), sitemapXml, paginas],
   markdown: { shikiConfig: { theme: 'github-dark' }, processor: unified({ rehypePlugins: [rehypeSoPublicados, rehypeTitulos] }) },
 });

@@ -30,7 +30,7 @@ Quer publicar um artigo ou um tutorial aqui? O caminho é um pull request com o 
    ---
    ```
 
-   `linkedin` e `site` são opcionais. Você ganha uma página em `/autores/seu-usuario` com a bio e os seus textos.
+   `linkedin`, `x`, `instagram`, `facebook` e `site` são opcionais (URL completa). Você ganha uma página em `/autores/seu-usuario` com a bio e os seus textos.
 3. Escreva o texto em markdown, com `autor: seu-usuario` no frontmatter:
    - **Artigo:** `artigos/AAAA-MM-DD-slug.md`. Relato de algo que você construiu ou viveu, com cada dado citado linkado à fonte (de preferência a primária) e uma seção `## Fontes` no final.
    - **Tutorial:** `tutoriais/slug.md`. Passo a passo para o leitor reproduzir, com título "Como fazer X", seções numeradas na ordem de execução, comandos exatos em blocos de código e uma seção "Se algo der errado".

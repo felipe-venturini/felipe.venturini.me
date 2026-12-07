@@ -30,7 +30,7 @@ ${autores.map((a) => `- [${a.data.nome}](${SITE.url}/autores/${a.id}.md): ${a.da
 
 ## Opcional
 
-- [Portfólio](${SITE.url}/portfolio): ${portfolio.length} projetos construídos com IA
+- [Portfólio](${SITE.url}/portfolio/): ${portfolio.length} projetos construídos com IA
 `;
   return new Response(txt, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }

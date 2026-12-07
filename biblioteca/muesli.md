@@ -17,4 +17,4 @@ Comecei com o Krisp e fui atrás de uma alternativa gratuita. Encontrei o Muesli
 
 ## Onde usei
 
-Em todas as minhas reuniões e no registro do dia a dia. No [Mind++](/portfolio), o meu segundo cérebro, cada transcrição vira nota, ata e lista de pendências, e dá mais contexto para a IA que me ajuda no dia a dia.
+Em todas as minhas reuniões e no registro do dia a dia. No [Mind++](/portfolio/), o meu segundo cérebro, cada transcrição vira nota, ata e lista de pendências, e dá mais contexto para a IA que me ajuda no dia a dia.

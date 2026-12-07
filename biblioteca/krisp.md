@@ -13,7 +13,7 @@ Um app que remove ruído, eco e vozes ao fundo do microfone e do áudio que cheg
 
 ## Como eu uso
 
-Foi a primeira ferramenta que usei para isso: cachorro, obra e teclado somem da chamada sem microfone especial. Depois fui atrás de uma solução gratuita e que rodasse toda no meu computador, e troquei pelo [Muesli](/biblioteca/muesli) para reuniões e anotações.
+Foi a primeira ferramenta que usei para isso: cachorro, obra e teclado somem da chamada sem microfone especial. Depois fui atrás de uma solução gratuita e que rodasse toda no meu computador, e troquei pelo [Muesli](/biblioteca/muesli/) para reuniões e anotações.
 
 ## Onde usei
 

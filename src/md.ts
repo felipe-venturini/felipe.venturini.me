@@ -5,6 +5,6 @@ import { semLinksFuturos } from './datas.mjs';
 export async function comoMarkdown(e: any, base: string) {
   const d = e.data;
   const a = await autorDe(e);
-  return `# ${d.titulo}\n\n> ${d.descricao}\n\nPor [${a.data.nome}](${githubDe(a)}) · ${dataBR(d.data)} · ${SITE.url}/${base}/${e.id}\n\n${e.body.trim()}\n`;
+  return `# ${d.titulo}\n\n> ${d.descricao}\n\nPor [${a.data.nome}](${githubDe(a)}) · ${dataBR(d.data)} · ${SITE.url}/${base}/${e.id}/\n\n${e.body.trim()}\n`;
 }
 export const mdResp = (s: string) => new Response(semLinksFuturos(s), { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } });
