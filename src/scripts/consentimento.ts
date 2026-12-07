@@ -20,7 +20,7 @@ function apagarCookiesDoGA() {
 function escolher(valor: 'aceito' | 'recusado') {
   const antes = ler();
   try { localStorage.setItem(CHAVE, valor); } catch {}
-  if (banner) banner.hidden = true;
+  document.documentElement.classList.remove('consent-aberto');
   if (valor === 'aceito') {
     window.carregarGA?.();
   } else if (antes === 'aceito') {
@@ -32,13 +32,13 @@ function escolher(valor: 'aceito' | 'recusado') {
 }
 
 if (banner) {
-  if (!ler()) banner.hidden = false;
+  // O <head> já abriu o banner antes do primeiro desenho quando não há escolha (classe consent-aberto).
   banner.querySelectorAll<HTMLButtonElement>('[data-consentimento]').forEach((b) =>
     b.addEventListener('click', () => escolher(b.dataset.consentimento as 'aceito' | 'recusado')),
   );
   document.querySelectorAll('[data-abrir-consentimento]').forEach((b) =>
     b.addEventListener('click', () => {
-      banner.hidden = false;
+      document.documentElement.classList.add('consent-aberto');
       banner.querySelector<HTMLButtonElement>('[data-consentimento="aceito"]')?.focus();
     }),
   );

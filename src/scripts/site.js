@@ -8,8 +8,8 @@ import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { initParticles } from "./particles.js";
 import { initFx, scrambleOnView } from "./fx.js";
+import { depoisDoPrimeiroDesenho } from "./adiar.js";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 window.__cinematicReady = true;
@@ -36,14 +36,16 @@ let scrollPart = 0;
 const pushU = () => engine && engine.setU(Math.min(intro.u, 1) + scrollPart * intro.u);
 const canvas = document.getElementById("gl");
 if (canvas) {
-  initParticles(canvas, { mode: "page", glyph: canvas.dataset.glyph || "" })
+  // three.js e o motor de partículas só depois do primeiro desenho (import dinâmico)
+  depoisDoPrimeiroDesenho(() => import("./particles.js")
+    .then(({ initParticles }) => initParticles(canvas, { mode: "page", glyph: canvas.dataset.glyph || "" }))
     .then((e) => {
       engine = e;
       document.body.classList.add("has-gl");
       if (reduce) return;
       gsap.to(intro, { u: 1, duration: 2.8, ease: "power2.inOut", delay: 0.1, onUpdate: pushU });
     })
-    .catch(() => canvas.remove()); // sem WebGL: fica a letra fantasma em CSS
+    .catch(() => canvas.remove())); // sem WebGL: fica a letra fantasma em CSS
 }
 
 // prosa dos artigos entra bloco a bloco

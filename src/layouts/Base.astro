@@ -6,14 +6,19 @@ import '@fontsource-variable/fraunces/opsz-italic.css';
 import '@fontsource-variable/montserrat';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles.css';
+// Só as fontes do que aparece na primeira dobra entram em preload (texto e títulos, subconjunto latino).
+import fonteTexto from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url';
+import fonteTitulo from '@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url';
 interface Props {
-  titulo?: string; descricao?: string; imagem?: string; tipo?: string; md?: string; home?: boolean; ghost?: string;
+  titulo?: string; tituloSeo?: string; descricao?: string; imagem?: string; tipo?: string; md?: string; home?: boolean; ghost?: string;
   publicado?: Date; atualizado?: Date; tags?: string[]; idConteudo?: string; imagemAlt?: string; autor?: string;
 }
-const { titulo, descricao = SITE.descricao, imagem = '/og.png', tipo = 'website', md, home = false, ghost,
+const { titulo, tituloSeo, descricao = SITE.descricao, imagem = '/og.png', tipo = 'website', md, home = false, ghost,
   publicado, atualizado, tags = [], idConteudo, imagemAlt, autor = SITE.nome } = Astro.props;
-const t = titulo ? `${titulo} · ${SITE.nome}` : SITE.titulo;
-const canonical = new URL(Astro.url.pathname, SITE.url).href;
+// tituloSeo: título curto para a aba e os buscadores quando o título da página passa de 60 caracteres.
+const t = tituloSeo ?? (titulo ? `${titulo} · ${SITE.nome}` : SITE.titulo);
+// Canonical sempre com barra no final: a mesma forma dos links internos, do sitemap e do JSON-LD.
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), SITE.url).href;
 const og = new URL(imagem, SITE.url).href;
 // og.png tem 1200x630; as capas têm 1600x900 (ver CLAUDE.md).
 const [ogW, ogH] = imagem === '/og.png' ? [1200, 630] : [1600, 900];
@@ -33,18 +38,22 @@ const ga = {
 };
 
 // Quem é o autor e qual é o site, em JSON-LD, em todas as páginas.
-const pessoa = { '@type': 'Person', '@id': `${SITE.url}/#pessoa`, name: SITE.nome, url: `${SITE.url}/sobre`, sameAs: [SITE.linkedin, SITE.github].filter(Boolean) };
+const pessoa = { '@type': 'Person', '@id': `${SITE.url}/#pessoa`, name: SITE.nome, url: `${SITE.url}/sobre/`, sameAs: [SITE.linkedin, SITE.github, SITE.x, SITE.instagram, SITE.facebook].filter(Boolean) };
+const redes = [
+  [SITE.linkedin, 'LinkedIn', 'linkedin.com'], [SITE.github, 'GitHub', 'github.com'], [SITE.x, 'X', 'x.com'],
+  [SITE.instagram, 'Instagram', 'instagram.com'], [SITE.facebook, 'Facebook', 'facebook.com'],
+].filter(([href]) => href);
 const grafo = { '@context': 'https://schema.org', '@graph': [
   pessoa,
-  { '@type': 'WebSite', '@id': `${SITE.url}/#site`, url: SITE.url, name: SITE.titulo, description: SITE.descricao, inLanguage: 'pt-BR', author: { '@id': pessoa['@id'] }, publisher: { '@id': pessoa['@id'] },
+  { '@type': 'WebSite', '@id': `${SITE.url}/#site`, url: `${SITE.url}/`, name: SITE.titulo, description: SITE.descricao, inLanguage: 'pt-BR', author: { '@id': pessoa['@id'] }, publisher: { '@id': pessoa['@id'] },
     copyrightHolder: { '@id': pessoa['@id'] }, license: 'https://creativecommons.org/licenses/by-nd/4.0/deed.pt-br' },
 ] };
 const nav = [
-  ['/artigos', 'Artigos', 'Artigos: bastidores do que eu construo com IA'],
-  ['/tutoriais', 'Tutoriais', 'Tutoriais: passo a passo para reproduzir'],
-  ['/biblioteca', 'Biblioteca', 'Biblioteca: ferramentas e práticas que eu uso'],
-  ['/portfolio', 'Portfólio', 'Portfólio: projetos construídos com IA'],
-  ['/sobre', 'Sobre', 'Sobre: quem escreve e como o site é feito'],
+  ['/artigos/', 'Artigos', 'Artigos: bastidores do que eu construo com IA'],
+  ['/tutoriais/', 'Tutoriais', 'Tutoriais: passo a passo para reproduzir'],
+  ['/biblioteca/', 'Biblioteca', 'Biblioteca: ferramentas e práticas que eu uso'],
+  ['/portfolio/', 'Portfólio', 'Portfólio: projetos construídos com IA'],
+  ['/sobre/', 'Sobre', 'Sobre: quem escreve e como o site é feito'],
 ];
 ---
 <!doctype html>
@@ -77,6 +86,8 @@ const nav = [
   <meta name="twitter:image" content={og} />
   <meta name="twitter:image:alt" content={ogAlt} />
   <meta name="theme-color" content="#0a0a0b" />
+  <link rel="preload" href={fonteTexto} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={fonteTitulo} as="font" type="font/woff2" crossorigin />
   <link rel="icon" href="/fv.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/fv.svg" />
   <link rel="alternate" type="application/rss+xml" title={SITE.titulo} href="/rss.xml" />
@@ -85,6 +96,8 @@ const nav = [
   <script is:inline>
     document.documentElement.classList.remove("no-js");
     document.documentElement.classList.add("js");
+    // Sem escolha de cookies ainda: o banner já sai no primeiro desenho, sem esperar o JavaScript.
+    try { if (!localStorage.getItem("consentimento")) document.documentElement.classList.add("consent-aberto"); } catch (e) {}
     window.__cinematicReady = false;
     window.addEventListener("DOMContentLoaded", function () {
       setTimeout(function () { if (!window.__cinematicReady && document.body) document.body.classList.add("revealed"); }, 2500);
@@ -134,11 +147,11 @@ const nav = [
 
   <footer class="rodape">
     <div class="rodape__inner">
-      <p>Escrito por uma pessoa, construído e publicado com IA. Todo o conteúdo é markdown, num <a class="inline" href={SITE.repo} title="Ver o código deste site no GitHub (github.com)">repositório público</a>. Textos e imagens: <a class="inline" href="https://creativecommons.org/licenses/by-nd/4.0/deed.pt-br" rel="license" title="Licença Creative Commons Atribuição-SemDerivações 4.0 (creativecommons.org)">CC BY-ND 4.0</a>. Código: MIT.</p>
+      <p>Escrito por uma pessoa, construído e publicado com IA. Todo o conteúdo é markdown, num <a class="inline" href={SITE.repo} target="_blank" rel="noopener noreferrer" title="Ver o código deste site no GitHub (github.com)">repositório público</a>. Textos e imagens: <a class="inline" href="https://creativecommons.org/licenses/by-nd/4.0/deed.pt-br" target="_blank" rel="license noopener noreferrer" title="Licença Creative Commons Atribuição-SemDerivações 4.0 (creativecommons.org)">CC BY-ND 4.0</a>. Código: MIT.</p>
       <nav>
-        <a href="/rss.xml" title="Assinar os artigos por RSS">RSS</a><a href="/llms.txt" title="Índice do site para IAs (llms.txt)">llms.txt</a><a href="/autores" title="Autores: quem escreve os artigos e tutoriais">Autores</a>
-        {SITE.linkedin && <a href={SITE.linkedin} title={`${SITE.nome} no LinkedIn (linkedin.com)`}>LinkedIn</a>}<a href={SITE.github} title={`${SITE.nome} no GitHub (github.com)`}>GitHub</a>
-        <a href="/privacidade" title="Política de privacidade (LGPD e GDPR)">Privacidade</a><a href={`${SITE.repo}/blob/main/LICENSE-CONTENT.md`} title="Licenças: textos e imagens em CC BY-ND 4.0, código em MIT (github.com)">Licenças</a><button type="button" class="rodape__cookies" title="Rever a escolha sobre cookies de medição" data-abrir-consentimento>Cookies</button>
+        <a href="/rss.xml" title="Assinar os artigos por RSS">RSS</a><a href="/llms.txt" title="Índice do site para IAs (llms.txt)">llms.txt</a><a href="/autores/" title="Autores: quem escreve os artigos e tutoriais">Autores</a>
+        {redes.map(([href, rede, dominio]) => <a href={href} target="_blank" rel="me noopener noreferrer" title={`${SITE.nome} no ${rede} (${dominio})`}>{rede}</a>)}
+        <a href="/privacidade/" title="Política de privacidade (LGPD e GDPR)">Privacidade</a><a href={`${SITE.repo}/blob/main/LICENSE-CONTENT.md`} target="_blank" rel="noopener noreferrer" title="Licenças: textos e imagens em CC BY-ND 4.0, código em MIT (github.com)">Licenças</a><button type="button" class="rodape__cookies" title="Rever a escolha sobre cookies de medição" data-abrir-consentimento>Cookies</button>
       </nav>
     </div>
   </footer>
@@ -146,9 +159,9 @@ const nav = [
   {!home && <>
     <div class="thread" aria-hidden="true"><div class="thread__track"></div><div class="thread__fill"></div><div class="thread__node"></div></div>
   </>}
-  <div class="consent" role="dialog" aria-modal="false" aria-labelledby="consent-titulo" aria-describedby="consent-texto" hidden>
+  <div class="consent" role="dialog" aria-modal="false" aria-labelledby="consent-titulo" aria-describedby="consent-texto">
     <p id="consent-titulo" class="consent__titulo">Cookies de medição</p>
-    <p id="consent-texto">Com a sua permissão, eu uso o Google Analytics para saber quais páginas são lidas e melhorar o site. Nada de anúncios e nenhum dado que identifique você. <a href="/privacidade" title="Ler a política de privacidade">Política de privacidade</a>.</p>
+    <p id="consent-texto">Com a sua permissão, eu uso o Google Analytics para saber quais páginas são lidas e melhorar o site. Nada de anúncios e nenhum dado que identifique você. <a href="/privacidade/" title="Ler a política de privacidade">Política de privacidade</a>.</p>
     <div class="consent__botoes">
       <button type="button" class="consent__btn" title="Recusar os cookies de medição" data-consentimento="recusado">Recusar</button>
       <button type="button" class="consent__btn" title="Aceitar os cookies de medição" data-consentimento="aceito">Aceitar</button>

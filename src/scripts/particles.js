@@ -3,7 +3,9 @@
    Home: poeira → código → rede neural → cidade → globo → FV → páginas → dispersão
    Páginas internas (mode "page"): poeira → letra da seção → dispersão
    Duotone âmbar+ciano (cor muda de sentido por cena) · câmera viaja no volume
-   Cada forma é normalizada para exatamente N pontos, cacheada no init.
+   Cada forma é normalizada para exatamente N pontos. Na home só as duas primeiras
+   saem no init; as outras são montadas uma por vez quando o navegador está ocioso,
+   para não travar o carregamento (Total Blocking Time).
    ============================================================ */
 import * as THREE from "three";
 
@@ -336,7 +338,8 @@ const frag = /* glsl */ `
 export async function initParticles(canvas, opts = {}) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const page = opts.mode === "page";
-  N = page ? (isMobile ? 7000 : 15000) : (isMobile ? 14000 : 28000);
+  N = page ? (isMobile ? 6000 : 15000) : (isMobile ? 10000 : 28000);
+  const ocioso = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 800 }) : setTimeout(r, 30)));
 
   const renderer = new THREE.WebGLRenderer({
     canvas, antialias: false, alpha: true, powerPreference: "high-performance",
@@ -349,7 +352,7 @@ export async function initParticles(canvas, opts = {}) {
   const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
   camera.position.set(0, 0, 20);
 
-  let forms, HUE, CAMZ, ROTX, ROTY;
+  let forms, HUE, CAMZ, ROTX, ROTY, montarDepois = null;
   if (page) {
     // poeira → letra da seção (assenta na chegada) → dispersão (conforme lê)
     forms = [sampleScatter(), opts.glyph ? await sampleGlyph(opts.glyph) : sampleDust(), sampleScatter()];
@@ -358,17 +361,27 @@ export async function initParticles(canvas, opts = {}) {
     ROTX = [0, 0.04, 0];
     ROTY = [0, -0.22, 0];
   } else {
-    // formas cacheadas (ordem da narrativa = ordem dos capítulos)
-    forms = [
-      sampleDust(),    // 0 intro
-      sampleCode(),    // 1 origem
-      sampleBrain(),   // 2 mente / IA
-      sampleCity(),    // 3 construção
-      sampleGlobe(),   // 4 raízes
-      await sampleFV("/fv.svg"), // 5 identidade
-      samplePages(),   // 6 bastidores
-      sampleScatter(), // 7 contato
+    // formas (ordem da narrativa = ordem dos capítulos): só as duas primeiras agora,
+    // o resto é montado nos momentos ociosos, uma forma por vez
+    const geradores = [
+      sampleDust,    // 0 intro
+      sampleCode,    // 1 origem
+      sampleBrain,   // 2 mente / IA
+      sampleCity,    // 3 construção
+      sampleGlobe,   // 4 raízes
+      () => sampleFV("/fv.svg"), // 5 identidade
+      samplePages,   // 6 bastidores
+      sampleScatter, // 7 contato
     ];
+    forms = [geradores[0](), geradores[1]()];
+    forms.length = geradores.length;
+    montarDepois = async () => {
+      for (let k = 2; k < geradores.length; k++) {
+        await ocioso();
+        if (!forms[k]) forms[k] = await geradores[k]();
+        if (k === 2) montarLinhas();
+      }
+    };
     // por-forma: cor (0 ciano … 1 âmbar), distância de câmera, rotação base (rad)
     HUE = [0.5, 0.12, 0.5, 0.9, 0.3, 0.95, 0.7, 0.5];
     CAMZ = [19, 14, 14, 14.5, 14.5, 12.5, 13.5, 18];
@@ -410,32 +423,8 @@ export async function initParticles(canvas, opts = {}) {
   points.frustumCulled = false;
   scene.add(points);
 
-  // --- linhas de conexão da rede neural (cena 2, só na home) ---
-  const brain = forms[2] || forms[0];
-  const nodeCount = page ? 0 : 90;
-  const nodes = [];
-  for (let i = 0; i < nodeCount; i++) {
-    const j = (Math.random() * N) | 0;
-    nodes.push([brain[j * 3], brain[j * 3 + 1], brain[j * 3 + 2]]);
-  }
-  const linePos = [];
-  for (let i = 0; i < nodeCount; i++) {
-    const d = [];
-    for (let k = 0; k < nodeCount; k++) {
-      if (k === i) continue;
-      const dx = nodes[i][0] - nodes[k][0];
-      const dy = nodes[i][1] - nodes[k][1];
-      const dz = nodes[i][2] - nodes[k][2];
-      d.push([dx * dx + dy * dy + dz * dz, k]);
-    }
-    d.sort((a, b) => a[0] - b[0]);
-    for (let c = 0; c < 2; c++) {
-      const k = d[c][1];
-      linePos.push(nodes[i][0], nodes[i][1], nodes[i][2], nodes[k][0], nodes[k][1], nodes[k][2]);
-    }
-  }
+  // --- linhas de conexão da rede neural (cena 2, só na home), montadas quando a forma existir ---
   const lineGeo = new THREE.BufferGeometry();
-  lineGeo.setAttribute("position", new THREE.Float32BufferAttribute(linePos, 3));
   const lineMat = new THREE.LineBasicMaterial({
     color: 0x2f9f93, transparent: true, opacity: 0,
     blending: THREE.AdditiveBlending, depthWrite: false,
@@ -443,13 +432,42 @@ export async function initParticles(canvas, opts = {}) {
   const lines = new THREE.LineSegments(lineGeo, lineMat);
   lines.frustumCulled = false;
   if (!page) points.add(lines); // herda rotação/offset do grupo
+  function montarLinhas() {
+    const brain = forms[2];
+    const nodeCount = 90;
+    const nodes = [];
+    for (let i = 0; i < nodeCount; i++) {
+      const j = (Math.random() * N) | 0;
+      nodes.push([brain[j * 3], brain[j * 3 + 1], brain[j * 3 + 2]]);
+    }
+    const linePos = [];
+    for (let i = 0; i < nodeCount; i++) {
+      const d = [];
+      for (let k = 0; k < nodeCount; k++) {
+        if (k === i) continue;
+        const dx = nodes[i][0] - nodes[k][0];
+        const dy = nodes[i][1] - nodes[k][1];
+        const dz = nodes[i][2] - nodes[k][2];
+        d.push([dx * dx + dy * dy + dz * dz, k]);
+      }
+      d.sort((a, b) => a[0] - b[0]);
+      for (let c = 0; c < 2; c++) {
+        const k = d[c][1];
+        linePos.push(nodes[i][0], nodes[i][1], nodes[i][2], nodes[k][0], nodes[k][1], nodes[k][2]);
+      }
+    }
+    lineGeo.setAttribute("position", new THREE.Float32BufferAttribute(linePos, 3));
+  }
 
   // estado
   let curFrom = 0, curTo = 1;
   const state = { u: 0, mx: 0, my: 0, kick: 0 }; // u ∈ [0, NFORMS-1]
   const target = { u: 0, mx: 0, my: 0 };
 
+  // forma ainda não montada (scroll muito rápido logo no início): usa a última pronta
+  const pronta = (k) => { while (k > 0 && !forms[k]) k--; return k; };
   function setPair(from, to) {
+    from = pronta(from); to = pronta(to);
     if (from === curFrom && to === curTo) return;
     aFrom.array.set(forms[from]); aFrom.needsUpdate = true;
     aTo.array.set(forms[to]); aTo.needsUpdate = true;
@@ -516,6 +534,8 @@ export async function initParticles(canvas, opts = {}) {
     if (visible) { elapsed += dt; render(); }
     requestAnimationFrame(loop);
   }
+
+  if (montarDepois) await (reduce ? montarDepois() : (montarDepois(), null));
 
   if (reduce) {
     // estático: na home a dispersão final; nas páginas, a letra da seção já formada
