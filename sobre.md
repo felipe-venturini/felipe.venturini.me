@@ -1,6 +1,6 @@
 ---
 titulo: Sobre
-descricao: Quem escreve, por que este site existe e como ele é feito.
+descricao: "Quem é Felipe Venturini, por que este site existe e como ele é feito: markdown num repositório público, construído e publicado com IA."
 ---
 
 Oi, eu sou o **Felipe Venturini**. Eu construo coisas com IA todos os dias e escrevo sobre como foi feito: o que funcionou, o que quebrou e a regra que nasceu de cada erro.
@@ -9,14 +9,14 @@ O projeto mais visível é o [IA Hoje](https://www.iahoje.news/), um jornal diá
 
 ## O que você encontra aqui
 
-- **[Artigos](/artigos):** a série *Bastidores com IA*, toda terça às 8h30. Não é tutorial: é o que dá para fazer e como foi.
-- **[Tutoriais](/tutoriais):** o passo a passo de como eu fiz, para quem quiser repetir.
-- **[Biblioteca](/biblioteca):** ferramentas e práticas que eu uso de verdade.
-- **[Portfólio](/portfolio):** os projetos pessoais.
+- **[Artigos](/artigos/):** a série *Bastidores com IA*, toda terça às 8h30. Não é tutorial: é o que dá para fazer e como foi.
+- **[Tutoriais](/tutoriais/):** o passo a passo de como eu fiz, para quem quiser repetir.
+- **[Biblioteca](/biblioteca/):** ferramentas e práticas que eu uso de verdade.
+- **[Portfólio](/portfolio/):** os projetos pessoais.
 
 ## Como este site é feito
 
-Tudo aqui é markdown num [repositório público](https://github.com/felipe-venturini/felipe.venturini.me). Eu escrevo e decido; a IA me ajuda a pesquisar, revisar, montar as capas e publicar. O site também foi pensado para ser lido por outras IAs: tem um [llms.txt](/llms.txt) e cada página existe em versão markdown. Para fazer um igual, siga o tutorial [Como criar um site grátis com Astro e GitHub Pages](/tutoriais/site-gratis-astro-github-pages).
+Tudo aqui é markdown num [repositório público](https://github.com/felipe-venturini/felipe.venturini.me). Eu escrevo e decido; a IA me ajuda a pesquisar, revisar, montar as capas e publicar. O site também foi pensado para ser lido por outras IAs: tem um [llms.txt](/llms.txt) e cada página existe em versão markdown. Para fazer um igual, siga o tutorial [Como criar um site grátis com Astro e GitHub Pages](/tutoriais/site-gratis-astro-github-pages/).
 
 ## Uma regra da casa
 

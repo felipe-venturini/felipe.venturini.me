@@ -6,6 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "verificar": "node scripts/paginas.mjs",
     "capa": "node scripts/capa/gerar.mjs"
   },
   "dependencies": {

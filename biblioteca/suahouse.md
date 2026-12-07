@@ -1,6 +1,6 @@
 ---
 titulo: SuaHouse
-descricao: "CRM do mercado imobiliário, mais uma fonte que entra no BI."
+descricao: "SuaHouse é um CRM imobiliário que reúne chat, e-mail, telefone e estande de vendas. Os dados do funil entram no BI por ETL, junto com as outras fontes."
 data: 2026-12-04T01:00:00-03:00
 categoria: "CRMs e vendas"
 tags: [CRM, imobiliário]

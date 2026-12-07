@@ -5,16 +5,16 @@ import { githubDe, textosDe } from '../../lib';
 const autores = (await getCollection('autores')).sort((a, b) => a.data.nome.localeCompare(b.data.nome, 'pt-BR'));
 const contagem = await Promise.all(autores.map((a) => textosDe(a.id).then((t) => t.length)));
 ---
-<Base titulo="Autores" descricao="Quem escreve os artigos e tutoriais do site. Quer propor um texto? O caminho está no CONTRIBUTING.md do repositório." ghost="A">
+<Base titulo="Autores" tituloSeo="Autores dos artigos e tutoriais · Felipe Venturini" descricao="Quem escreve os artigos e tutoriais do site, com bio e links. Quer propor um texto? O caminho está no CONTRIBUTING.md do repositório." ghost="A">
   <section class="pagina__inner">
     <p class="label reveal">Quem escreve</p>
     <h1 data-split>Autores</h1>
-    <p class="intro reveal">Os artigos e tutoriais daqui têm autor com nome e perfil no GitHub. Quer propor um texto? O passo a passo está no <a class="inline" href="https://github.com/felipe-venturini/felipe.venturini.me/blob/main/CONTRIBUTING.md" title="Como propor um artigo ou tutorial (github.com)">guia de contribuição</a>.</p>
+    <p class="intro reveal">Os artigos e tutoriais daqui têm autor com nome e perfil no GitHub. Quer propor um texto? O passo a passo está no <a class="inline" href="https://github.com/felipe-venturini/felipe.venturini.me/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" title="Como propor um artigo ou tutorial (github.com)">guia de contribuição</a>.</p>
     <ul class="lista lista--grade">
       {autores.map((a, i) => (
-        <li class="reveal"><a class="cartao" href={`/autores/${a.id}`} title={`Perfil e textos de ${a.data.nome}`}>
+        <li class="reveal"><a class="cartao" href={`/autores/${a.id}/`} title={`Perfil e textos de ${a.data.nome}`}>
           <span class="selo">{contagem[i] === 1 ? '1 texto' : `${contagem[i]} textos`} · github.com/{a.data.github}</span>
-          <h3>{a.data.nome}</h3>
+          <h2>{a.data.nome}</h2>
           <p>{a.data.bio}</p>
           <span class="seta">Ver perfil <span aria-hidden="true">→</span></span>
         </a></li>

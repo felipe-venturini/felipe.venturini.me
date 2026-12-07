@@ -1,6 +1,6 @@
 ---
 titulo: Hypnobox
-descricao: "CRM do mercado imobiliário, mais uma fonte que entra no BI."
+descricao: "Hypnobox é um CRM de vendas do mercado imobiliário. Extraio leads, oportunidades e etapas do funil por ETL e normalizo com as outras fontes do BI."
 data: 2026-12-04T01:00:00-03:00
 categoria: "CRMs e vendas"
 tags: [CRM, imobiliário]

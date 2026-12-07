@@ -1,6 +1,7 @@
 ---
 titulo: "Enquanto eu durmo, uma IA produz um jornal inteiro. E aprende com os próprios erros."
-descricao: "Como funciona o IA Hoje, um jornal diário em vídeo produzido por IA num notebook entre 23h e 6h: as etapas da noite, as ferramentas abertas e as regras que nasceram de cada erro."
+tituloSeo: "Enquanto eu durmo, uma IA produz um jornal inteiro"
+descricao: "Como funciona o IA Hoje, jornal diário em vídeo feito por IA num notebook entre 23h e 6h: as etapas da noite, as ferramentas e as regras que vêm dos erros."
 data: 2026-12-08T08:30:00-03:00
 capa: /capas/capa-artigo-ia-hoje-8-12.jpg
 capaAlt: "Capa do artigo: partículas âmbar formando uma onda de voz sobre fundo escuro, com o título Enquanto eu durmo, uma IA produz um jornal inteiro"
@@ -16,24 +17,29 @@ Eu quis ver até onde dá para ir com o que cabe num notebook. O resultado é o 
 
 O IA Hoje é um jornal diário sobre inteligência artificial: um episódio em vídeo de 8 a 12 minutos, mais um vídeo curto para cada notícia, publicados no YouTube, no TikTok e no Substack.
 
-Ninguém grava, edita ou sobe nada. Toda noite, às 23h, uma tarefa agendada do [Claude Code](/biblioteca/claude-code) acorda no meu notebook e faz o trabalho de uma redação inteira. Às 6h o episódio está no ar.
+Ninguém grava, edita ou sobe nada. Toda noite, às 23h, uma tarefa agendada do [Claude Code](/biblioteca/claude-code/) acorda no meu notebook e faz o trabalho de uma redação inteira. Às 6h o episódio está no ar.
 
 A edição de 1º de dezembro, por exemplo, saiu com um episódio de 9min20, quatro Shorts e quatro destinos de publicação.
 
 ## Uma noite do IA Hoje
 
-- **23h, ouvir antes de falar.** Pelo [Claude in Chrome](/biblioteca/claude-in-chrome), com as minhas sessões já abertas, a rotina entra no YouTube Studio e no TikTok Studio, anota views, CTR, retenção e horário de cada post, e lê os comentários novos. Desses dados sai uma ou duas mudanças para a edição daquela noite.
+### Da pauta ao roteiro
+
+- **23h, ouvir antes de falar.** Pelo [Claude in Chrome](/biblioteca/claude-in-chrome/), com as minhas sessões já abertas, a rotina entra no YouTube Studio e no TikTok Studio, anota views, CTR, retenção e horário de cada post, e lê os comentários novos. Desses dados sai uma ou duas mudanças para a edição daquela noite.
 - **Apuração.** Busca as notícias do dia, confirma cada fato na fonte original e descarta o que caiu fora da janela de 0h a 23h59. Uma notícia das 23h50 já ficou de fora por dez minutos. Regra é regra.
 - **Embalagem antes do texto.** Título (três versões para teste A/B) e miniatura são definidos antes do roteiro, como faz qualquer canal profissional.
 - **Roteiro em fala de conversa.** Uma história por pauta: o fato, a prova, o antes e depois, como funciona, duas ressalvas e o que fazer com isso. Pelo menos 40% de análise própria, não só resumo.
+
+### Do roteiro ao vídeo publicado
+
 - **Cenas palavra por palavra.** Cada frase ganha animações presas à palavra falada naquele instante.
-- **Voz.** Um modelo aberto, o [VoxCPM](/biblioteca/voxcpm), sintetiza a narração na placa de vídeo do notebook, uma GPU de 6 GB. Depois, o [Whisper](/biblioteca/whisper) escuta cada fala e compara com o roteiro. O que não bate é regravado.
-- **Render.** O vídeo é montado como uma página animada, com a linha do tempo no [GSAP](/biblioteca/gsap), e o [HyperFrames](/biblioteca/hyperframes) grava quadro a quadro num navegador sem tela. O [FFmpeg](/biblioteca/ffmpeg) fecha trilha, efeitos e volume no padrão das plataformas.
-- **Conferência e publicação.** Cada fonte ganha um link curto no [Short.io](/biblioteca/short-io) e uma validação final cobra tudo de uma vez. Se passar, o episódio é agendado para as 6h e os Shorts para 9h, 12h, 15h e 18h.
+- **Voz.** Um modelo aberto, o [VoxCPM](/biblioteca/voxcpm/), sintetiza a narração na placa de vídeo do notebook, uma GPU de 6 GB. Depois, o [Whisper](/biblioteca/whisper/) escuta cada fala e compara com o roteiro. O que não bate é regravado.
+- **Render.** O vídeo é montado como uma página animada, com a linha do tempo no [GSAP](/biblioteca/gsap/), e o [HyperFrames](/biblioteca/hyperframes/) grava quadro a quadro num navegador sem tela. O [FFmpeg](/biblioteca/ffmpeg/) fecha trilha, efeitos e volume no padrão das plataformas.
+- **Conferência e publicação.** Cada fonte ganha um link curto no [Short.io](/biblioteca/short-io/) e uma validação final cobra tudo de uma vez. Se passar, o episódio é agendado para as 6h e os Shorts para 9h, 12h, 15h e 18h.
 
 A única peça paga é a IA que orquestra. Voz, animação, render e áudio rodam na minha máquina, com ferramentas abertas.
 
-Nada disso foi a primeira escolha. Antes do VoxCPM, testei outras vozes abertas (Kokoro, Chatterbox e Qwen TTS) e, antes do HyperFrames, montei vídeo com o Remotion. Ficou o que soou mais natural em português e o que dava o mesmo resultado a cada render. A lista completa, com o que é cada ferramenta e como eu uso, está na [Biblioteca](/biblioteca).
+Nada disso foi a primeira escolha. Antes do VoxCPM, testei outras vozes abertas (Kokoro, Chatterbox e Qwen TTS) e, antes do HyperFrames, montei vídeo com o Remotion. Ficou o que soou mais natural em português e o que dava o mesmo resultado a cada render. A lista completa, com o que é cada ferramenta e como eu uso, está na [Biblioteca](/biblioteca/).
 
 ## O que deu errado (e virou regra)
 

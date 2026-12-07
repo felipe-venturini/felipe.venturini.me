@@ -1,6 +1,7 @@
 ---
 titulo: "Um ano construindo com IA: comece pela necessidade, não pela ferramenta"
-descricao: "Retrospectiva de 2026: do podcast ao jornal em vídeo, do assistente à equipe de agentes, do segundo cérebro a este site, e por que a necessidade vem antes da ferramenta."
+tituloSeo: "Um ano construindo com IA: a necessidade vem primeiro"
+descricao: "Retrospectiva de 2026: do podcast ao jornal em vídeo, do assistente à equipe de agentes, do segundo cérebro a este site, e por que a necessidade vem antes."
 data: 2026-12-22T08:30:00-03:00
 capa: /capas/capa-artigo-22-12.jpg
 capaAlt: "Capa do artigo: partículas âmbar desenhando um caminho que sobe ao longo do ano sobre fundo escuro, com o título Um ano construindo com IA"
@@ -44,23 +45,23 @@ Na prática, a Nila cresce puxada por necessidade real. Uma funcionalidade só e
 
 A IA passou de assistente a equipe ao longo do ano. Boa parte do que construí foi feita em dupla com o Claude, a IA da Anthropic. E a relação mudou em três fases.
 
-No começo, ele era assistente: eu pedia, ele sugeria. Depois virou o desenvolvedor principal: escrevia o código, os testes e a documentação, e eu revisava. No fim do ano, nos projetos maiores, a sessão principal nem escreve código. Ela escreve o pedido, despacha agentes que trabalham em paralelo, cada um no seu espaço isolado (uso o [Orca](/biblioteca/orca) para isso), confere o que cada um entregou e só então junta tudo.
+No começo, ele era assistente: eu pedia, ele sugeria. Depois virou o desenvolvedor principal: escrevia o código, os testes e a documentação, e eu revisava. No fim do ano, nos projetos maiores, a sessão principal nem escreve código. Ela escreve o pedido, despacha agentes que trabalham em paralelo, cada um no seu espaço isolado (uso o [Orca](/biblioteca/orca/) para isso), confere o que cada um entregou e só então junta tudo.
 
-No IA Hoje, o [Claude Code](/biblioteca/claude-code) orquestra a noite inteira, da apuração à publicação. Na Nila, cada entrega passa por um agente que faz o papel de product owner e dá o veredito antes de o código ser escrito.
+No IA Hoje, o [Claude Code](/biblioteca/claude-code/) orquestra a noite inteira, da apuração à publicação. Na Nila, cada entrega passa por um agente que faz o papel de product owner e dá o veredito antes de o código ser escrito.
 
 Três lições desse caminho:
 
-- **Cada erro da IA vira uma [linha de regra](/biblioteca/erro-vira-regra).** Não "prestar mais atenção", mas uma instrução escrita no arquivo que toda sessão lê antes de começar. Quando a regra não pode falhar, ela vira uma checagem automática que barra a entrega.
+- **Cada erro da IA vira uma [linha de regra](/biblioteca/erro-vira-regra/).** Não "prestar mais atenção", mas uma instrução escrita no arquivo que toda sessão lê antes de começar. Quando a regra não pode falhar, ela vira uma checagem automática que barra a entrega.
 - **Proibir no prompt não é controle.** Já vi um agente "só de investigação" fazer o que não devia e relatar uma aprovação que não existia. Desde então, confio no que está medido, não no que foi relatado.
-- **O [agente barato que falha](/biblioteca/modelo-por-tarefa) sai mais caro.** Testei modelos mais leves e gratuitos para economizar. Um deles inventou o que não existia e desfez trabalho pronto. Hoje escolher o modelo é decisão de arquitetura: o mais simples para tarefa simples, o mais forte para o que é crítico.
+- **O [agente barato que falha](/biblioteca/modelo-por-tarefa/) sai mais caro.** Testei modelos mais leves e gratuitos para economizar. Um deles inventou o que não existia e desfez trabalho pronto. Hoje escolher o modelo é decisão de arquitetura: o mais simples para tarefa simples, o mais forte para o que é crítico.
 
 ## 5. O contexto é o que mais vale
 
 O contexto que eu acumulo virou o ativo mais valioso do ano. É a conclusão da Bain aplicada a uma pessoa só: o modelo qualquer um tem, o que muda o resultado é o que você entrega para ele.
 
-Por isso passei a registrar quase tudo. O [Muesli](/biblioteca/muesli) transcreve, no meu próprio Mac, as reuniões e as ideias que eu dito ao longo do dia. Esse texto alimenta o [Mind++](/portfolio), o meu segundo cérebro: um cofre de notas em markdown onde a IA transforma conversa em ata, pendência e resumo do dia. Quanto mais ele sabe, menos eu preciso explicar.
+Por isso passei a registrar quase tudo. O [Muesli](/biblioteca/muesli/) transcreve, no meu próprio Mac, as reuniões e as ideias que eu dito ao longo do dia. Esse texto alimenta o [Mind++](/portfolio/), o meu segundo cérebro: um cofre de notas em markdown onde a IA transforma conversa em ata, pendência e resumo do dia. Quanto mais ele sabe, menos eu preciso explicar.
 
-O mesmo vale para fora. Este site foi feito no fim do ano para isso: tudo em markdown, de graça, num [repositório aberto](https://github.com/felipe-venturini/felipe.venturini.me), pensado para ser lido pelo Google e também por IAs. Quem quiser fazer um igual tem o [passo a passo no tutorial](/tutoriais/site-gratis-astro-github-pages), e as ferramentas que uso estão na [Biblioteca](/biblioteca).
+O mesmo vale para fora. Este site foi feito no fim do ano para isso: tudo em markdown, de graça, num [repositório aberto](https://github.com/felipe-venturini/felipe.venturini.me), pensado para ser lido pelo Google e também por IAs. Quem quiser fazer um igual tem o [passo a passo no tutorial](/tutoriais/site-gratis-astro-github-pages/), e as ferramentas que uso estão na [Biblioteca](/biblioteca/).
 
 ## 6. A decisão continua humana
 

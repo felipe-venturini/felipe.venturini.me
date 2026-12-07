@@ -4,6 +4,7 @@ descricao: Dez rotinas que rodam sozinhas, do resumo da manhã ao planejamento d
 data: 2026-07-01
 status: Em uso diário
 ordem: 4
+grupo: Em uso no dia a dia
 tags: [automação, Claude Code]
 ---
 

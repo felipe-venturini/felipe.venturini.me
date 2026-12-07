@@ -1,24 +1,32 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { render } from 'astro:content';
-import { publicados, modificadoDe, ldBiblioteca, citamFerramenta } from '../../lib';
+import { publicados, modificadoDe, ldBiblioteca, citamFerramenta, descricaoMeta } from '../../lib';
+import { SITE } from '../../config';
 export async function getStaticPaths() {
   return (await publicados('biblioteca')).map((i) => ({ params: { slug: i.id }, props: { i } }));
 }
 const { i } = Astro.props;
 const { Content } = await render(i);
 const citam = await citamFerramenta(i.data.titulo);
+// Título até 60 caracteres: se o nome é longo, sai o "· Biblioteca".
+const tituloSeo = i.data.tituloSeo ?? (`${i.data.titulo} · Biblioteca · ${SITE.nome}`.length > 60 ? `${i.data.titulo} · ${SITE.nome}` : undefined);
+const descricao = descricaoMeta(i.data.descricao, [
+  ` Anotação da Biblioteca de ${SITE.nome}, na categoria ${i.data.categoria}: o que eu uso de verdade para construir com IA.`,
+  ` Anotação da Biblioteca de ${SITE.nome}, na categoria ${i.data.categoria}.`,
+  ` Anotação da Biblioteca de ${SITE.nome}.`,
+]);
 const dominio = i.data.link && new URL(i.data.link).hostname.replace(/^www\./, '');
 ---
-<Base titulo={`${i.data.titulo} · Biblioteca`} descricao={i.data.descricao} md={`/biblioteca/${i.id}.md`}
+<Base titulo={`${i.data.titulo} · Biblioteca`} tituloSeo={tituloSeo} descricao={descricao} md={`/biblioteca/${i.id}.md`}
   atualizado={modificadoDe(i)} tags={i.data.tags} idConteudo={i.id} ghost="B">
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(ldBiblioteca(i))} />
   <article class="pagina__inner">
-    <p class="label reveal"><a href="/biblioteca" title="Voltar para a Biblioteca">Biblioteca</a> · {i.data.categoria}</p>
+    <p class="label reveal"><a href="/biblioteca/" title="Voltar para a Biblioteca">Biblioteca</a> · {i.data.categoria}</p>
     <h1 data-split>{i.data.titulo}</h1>
     <p class="intro reveal">{i.data.descricao}</p>
     {i.data.link && (
-      <a class="repo reveal" href={i.data.link} title={`Abrir o site oficial de ${i.data.titulo} (${dominio})`}>
+      <a class="repo reveal" href={i.data.link} target="_blank" rel="noopener noreferrer" title={`Abrir o site oficial de ${i.data.titulo} (${dominio})`}>
         <span class="repo__k">Site oficial</span>
         <span class="repo__v">{dominio} <span aria-hidden="true">↗</span></span>
       </a>
@@ -30,6 +38,6 @@ const dominio = i.data.link && new URL(i.data.link).hostname.replace(/^www\./, '
         <ul>{citam.map((c) => <li><span class="selo">{c.tipo}</span> <a href={c.href} title={`Ler: ${c.titulo}`}>{c.titulo}</a></li>)}</ul>
       </section>
     )}
-    <p class="meta reveal"><a href={`/biblioteca/${i.id}.md`} title={`Ver ${i.data.titulo} em markdown`}>ver em markdown</a> · <a href="/biblioteca" title="Ver todos os itens da Biblioteca">toda a biblioteca</a></p>
+    <p class="meta reveal"><a href={`/biblioteca/${i.id}.md`} title={`Ver ${i.data.titulo} em markdown`}>ver em markdown</a> · <a href="/biblioteca/" title="Ver todos os itens da Biblioteca">toda a biblioteca</a></p>
   </article>
 </Base>

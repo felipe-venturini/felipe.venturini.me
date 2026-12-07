@@ -5,6 +5,7 @@ data: 2026-06-01
 status: Open source · em uso diário
 link: https://felipe-venturini.github.io/mind-plus-plus
 ordem: 3
+grupo: Em uso no dia a dia
 tags: [produtividade, skills]
 ---
 

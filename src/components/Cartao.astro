@@ -1,11 +1,13 @@
 ---
 import { dataBR } from '../lib';
-const { href, titulo, descricao, data, capa, selo } = Astro.props;
+// nivel: o cabeçalho do card segue o da página (h2 logo abaixo do h1; h3 dentro de uma seção com h2).
+const { href, titulo, descricao, data, capa, selo, nivel = 2 } = Astro.props;
+const Titulo = nivel === 3 ? 'h3' : 'h2';
 ---
 <li class="reveal"><a class="cartao" href={href} title={`Ler: ${titulo}`}>
   {capa && <img src={capa} alt={`Capa: ${titulo}`} loading="lazy" width="1600" height="900" />}
   <span class="selo">{selo ?? (data && dataBR(data))}</span>
-  <h3>{titulo}</h3>
+  <Titulo>{titulo}</Titulo>
   <p>{descricao}</p>
   <span class="seta">Ler <span aria-hidden="true">→</span></span>
 </a></li>

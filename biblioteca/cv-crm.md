@@ -1,6 +1,6 @@
 ---
 titulo: CV CRM
-descricao: "CRM do mercado imobiliário, mais uma fonte que entra no BI."
+descricao: "CV CRM é o CRM de incorporadoras e construtoras, do lead ao pós-venda. Os dados do funil entram no BI por ETL, para ligar a mídia à venda."
 data: 2026-12-04T01:00:00-03:00
 categoria: "CRMs e vendas"
 tags: [CRM, imobiliário]

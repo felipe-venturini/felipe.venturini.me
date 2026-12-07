@@ -8,7 +8,7 @@ const grupos = CATEGORIAS.map((c) => ({ c, id: c.toLowerCase().normalize('NFD').
   lista: itens.filter((i) => i.data.categoria === c).sort(ordem) })).filter((g) => g.lista.length);
 const dominio = (u: string) => new URL(u).hostname.replace(/^www\./, '');
 ---
-<Base titulo="Biblioteca" descricao="As ferramentas, linguagens e práticas que eu uso de verdade para construir com IA, do assistente ao render de vídeo." ghost="B">
+<Base titulo="Biblioteca" tituloSeo="Biblioteca de ferramentas de IA · Felipe Venturini" descricao="As ferramentas, linguagens e práticas que eu uso de verdade para construir com IA, do assistente de código ao render de vídeo, com notas de uso." ghost="B">
   <div class="pagina__inner pagina__inner--largo">
     <p class="label reveal">O que eu uso</p>
     <h1 data-split>Biblioteca</h1>
@@ -34,11 +34,11 @@ const dominio = (u: string) => new URL(u).hostname.replace(/^www\./, '');
             <li class="reveal" data-item data-busca-texto={[i.data.titulo, i.data.descricao, i.data.categoria, ...(i.data.tags ?? []), i.body ?? ''].join(' ').toLowerCase()}>
               <div class="cartao cartao--bib">
                 <span class="selo">{g.c}</span>
-                <h3 data-content-type="biblioteca" data-content-id={i.id}><a href={`/biblioteca/${i.id}`} title={`${i.data.titulo}: o que é, como eu uso e onde usei`}>{i.data.titulo}</a></h3>
+                <h3 data-content-type="biblioteca" data-content-id={i.id}><a href={`/biblioteca/${i.id}/`} title={`${i.data.titulo}: o que é, como eu uso e onde usei`}>{i.data.titulo}</a></h3>
                 <p>{i.data.descricao}</p>
                 <span class="cartao__links">
-                  <a href={`/biblioteca/${i.id}`} title={`Ver detalhes de ${i.data.titulo}`}>Detalhes</a>
-                  {i.data.link && <a href={i.data.link} title={`Site oficial de ${i.data.titulo} (${dominio(i.data.link)})`}>Site oficial ↗</a>}
+                  <a href={`/biblioteca/${i.id}/`} title={`Ver detalhes de ${i.data.titulo}`}>Detalhes</a>
+                  {i.data.link && <a href={i.data.link} target="_blank" rel="noopener noreferrer" title={`Site oficial de ${i.data.titulo} (${dominio(i.data.link)})`}>Site oficial ↗</a>}
                 </span>
               </div>
             </li>

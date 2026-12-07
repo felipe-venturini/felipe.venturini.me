@@ -10,29 +10,30 @@ export async function getStaticPaths() {
 const { a } = Astro.props;
 if (a.data.github.toLowerCase() !== a.id.toLowerCase()) throw new Error(`autores/${a.id}.md: o nome do arquivo precisa ser o usuário do GitHub (${a.data.github})`);
 const textos = await textosDe(a.id);
-const url = `${SITE.url}/autores/${a.id}`;
+const url = `${SITE.url}/autores/${a.id}/`;
 const ld = { '@context': 'https://schema.org', '@graph': [
   { '@type': 'ProfilePage', '@id': `${url}#pagina`, url, name: a.data.nome, inLanguage: 'pt-BR', mainEntity: pessoaLd(a), isPartOf: { '@id': `${SITE.url}/#site` } },
   { '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Início', item: `${SITE.url}/` },
-    { '@type': 'ListItem', position: 2, name: 'Autores', item: `${SITE.url}/autores` },
+    { '@type': 'ListItem', position: 2, name: 'Autores', item: `${SITE.url}/autores/` },
     { '@type': 'ListItem', position: 3, name: a.data.nome, item: url },
   ] },
 ] };
 const links = [
   ['GitHub', githubDe(a), `github.com/${a.data.github}`],
-  a.data.linkedin && ['LinkedIn', a.data.linkedin, new URL(a.data.linkedin).hostname.replace(/^www\./, '') + new URL(a.data.linkedin).pathname.replace(/\/$/, '')],
+  ...([['LinkedIn', a.data.linkedin], ['X', a.data.x], ['Instagram', a.data.instagram], ['Facebook', a.data.facebook]] as const)
+    .filter(([, href]) => href).map(([k, href]) => [k, href!, new URL(href!).hostname.replace(/^www\./, '') + new URL(href!).pathname.replace(/\/$/, '')]),
   a.data.site && ['Site', a.data.site, new URL(a.data.site).hostname.replace(/^www\./, '')],
 ].filter(Boolean) as string[][];
 ---
 <Base titulo={`${a.data.nome} · Autores`} descricao={a.data.bio} md={`/autores/${a.id}.md`} tipo="profile" autor={a.data.nome} ghost={a.data.nome[0]}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
   <article class="pagina__inner">
-    <p class="label reveal"><a href="/autores" title="Ver todos os autores">Autores</a></p>
-    <h1 data-split>{a.data.nome}</h1>
+    <p class="label reveal"><a href="/autores/" title="Ver todos os autores">Autores</a></p>
+    <h1 data-split>{a.data.nome}: perfil e textos</h1>
     <p class="intro reveal">{a.data.bio}</p>
     {links.map(([k, href, v]) => (
-      <a class="repo reveal" href={href} rel="me" title={`${a.data.nome} no ${k} (${v})`}>
+      <a class="repo reveal" href={href} target="_blank" rel="me noopener noreferrer" title={`${a.data.nome} no ${k} (${v})`}>
         <span class="repo__k">{k}</span>
         <span class="repo__v">{v} <span aria-hidden="true">↗</span></span>
       </a>
@@ -40,7 +41,7 @@ const links = [
     <section class="grupo">
       <h2 class="label reveal">Textos no site <span class="grupo__n">· {textos.length}</span></h2>
       {textos.length
-        ? <ul class="lista lista--grade">{textos.map((t) => <Cartao href={t.href} titulo={t.e.data.titulo} descricao={t.e.data.descricao} data={t.e.data.data} capa={t.e.data.capa} />)}</ul>
+        ? <ul class="lista lista--grade">{textos.map((t) => <Cartao nivel={3} href={t.href} titulo={t.e.data.titulo} descricao={t.e.data.descricao} data={t.e.data.data} capa={t.e.data.capa} />)}</ul>
         : <p class="vazio reveal">Os textos de {a.data.nome} aparecem aqui no dia da publicação.</p>}
     </section>
   </article>

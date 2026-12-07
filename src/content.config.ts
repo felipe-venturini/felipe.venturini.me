@@ -6,6 +6,8 @@ import { CATEGORIAS } from './config';
 
 const base = {
   titulo: z.string(),
+  // Opcional: título para a aba e os buscadores (30 a 60 caracteres) quando o título passa disso.
+  tituloSeo: z.string().optional(),
   descricao: z.string(),
   // Aceita "2026-12-08" (vira 8h30 de Brasília) ou data com hora e fuso: 2026-12-08T08:30:00-03:00.
   data: z.preprocess(comHora, z.date()),
@@ -36,7 +38,9 @@ const biblioteca = defineCollection({
 
 const portfolio = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './portfolio' }),
-  schema: z.object({ ...base, status: z.string(), link: z.string().url().optional(), ordem: z.number().default(99) }),
+  schema: z.object({ ...base, status: z.string(), link: z.string().url().optional(), ordem: z.number().default(99),
+    // Seção da página do portfólio (um <h2> por grupo).
+    grupo: z.enum(['No ar', 'Em uso no dia a dia', 'Em construção']) }),
 });
 
 // Um arquivo por autor; o nome do arquivo é o usuário do GitHub (autores/felipe-venturini.md).
@@ -46,6 +50,9 @@ const autores = defineCollection({
     nome: z.string(),
     github: z.string().regex(/^[A-Za-z0-9-]+$/, 'use só o usuário do GitHub, sem a URL'),
     linkedin: z.string().url().optional(),
+    x: z.string().url().optional(),
+    instagram: z.string().url().optional(),
+    facebook: z.string().url().optional(),
     site: z.string().url().optional(),
     bio: z.string(),
   }),

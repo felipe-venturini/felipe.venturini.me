@@ -1,6 +1,6 @@
 ---
 titulo: Anapro
-descricao: "CRM do mercado imobiliário, mais uma fonte que entra no BI."
+descricao: "Anapro é um CRM de vendas e atendimento do mercado imobiliário. Leads, oportunidades e etapas do funil entram no BI por ETL, junto com as outras fontes."
 data: 2026-12-04T01:00:00-03:00
 categoria: "CRMs e vendas"
 tags: [CRM, imobiliário]

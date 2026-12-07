@@ -4,6 +4,7 @@ descricao: SaaS próprio que entrega contexto em cascata para modelos de IA via 
 data: 2026-09-01
 status: Em construção
 ordem: 5
+grupo: Em construção
 tags: [MCP, contexto]
 ---
 

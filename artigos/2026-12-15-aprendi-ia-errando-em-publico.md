@@ -1,5 +1,6 @@
 ---
 titulo: "Ninguém me ensinou a usar IA. Então eu aprendi errando em público."
+tituloSeo: "Ninguém me ensinou a usar IA: aprendi errando em público"
 descricao: "Só 26,5% de quem usa IA no Brasil recebeu treinamento. Como eu aprendi publicando todo dia, errando em público e transformando cada erro em regra escrita."
 data: 2026-12-15T08:30:00-03:00
 capa: /capas/capa-artigo-15-12.jpg
@@ -32,7 +33,7 @@ Publicar todo dia muda três coisas:
 
 Os erros que mais me ensinaram foram os que viraram regra escrita no dia seguinte. Quatro deles vieram do IA Hoje.
 
-**Um episódio saiu do ar.** A narração foi publicada com palavras embaralhadas. Ninguém tinha conferido o que a voz sintética realmente disse. A lição não foi "tomar mais cuidado". Foi criar uma etapa em que outra IA, o [Whisper](/biblioteca/whisper), escuta cada fala e compara com o roteiro. Se não bate, regrava. Se não bate depois de quatro tentativas, não publica.
+**Um episódio saiu do ar.** A narração foi publicada com palavras embaralhadas. Ninguém tinha conferido o que a voz sintética realmente disse. A lição não foi "tomar mais cuidado". Foi criar uma etapa em que outra IA, o [Whisper](/biblioteca/whisper/), escuta cada fala e compara com o roteiro. Se não bate, regrava. Se não bate depois de quatro tentativas, não publica.
 
 **O roteiro parecia redação escolar.** O texto estava certo, mas ninguém fala daquele jeito. Frases longas, parênteses, "entretanto". Aprendi que texto para ouvir é outra coisa, e virou regra: no máximo 24 palavras por frase.
 
@@ -45,20 +46,20 @@ Os erros que mais me ensinaram foram os que viraram regra escrita no dia seguint
 O método não vale só para o jornal: este site foi construído do mesmo jeito, com a IA fazendo e eu conferindo em público, e os erros dele também viraram regra.
 
 - **O texto tinha cara de IA.** Os primeiros rascunhos estavam cheios de travessão, um sinal que o brasileiro não usa no dia a dia e que denuncia texto gerado. Virou uma linha no arquivo de instruções que toda sessão lê: nada de travessão, em nenhum texto.
-- **O tutorial era um relato.** Pedi um passo a passo e recebi a história de como o site foi feito. Virou regra: tutorial é para o leitor reproduzir, relato é artigo. O resultado é o [tutorial de como criar um site grátis com Astro e GitHub Pages](/tutoriais/site-gratis-astro-github-pages).
-- **O build passou e o site quebrou.** Uma mudança pequena fez as partículas da página inicial sumirem, e o build não reclamou de nada. Só apareceu porque abri no navegador. É a mesma lição da narração embaralhada: [confiar na medição, não no relato](/biblioteca/medir-nao-relato).
+- **O tutorial era um relato.** Pedi um passo a passo e recebi a história de como o site foi feito. Virou regra: tutorial é para o leitor reproduzir, relato é artigo. O resultado é o [tutorial de como criar um site grátis com Astro e GitHub Pages](/tutoriais/site-gratis-astro-github-pages/).
+- **O build passou e o site quebrou.** Uma mudança pequena fez as partículas da página inicial sumirem, e o build não reclamou de nada. Só apareceu porque abri no navegador. É a mesma lição da narração embaralhada: [confiar na medição, não no relato](/biblioteca/medir-nao-relato/).
 
 ## O método que sobrou
 
 O método que sobrou cabe em cinco passos. Não é tutorial, mas é o que eu repetiria se começasse hoje:
 
 1. **Escolha um projeto com plateia.** Pode ser pequeno. O importante é que alguém veja o resultado.
-2. **Transforme cada erro numa regra escrita.** Não "vou prestar mais atenção", mas "isso agora é conferido automaticamente". É a prática que eu mais repito: [cada erro vira uma regra escrita](/biblioteca/erro-vira-regra).
+2. **Transforme cada erro numa regra escrita.** Não "vou prestar mais atenção", mas "isso agora é conferido automaticamente". É a prática que eu mais repito: [cada erro vira uma regra escrita](/biblioteca/erro-vira-regra/).
 3. **Corrija a causa, nunca afrouxe o limite.** Se a regra está reprovando, o problema está no trabalho, não na regra.
 4. **Meça antes de mudar.** Opinião forte com dado fraco é o jeito mais rápido de andar em círculo.
 5. **Escreva o que a IA não pode fazer.** Os limites são tão parte do aprendizado quanto as capacidades.
 
-Esta newsletter, aliás, é o passo 1 de novo: mais um projeto com plateia. E o [site onde ela fica](/portfolio) também, com o código aberto no GitHub para quem quiser ver cada erro corrigido.
+Esta newsletter, aliás, é o passo 1 de novo: mais um projeto com plateia. E o [site onde ela fica](/portfolio/) também, com o código aberto no GitHub para quem quiser ver cada erro corrigido.
 
 ## O que isso diz sobre 2027
 
