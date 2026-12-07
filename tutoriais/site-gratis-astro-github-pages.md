@@ -1,6 +1,7 @@
 ---
 titulo: "Como criar um site grátis com Astro e GitHub Pages, adaptando um pronto ou do zero, com SEO, GEO, LGPD e GA4"
-descricao: "Passo a passo para publicar um blog sem pagar hospedagem, por dois caminhos: baixar um site pronto e adaptar, ou construir do zero com Astro. Conteúdo em markdown, deploy automático no GitHub Pages, SEO e GEO completos, política de privacidade com consentimento de cookies (LGPD e GDPR) e Google Analytics 4 medindo a jornada inteira."
+tituloSeo: "Como criar um site grátis com Astro e GitHub Pages"
+descricao: "Passo a passo para publicar um blog grátis com Astro e GitHub Pages, adaptando um site pronto ou do zero, com SEO, GEO, LGPD e Google Analytics 4."
 data: 2026-12-04T01:00:00-03:00
 nivel: Iniciante
 repo: https://github.com/felipe-venturini/felipe.venturini.me
@@ -9,7 +10,7 @@ tags: [Astro, GitHub Pages, markdown, SEO, GEO, llms.txt, LGPD, GA4]
 
 Neste tutorial você vai colocar no ar um site com blog, sem pagar hospedagem. Todo o conteúdo fica em arquivos markdown num repositório do GitHub, e cada `git push` publica o site sozinho.
 
-**No final você terá:**
+## O que você terá no final
 
 - um site estático gerado pelo [Astro](https://astro.build), hospedado de graça no [GitHub Pages](https://docs.github.com/pt/pages/getting-started-with-github-pages/what-is-github-pages);
 - textos escritos em markdown, sem painel e sem banco de dados;
@@ -20,7 +21,7 @@ Neste tutorial você vai colocar no ar um site com blog, sem pagar hospedagem. T
 
 **Quanto custa:** nada. O GitHub Pages é gratuito para repositórios públicos, o [GitHub Actions não cobra minutos em repositórios públicos](https://docs.github.com/pt/billing/concepts/product-billing/github-actions) e o Google Analytics 4 é gratuito. Um domínio próprio é opcional: sem ele, o site fica em `seu-usuario.github.io`.
 
-**Escolha seu caminho:**
+## Escolha seu caminho
 
 - **A) Baixar e adaptar (mais rápido).** Você parte do código deste site, que é aberto, troca os dados e publica. Leva menos de uma hora.
 - **B) Construir do zero (para entender cada peça).** Você cria um projeto Astro vazio e escreve cada arquivo, em versão mínima. Leva uma tarde e, no fim, você sabe o que cada parte faz.
@@ -80,7 +81,7 @@ npm install
 npm run dev
 ```
 
-Abra [http://localhost:4321](http://localhost:4321). Cada arquivo que você salvar aparece na hora no navegador.
+Abra `http://localhost:4321` no navegador. Cada arquivo que você salvar aparece na hora no navegador.
 
 Artigos com data futura ficam escondidos. Para vê-los antes de publicar, rode `PREVIA=1 npm run dev`.
 
@@ -144,8 +145,9 @@ Os campos de cada tipo de conteúdo estão em `src/content.config.ts`. Se faltar
 
 | Campo | Para que serve |
 |---|---|
-| `titulo` | O `<title>` da página e o título no Google e nas IAs |
-| `descricao` | A meta description e o resumo no `llms.txt` |
+| `titulo` | O título da página (o `<h1>`) e, se couber em 60 caracteres, o `<title>` no Google e nas IAs |
+| `tituloSeo` | Um `<title>` mais curto, de 30 a 60 caracteres, para quando o `titulo` passa disso (opcional) |
+| `descricao` | A meta description (de 100 a 155 caracteres) e o resumo no `llms.txt` |
 | `data` | Data de publicação. Data futura = agendado |
 | `atualizado` | Data da última revisão (opcional). Vai para o sitemap e para o `dateModified` |
 | `capa` | Imagem do card e do compartilhamento (1600x900, em `public/capas/`) |
@@ -153,7 +155,11 @@ Os campos de cada tipo de conteúdo estão em `src/content.config.ts`. Se faltar
 | `autor` | Usuário do GitHub de quem escreveu (opcional). Sem ele, o texto é seu. Precisa existir um arquivo com esse nome em `autores/` |
 | `rascunho: true` | Esconde o arquivo, mesmo com a data já passada |
 
-Cada autor tem um arquivo em `autores/`, com o usuário do GitHub como nome (`autores/seu-usuario.md`), e o campo `nome`, `github`, `bio` e, se quiser, `linkedin` e `site`. Troque o `autores/felipe-venturini.md` pelo seu e mude o autor padrão em `src/content.config.ts`. Cada texto sai com a assinatura "Por Nome", com link para o GitHub de quem escreveu, e cada autor ganha uma página em `/autores/usuario`.
+#### Autores
+
+Cada autor tem um arquivo em `autores/`, com o usuário do GitHub como nome (`autores/seu-usuario.md`), e o campo `nome`, `github`, `bio` e, se quiser, `linkedin`, `x`, `instagram`, `facebook` e `site`. Troque o `autores/felipe-venturini.md` pelo seu e mude o autor padrão em `src/content.config.ts`. Cada texto sai com a assinatura "Por Nome", com link para o GitHub de quem escreveu, e cada autor ganha uma página em `/autores/usuario`.
+
+#### A capa
 
 Para fazer a capa no mesmo visual do site, sem programa de design, use o molde que vem no projeto. Acrescente o artigo em `scripts/capa/capas.json` (arquivo, tema, data, título e destaque) e rode:
 
@@ -296,7 +302,9 @@ Use aspas no `titulo` e na `descricao` sempre que tiverem dois-pontos. Sem aspas
 
 São quatro arquivos: o filtro do que pode ir ao ar, o layout com o `<head>`, a página de cada artigo e a página inicial.
 
-**O filtro.** Crie `src/lib.ts`. Todas as páginas usam esta função em vez de ler os artigos direto:
+#### O filtro
+
+Crie `src/lib.ts`. Todas as páginas usam esta função em vez de ler os artigos direto:
 
 ```ts
 import { getCollection, type CollectionEntry } from 'astro:content';
@@ -316,7 +324,9 @@ export const modificadoEm = (artigo: CollectionEntry<'artigos'>): Date =>
 
 Esse filtro é o agendamento: um artigo com data futura não gera página, não entra no sitemap nem no RSS. Ele aparece no primeiro build depois que a data chega (o passo 10 faz esse build rodar todo dia).
 
-**O layout.** Crie `src/layouts/Base.astro`. Ele monta o `<head>` de todas as páginas, o rodapé com o link de privacidade e o banner de cookies:
+#### O layout
+
+Crie `src/layouts/Base.astro`. Ele monta o `<head>` de todas as páginas, o rodapé com o link de privacidade e o banner de cookies:
 
 ```astro
 ---
@@ -463,7 +473,9 @@ mkdir -p src/scripts
 touch src/scripts/consentimento.ts src/scripts/eventos.ts
 ```
 
-**A página de cada artigo.** Crie `src/pages/artigos/[slug].astro`. Os colchetes dizem ao Astro que o arquivo gera uma página para cada artigo:
+#### A página de cada artigo
+
+Crie `src/pages/artigos/[slug].astro`. Os colchetes dizem ao Astro que o arquivo gera uma página para cada artigo:
 
 ```astro
 ---
@@ -528,7 +540,9 @@ const ld = {
 - O `ld` traz dois blocos do [schema.org](https://schema.org): o `BlogPosting`, com título, datas, imagem, autor e licença, e o `BreadcrumbList`, a trilha Início › artigo que o Google pode mostrar no resultado no lugar da URL.
 - `modificadoEm` (de `src/lib.ts`) dá a hora do último commit do artigo. O mesmo valor vai para o `dateModified`, para o `article:modified_time` e, no B5, para o sitemap.
 
-**A página inicial.** Troque o conteúdo de `src/pages/index.astro` por:
+#### A página inicial
+
+Troque o conteúdo de `src/pages/index.astro` por:
 
 ```astro
 ---
@@ -545,11 +559,13 @@ const artigos = await publicados();
 </Base>
 ```
 
-Rode `npm run dev`, abra [http://localhost:4321](http://localhost:4321) e clique no artigo. O visual é cru de propósito: o estilo você acrescenta depois, num `<style>` dentro do layout.
+Rode `npm run dev`, abra `http://localhost:4321` no navegador e clique no artigo. O visual é cru de propósito: o estilo você acrescenta depois, num `<style>` dentro do layout.
 
 ### B5. Acrescente o SEO: robots.txt, sitemap com datas, RSS e página 404
 
-**robots.txt.** Crie `public/robots.txt`. Ele libera o site para buscadores e lista os crawlers de IA de forma explícita, para não haver dúvida de que podem ler e citar o conteúdo:
+#### robots.txt
+
+Crie `public/robots.txt`. Ele libera o site para buscadores e lista os crawlers de IA de forma explícita, para não haver dúvida de que podem ler e citar o conteúdo:
 
 ```text
 User-agent: *
@@ -569,7 +585,9 @@ Sitemap: https://seu-usuario.github.io/sitemap.xml
 Sitemap: https://seu-usuario.github.io/sitemap-index.xml
 ```
 
-**Sitemap com datas.** O plugin do B1 já gera o `/sitemap-index.xml`. Para o Google saber quando cada página mudou, acrescente a data (`lastmod`) de cada artigo. Troque o `astro.config.mjs` por:
+#### Sitemap com datas
+
+O plugin do B1 já gera o `/sitemap-index.xml`. Para o Google saber quando cada página mudou, acrescente a data (`lastmod`) de cada artigo. Troque o `astro.config.mjs` por:
 
 ```js
 // @ts-check
@@ -590,6 +608,7 @@ for (const arquivo of fs.readdirSync('./artigos')) {
 }
 
 // Todo link do markdown ganha title: o texto do link e, nos externos, o domínio.
+// Link externo abre em nova aba, com noopener e noreferrer somados ao rel que já existir.
 function rehypeTitulos() {
   const texto = (no) => (no.type === 'text' ? no.value : (no.children ?? []).map(texto).join(''));
   const visitar = (no) => {
@@ -597,6 +616,11 @@ function rehypeTitulos() {
       const href = String(no.properties.href);
       const rotulo = texto(no).trim() || href;
       no.properties.title = /^https?:/.test(href) ? `${rotulo} (${new URL(href).hostname.replace(/^www\./, '')})` : rotulo;
+    }
+    if (no.tagName === 'a' && /^https?:/.test(String(no.properties?.href ?? ''))) {
+      no.properties.target = '_blank';
+      const rel = [].concat(no.properties.rel ?? []).flatMap((r) => String(r).split(/\s+/)).filter(Boolean);
+      no.properties.rel = [...new Set([...rel, 'noopener', 'noreferrer'])];
     }
     (no.children ?? []).forEach(visitar);
   };
@@ -631,9 +655,11 @@ export default defineConfig({
 });
 ```
 
-O `filter` tira a página 404 do sitemap, e o `serialize` coloca em cada artigo a mesma data de modificação das páginas. O `sitemapXml` copia o sitemap para `/sitemap.xml` depois do build, porque muita ferramenta procura esse endereço primeiro; o `robots.txt` aponta para os dois. O `rehypeTitulos` é acessibilidade: dá a todo link escrito no markdown um `title` com o texto do link e, se for para outro site, o domínio. Nos links que você escreve nos arquivos `.astro`, ponha o `title` à mão, como no layout e na página inicial, e em toda imagem um `alt` que descreva o que ela mostra.
+O `filter` tira a página 404 do sitemap, e o `serialize` coloca em cada artigo a mesma data de modificação das páginas. O `sitemapXml` copia o sitemap para `/sitemap.xml` depois do build, porque muita ferramenta procura esse endereço primeiro; o `robots.txt` aponta para os dois. O `rehypeTitulos` é acessibilidade: dá a todo link escrito no markdown um `title` com o texto do link e, se for para outro site, o domínio, além de `target="_blank"` e `rel="noopener noreferrer"` para ele abrir em nova aba. Nos links que você escreve nos arquivos `.astro`, ponha o `title` à mão (e, nos externos, `target` e `rel`), como no layout e na página inicial, e em toda imagem um `alt` que descreva o que ela mostra.
 
-**RSS.** Crie `src/pages/rss.xml.ts`:
+#### RSS
+
+Crie `src/pages/rss.xml.ts`:
 
 ```ts
 import rss from '@astrojs/rss';
@@ -658,7 +684,9 @@ export async function GET(context: APIContext) {
 
 Um arquivo `.ts` dentro de `src/pages/` não gera uma página, gera um arquivo: `rss.xml.ts` vira `/rss.xml` no build.
 
-**Página 404.** Crie `src/pages/404.astro`, para quem chegar a um endereço errado encontrar o caminho de volta em vez de sair do site. O GitHub Pages usa essa página sozinho:
+#### Página 404
+
+Crie `src/pages/404.astro`, para quem chegar a um endereço errado encontrar o caminho de volta em vez de sair do site. O GitHub Pages usa essa página sozinho:
 
 ```astro
 ---
@@ -680,7 +708,9 @@ const recentes = (await publicados()).slice(0, 5);
 
 GEO é ser encontrado, entendido e citado por IAs. Três arquivos fazem isso, todos gerados dos mesmos `.md`.
 
-**O índice para IAs.** Crie `src/pages/llms.txt.ts`. Ele segue o formato [llms.txt](https://llmstxt.org): um título, um resumo e uma lista de links, cada um com uma descrição. Os links apontam para a versão `.md` de cada texto, que uma IA lê sem ruído de HTML:
+#### O índice para IAs
+
+Crie `src/pages/llms.txt.ts`. Ele segue o formato [llms.txt](https://llmstxt.org): um título, um resumo e uma lista de links, cada um com uma descrição. Os links apontam para a versão `.md` de cada texto, que uma IA lê sem ruído de HTML:
 
 ```ts
 import type { APIContext } from 'astro';
@@ -707,7 +737,9 @@ ${lista}
 }
 ```
 
-**A versão em markdown de cada artigo.** Crie `src/pages/artigos/[slug].md.ts`, ao lado do `[slug].astro`. Ele devolve o título e o texto original, sem o layout:
+#### A versão em markdown de cada artigo
+
+Crie `src/pages/artigos/[slug].md.ts`, ao lado do `[slug].astro`. Ele devolve o título e o texto original, sem o layout:
 
 ```ts
 import type { APIContext } from 'astro';
@@ -728,7 +760,9 @@ export function GET({ props }: APIContext) {
 
 Assim, `/artigos/meu-primeiro-texto` é a página para pessoas e `/artigos/meu-primeiro-texto.md` é o mesmo texto para máquinas.
 
-**O site inteiro num arquivo.** Crie `src/pages/llms-full.txt.ts`, que junta todos os textos, para quem quiser ler tudo de uma vez:
+#### O site inteiro num arquivo
+
+Crie `src/pages/llms-full.txt.ts`, que junta todos os textos, para quem quiser ler tudo de uma vez:
 
 ```ts
 import { publicados } from '../lib';
@@ -740,7 +774,9 @@ export async function GET() {
 }
 ```
 
-**Autoria (opcional, para receber textos de convidados).** Se outras pessoas vão escrever no seu site, dê a cada texto um autor com perfil. Crie a coleção `autores/`, com um arquivo por pessoa e o usuário do GitHub como nome do arquivo:
+#### Autoria (opcional, para receber textos de convidados)
+
+Se outras pessoas vão escrever no seu site, dê a cada texto um autor com perfil. Crie a coleção `autores/`, com um arquivo por pessoa e o usuário do GitHub como nome do arquivo:
 
 ```md
 ---
@@ -774,7 +810,7 @@ Na página do artigo, busque o autor com `getEntry` e mostre a assinatura com li
 import { getEntry } from 'astro:content';
 const autor = await getEntry(artigo.data.autor);
 ---
-<p>Por <a href={`https://github.com/${autor.data.github}`} rel="author">{autor.data.nome}</a></p>
+<p>Por <a href={`https://github.com/${autor.data.github}`} target="_blank" rel="author noopener noreferrer">{autor.data.nome}</a></p>
 ```
 
 Use o mesmo autor no JSON-LD (`author` como `Person`, com `name`, `url` e `sameAs` apontando para o GitHub), no `<meta name="author">`, na versão `.md` de cada texto e no RSS (`dc:creator`, porque o `<author>` do RSS exige e-mail). Este site faz assim e ainda tem uma página por autor em `/autores/usuario`, com a bio e os textos da pessoa.
@@ -783,7 +819,9 @@ Use o mesmo autor no JSON-LD (`author` como `Person`, com `name`, `url` e `sameA
 
 Pela [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) e pelo [GDPR](https://eur-lex.europa.eu/legal-content/PT/TXT/?uri=CELEX:32016R0679), cookies de medição precisam de consentimento livre e informado: a pessoa tem que poder recusar tão fácil quanto aceita, e saber o que acontece com os dados.
 
-**A política.** Crie `privacidade.md` na raiz do projeto. É um modelo para esta configuração (GA4 só com aceite, sem anúncios, hospedagem no GitHub); troque `Seu Nome` e o canal de contato, e revise se você acrescentar outra ferramenta:
+#### A política
+
+Crie `privacidade.md` na raiz do projeto. É um modelo para esta configuração (GA4 só com aceite, sem anúncios, hospedagem no GitHub); troque `Seu Nome` e o canal de contato, e revise se você acrescentar outra ferramenta:
 
 ```markdown
 ---
@@ -839,7 +877,9 @@ import { Content, frontmatter } from '../../privacidade.md';
 </Base>
 ```
 
-**O banner.** Preencha `src/scripts/consentimento.ts`. Ele mostra o banner enquanto não houver escolha, guarda a resposta no `localStorage` e, no aceite, chama o `carregarGA()` do layout. Se a pessoa aceitar e depois recusar, ele apaga os cookies do GA e recarrega a página sem a medição:
+#### O banner
+
+Preencha `src/scripts/consentimento.ts`. Ele mostra o banner enquanto não houver escolha, guarda a resposta no `localStorage` e, no aceite, chama o `carregarGA()` do layout. Se a pessoa aceitar e depois recusar, ele apaga os cookies do GA e recarrega a página sem a medição:
 
 ```ts
 // Mostra o banner até a pessoa escolher. A escolha fica no localStorage.
@@ -945,18 +985,50 @@ Rode `npm run build` e olhe a pasta `dist/`: lá estão `index.html`, a página 
 
 SEO é aparecer bem no Google. GEO (*generative engine optimization*) é ser encontrado, entendido e citado por IAs como ChatGPT, Claude e Perplexity. As duas coisas começam no mesmo lugar: páginas que uma máquina consegue ler sem esforço. Pelo caminho A ou pelo B, o seu site já tem:
 
+### Páginas que uma máquina lê sem esforço
+
 - **HTML estático.** O Astro transforma o markdown em páginas prontas na hora do build. Buscadores e IAs recebem o texto direto, sem precisar rodar JavaScript.
 - **Um `<head>` completo em cada página:** `<title>` e `<meta name="description">` vindos do `titulo` e da `descricao`; `<link rel="canonical">`, para o Google saber qual é a URL oficial; `hreflang` com o idioma; Open Graph e Twitter Card com imagem, tamanho e texto alternativo em todas as páginas, para o link aparecer com título, resumo e imagem no LinkedIn, no WhatsApp e no X; e links para o RSS, o `llms.txt` e a versão markdown da página.
+
+### Datas, sitemap e dados estruturados
+
 - **Datas de verdade.** A publicação tem hora e fuso (8h30 de Brasília se você não disser outra), e a modificação é a hora do último commit do arquivo. O mesmo valor vai para o `article:modified_time`, o `dateModified` do JSON-LD e o `lastmod` do sitemap, então buscadores e IAs sabem quando o texto mudou de fato.
 - **Sitemap e robots.** O plugin [`@astrojs/sitemap`](https://docs.astro.build/pt-br/guides/integrations-guide/sitemap/) gera o `sitemap-index.xml` a cada build, o site publica também `/sitemap.xml`, e o `robots.txt` aponta para os dois.
-- **Dados estruturados.** Todas as páginas dizem quem escreve (`Person`, com os perfis em `sameAs`) e qual é o site (`WebSite`). Cada artigo leva `BlogPosting` com título, datas, autor e imagem, e a trilha de navegação (`BreadcrumbList`). É o que ajuda o Google a mostrar data, autor e trilha no resultado, e as IAs a saber de quem é o texto. Confira com o [teste de pesquisa aprimorada](https://search.google.com/test/rich-results).
+- **Dados estruturados.** Todas as páginas dizem quem escreve (`Person`, com os perfis em `sameAs`) e qual é o site (`WebSite`). Cada artigo leva `BlogPosting` com título, datas, autor e imagem, e a trilha de navegação (`BreadcrumbList`). É o que ajuda o Google a mostrar data, autor e trilha no resultado, e as IAs a saber de quem é o texto. Confira com o [teste de pesquisa aprimorada](https://search.google.com/test/rich-results) e com o [validador do schema.org](https://validator.schema.org/).
+- **Um único `<h1>` por página**, que é o título dela, e **cabeçalhos sem pular nível**: depois do `<h1>` vem `<h2>`, depois `<h3>`. Numa lista de cards logo abaixo do título da página, o título de cada card é `<h2>`, não `<h3>`; o visual fica no CSS. Até o texto do `<noscript>` usa `<p>`: ferramentas de SEO contam o `<h1>` que está ali dentro também.
+
+### Arquivos para IAs, erro 404 e acessibilidade
+
 - **Arquivos para IAs:** `/llms.txt` com o índice de tudo, `/llms-full.txt` com o texto completo, cada artigo também em markdown, trocando o final da URL por `.md`, e um `robots.txt` que libera os crawlers de IA pelo nome.
 - **Uma página 404 útil**, que leva de volta ao conteúdo em vez de perder a visita.
 - **Acessibilidade:** todo link tem `title` (os do markdown ganham um automaticamente) e toda imagem tem texto alternativo. Ajuda leitores de tela e dá a buscadores e IAs mais contexto sobre cada link e imagem.
 
 Tudo isso sai dos mesmos arquivos markdown. Você escreve uma vez e cada formato é gerado sozinho.
 
-**Escreva para ser citado.** A estrutura técnica não compensa um texto vago. Uma IA que responde a uma pergunta procura um trecho que já seja a resposta, com fonte. Então:
+### Feche as contas que as ferramentas de SEO cobram
+
+Ferramentas como o Semrush e o PageSpeed Insights apontam sempre as mesmas coisas. Estas valem para os dois caminhos:
+
+#### Títulos, descrições e cabeçalhos
+
+- **Título e descrição únicos.** Duas páginas com o mesmo `<title>` ou a mesma descrição competem entre si no Google, e o Semrush acusa. Em itens parecidos, diga na descrição o que cada um tem de diferente.
+- **Título e descrição no tamanho certo.** O Google corta o título perto de 60 caracteres e a descrição perto de 155. Mire em 50 a 60 no título e 100 a 155 na descrição. Quando o título do texto precisa ser longo, ponha um `tituloSeo` no frontmatter e use no layout: `const t = tituloSeo ?? titulo;`. O campo entra no schema como `tituloSeo: z.string().optional()`.
+- **Uma conferência no build.** No caminho A, `scripts/paginas.mjs` roda no fim de cada build e quebra o build quando um título sai de 30 a 60 caracteres, uma descrição sai de 100 a 155, um cabeçalho pula nível, uma página fica sem `<h2>`, duas páginas repetem título, descrição ou `<h1>`, ou um trecho passa de 300 palavras sem subtítulo. Também avisa quando uma página não tem exatamente um `<h1>` ou um JSON-LD não abre. Rode `npm run verificar` para conferir o `dist/` a qualquer momento. No caminho B, copie esse arquivo e registre a integração no `astro.config.mjs`: `integrations: [sitemap(), paginas]`.
+
+#### Endereços, links e dados estruturados
+
+- **Um endereço só para cada página.** O GitHub Pages redireciona `/artigos` para `/artigos/`, e cada redirecionamento custa uma ida e volta no celular e confunde o buscador sobre qual é o endereço oficial. Escolha a forma com barra no final e use em tudo: links internos, canonical, `og:url`, JSON-LD, sitemap, RSS e `llms.txt`. No `astro.config.mjs`, ponha `trailingSlash: 'always'` e `build: { format: 'directory' }`, e escreva os links como `/artigos/` e `/artigos/${id}/`. No caminho A, o `scripts/paginas.mjs` quebra o build se achar um endereço do site sem a barra, com `http` ou com `www`.
+- **O tipo certo nos dados estruturados.** Uma página que fala de uma ferramenta não é a ferramenta. Se você marcar a página com `SoftwareApplication`, o Google cobra preço (`offers`) e nota (`aggregateRating`) que você não tem. Marque a página como `WebPage` e a ferramenta como `Thing` no campo `about`, com `name`, `description`, `url` e `sameAs` apontando para o site oficial.
+- **Link externo abre em nova aba.** Todo link para outro site leva `target="_blank"` e `rel="noopener noreferrer"`: a pessoa não perde a página que estava lendo, e o site de destino não ganha acesso à sua aba nem fica sabendo de onde ela veio. Nos textos em markdown, o mesmo plugin que põe o `title` em cada link resolve isso; nos componentes, escreva os dois atributos. No caminho A, o `scripts/paginas.mjs` quebra o build se encontrar um link externo sem eles.
+- **Endereços de exemplo como código, não como link.** Um link para `http://localhost:4321` vira link quebrado para quem lê e para o robô que confere o site. Escreva o endereço entre crases.
+
+#### Velocidade no celular
+
+- **Animação pesada depois da primeira pintura.** Bibliotecas de WebGL e de animação passam de 500 KB. Carregue com `import()` dentro de uma função que roda depois do evento `load` (no celular, no primeiro toque ou rolagem), use menos partículas em tela pequena e deixe o texto já visível no HTML, sem esperar o JavaScript. Fontes: `preload` só das duas que aparecem na primeira dobra, e uma fonte de reserva com `size-adjust` e `ascent-override` para o texto não pular quando a fonte de verdade chega.
+
+### Escreva para ser citado
+
+A estrutura técnica não compensa um texto vago. Uma IA que responde a uma pergunta procura um trecho que já seja a resposta, com fonte. Então:
 
 - **comece cada seção pela frase-resposta**: a primeira frase depois do subtítulo responde à pergunta que o subtítulo faz, e o resto explica;
 - **ponha o link da fonte na própria frase do dado**, de preferência a fonte primária, e não numa lista solta no fim;
@@ -976,6 +1048,8 @@ Pelo caminho A ou pelo B, o site já tem a política de privacidade em `/privaci
 6. Em **Administrador → Exibição de dados → Eventos**, marque `generate_lead` como **evento-chave**: é o clique de contato, a conversão de um site pessoal.
 7. Em **Administrador → Definições personalizadas**, crie uma dimensão personalizada com escopo de evento para cada parâmetro próprio que quiser ver nos relatórios: `content_type`, `content_id`, `method`, `percent_scrolled`, `link_url` e `outbound`; no caminho A, também `page_type`, `ui_location`, `content_tags` e `code_language`, e uma métrica personalizada para `reading_time_sec`. O `content_group` não precisa: ele já aparece como **Grupo de conteúdo**.
 
+### Os eventos que o site envia
+
 Estes são os eventos que o site envia. Os nomes são os [recomendados](https://support.google.com/analytics/answer/9267735?hl=pt-BR) e os da [medição otimizada](https://support.google.com/analytics/answer/9216061?hl=pt-BR) do GA4; os quatro últimos são próprios porque não há um padrão para eles. No caminho A, todos levam também `page_type` (home, lista, artigo, tutorial) e `ui_location` (menu, lista, texto, rodapé), para saber de onde veio cada clique:
 
 | Evento | Quando | Parâmetros |
@@ -993,7 +1067,9 @@ Estes são os eventos que o site envia. Os nomes são os [recomendados](https://
 | `view_llms_txt` | Abriu o `llms.txt` ou o `llms-full.txt` (caminho A) | `link_url`, `file_name` |
 | `copy_code` | Copiou um bloco de código (caminho A) | `code_language` |
 
-**Para conferir:** publique o site, abra-o, aceite os cookies e navegue. Em **Relatórios → Tempo real**, a visita aparece em segundos. Para ver cada evento com os parâmetros, instale a extensão [Google Analytics Debugger](https://chromewebstore.google.com/detail/google-analytics-debugger/jnkmfdileelhofjcijamephohjechhna) e abra **Administrador → DebugView**. Depois, recuse os cookies pelo link do rodapé e confira, na aba **Rede** das ferramentas do navegador, que nenhuma requisição vai para `google-analytics.com`.
+### Confira se a medição funciona
+
+Publique o site, abra-o, aceite os cookies e navegue. Em **Relatórios → Tempo real**, a visita aparece em segundos. Para ver cada evento com os parâmetros, instale a extensão [Google Analytics Debugger](https://chromewebstore.google.com/detail/google-analytics-debugger/jnkmfdileelhofjcijamephohjechhna) e abra **Administrador → DebugView**. Depois, recuse os cookies pelo link do rodapé e confira, na aba **Rede** das ferramentas do navegador, que nenhuma requisição vai para `google-analytics.com`.
 
 ## 7. Publique no GitHub Pages
 
@@ -1072,6 +1148,8 @@ O repositório é público, então diga o que pode ser feito com ele. Uma boa di
 - **Código sob [MIT](https://opensource.org/license/mit):** qualquer pessoa pode copiar e adaptar. Vale para `src/`, a configuração, `.github/` e os blocos de código dos tutoriais, que existem justamente para ser copiados.
 - **Conteúdo sob [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/deed.pt-br):** os textos e as imagens podem ser compartilhados e citados com crédito (nome do autor, título e link para a URL original), mas não alterados. Se preferir permitir adaptações, use a [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
 
+### Os arquivos padrão do repositório
+
 No caminho A, os arquivos abaixo já existem: troque o nome no `LICENSE`, os textos do `README.md`, o usuário do `CODEOWNERS` e os endereços do `security.txt` pelos seus. No caminho B, crie:
 
 | Arquivo | Para que serve |
@@ -1110,6 +1188,8 @@ Expires: 2027-12-01T00:00:00.000Z
 Preferred-Languages: pt, en
 Policy: https://github.com/seu-usuario/seu-usuario.github.io/blob/main/SECURITY.md
 ```
+
+### A licença no site e as proteções do GitHub
 
 Diga a licença também no site: um link no rodapé e, no JSON-LD, o campo `license` (já está no `Base.astro` e no `[slug].astro` do caminho B). Por fim, ative no GitHub:
 
@@ -1161,6 +1241,8 @@ Quem decide o que entra é o filtro de `src/lib.ts`: só o que não é rascunho 
 - `/privacidade` abre e tem o seu nome, o seu canal de contato e a data certa.
 - `/sitemap.xml` abre, e o código-fonte de um artigo (**Ctrl+U**) mostra `og:image`, `twitter:image` e um `article:modified_time` com hora, não `T00:00`.
 - `/.well-known/security.txt` abre, e o link dele leva ao formulário de reporte privado do GitHub.
+- `npm run verificar` termina com "tudo dentro do esperado": títulos, descrições, um `<h1>` por página, JSON-LD válido, todo link externo abrindo em nova aba, todo endereço interno igual ao da canonical, nenhum cabeçalho pulando nível e nenhum título ou descrição repetido.
+- O [PageSpeed Insights](https://pagespeed.web.dev/) no celular não acusa `Cumulative Layout Shift` acima de 0,1 nem redirecionamento na URL do artigo.
 - Nenhum link sem `title` e nenhuma imagem sem `alt`: abra uma página, clique com o botão direito em **Inspecionar** e, no console, rode `document.querySelectorAll('a:not([title]), img:not([alt])').length`. O resultado deve ser `0`.
 
 ## Se algo der errado
