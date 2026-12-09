@@ -1,7 +1,7 @@
 ---
 titulo: newsreel
 descricao: "O fluxo do IA Hoje em código aberto: pacote em Python e skill para o Claude Code que produzem um jornal diário em vídeo com voz, cenas e Shorts."
-data: 2026-12-09T08:30:00-03:00
+data: 2026-12-08T22:00:00-03:00
 categoria: "IA Hoje: produção de vídeo"
 tags: [newsreel, código aberto, vídeo, IA local, Claude Code]
 link: https://github.com/iahojenews/newsreel

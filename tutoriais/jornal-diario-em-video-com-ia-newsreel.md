@@ -2,7 +2,7 @@
 titulo: "Como criar um jornal diário em vídeo feito por IA com o newsreel: pesquisa, roteiro, voz clonada, cenas, Shorts e publicação"
 tituloSeo: "Como criar um jornal diário em vídeo com IA e o newsreel"
 descricao: "Passo a passo para montar com o newsreel um canal diário de notícias em vídeo feito por IA no seu computador: voz clonada, cenas, Shorts e publicação."
-data: 2026-12-09T08:30:00-03:00
+data: 2026-12-08T22:00:00-03:00
 nivel: Intermediário
 repo: https://github.com/iahojenews/newsreel
 tags: [newsreel, Claude Code, vídeo, IA local, VoxCPM, Whisper, HyperFrames, YouTube, podcast]
