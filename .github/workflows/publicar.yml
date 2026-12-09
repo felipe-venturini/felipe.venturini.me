@@ -4,8 +4,15 @@ on:
   push:
     branches: [main]
   schedule:
-    # Todo dia às 8h31 de Brasília: publica artigos agendados para hoje
-    - cron: '31 11 * * *'
+    # Publica os artigos agendados para hoje. O primeiro horário é 8h31 de Brasília, logo depois da
+    # hora padrão de publicação (8h30). O GitHub atrasa ou descarta crons de repositórios com pouca
+    # atividade, então o build roda mais vezes no mesmo dia. Como ele é idempotente, rodar de novo
+    # só republica o mesmo site.
+    - cron: '31 11 * * *'   # 8h31 em Brasília
+    - cron: '7 12 * * *'    # 9h07
+    - cron: '7 13 * * *'    # 10h07
+    - cron: '7 15 * * *'    # 12h07
+    - cron: '7 19 * * *'    # 16h07
   workflow_dispatch:
 
 permissions:
