@@ -15,7 +15,11 @@ Textos e imagens estão sob a licença [Creative Commons Atribuição-SemDeriva�
 
 **Como citar:**
 
-> Felipe Venturini, "Título do texto", https://felipe.venturini.me/artigos/slug-do-texto. Licença CC BY-ND 4.0.
+```text
+Felipe Venturini, "Título do texto", https://felipe.venturini.me/artigos/<endereço-do-texto>/. Licença CC BY-ND 4.0.
+```
+
+Troque `<endereço-do-texto>` pelo endereço do texto citado, como aparece no navegador.
 
 Ao reproduzir um trecho, mantenha-o igual ao original e coloque o link logo ao lado.
 
