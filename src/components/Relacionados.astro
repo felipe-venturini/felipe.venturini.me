@@ -1,0 +1,18 @@
+---
+// Fim de cada artigo e tutorial: até três textos relacionados e o convite para o RSS.
+import { relacionados, fichaDe } from '../lib';
+const { e } = Astro.props;
+const lista = await relacionados(e);
+---
+<aside class="relacionados reveal" aria-labelledby="relacionados-titulo">
+  <h2 id="relacionados-titulo">Leia também</h2>
+  <ul>
+    {lista.map((r) => (
+      <li><a href={r.href} title={`${r.tipo}: ${r.e.data.titulo}`} data-content-type="relacionado" data-content-id={r.e.id}>
+        <span class="relacionados__tipo">{r.tipo} · {fichaDe(r.e, r.tipo === 'Artigo' ? 'artigos' : 'tutoriais').map(([, v]) => v)[0]}</span>
+        <span class="relacionados__titulo">{r.e.data.titulo}</span>
+      </a></li>
+    ))}
+  </ul>
+  <p class="relacionados__rss">Para receber os próximos artigos e tutoriais, assine o <a href="/rss.xml" title="Feed RSS de artigos e tutoriais" data-content-type="feed" data-content-id="rss-fim">RSS</a>.</p>
+</aside>

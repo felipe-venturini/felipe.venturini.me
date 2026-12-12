@@ -1,0 +1,41 @@
+{
+  "_sobre": "Fonte única dos números e da imprensa do IA Hoje. Home, Sobre, Portfólio e a página do newsreel leem daqui; não repita estes números em outro arquivo.",
+  "noArDesde": "2025-05-19",
+  "emVideoDesde": "2026-11",
+  "formato": "Episódio diário e Shorts",
+  "automacao": "100% automatizado, da pesquisa à publicação",
+  "canais": ["YouTube", "TikTok", "Substack", "podcast"],
+  "videosPublicados": "cerca de 370",
+  "youtube": {
+    "visualizacoes": "17.995",
+    "horasAssistidas": "176"
+  },
+  "numerosAte": "2026-12-11",
+  "fonte": "YouTube Studio e plataformas, até 11/12/2026",
+  "imprensa": [
+    {
+      "veiculo": "Publicitários Criativos",
+      "curto": "lançamento do IA Hoje",
+      "data": "2025-06-23",
+      "angulo": "o lançamento do IA Hoje pela Sioux como podcast diário feito e apresentado por IA",
+      "url": "https://www.publicitarioscriativos.com/sioux-lanca-ia-hoje-um-podcast-diario-criado-e-apresentado-por-inteligencia-artificial/",
+      "confirmada": true
+    },
+    {
+      "veiculo": "AnaMid",
+      "curto": "o IA Hoje como podcast diário",
+      "data": "2025-07-10",
+      "angulo": "o IA Hoje como novo podcast diário, com a Sioux como a agência de soluções digitais por trás dele",
+      "url": "https://www.anamid.com.br/ia-hoje-o-novo-podcast-diario-criado-e-apresentado-por-inteligencia-artificial/",
+      "confirmada": true
+    },
+    {
+      "veiculo": "IA Brasil Notícias",
+      "data": null,
+      "angulo": "um podcast automatizado para acompanhar as novidades de IA",
+      "url": "https://iabrasilnoticias.com.br/sioux-lanca-podcast-automatizado-para-acompanhar-novidades-em-ia-de-forma-dinamica/",
+      "confirmada": false,
+      "_pendente": "o site recusou a leitura automática (HTTP 406); falta confirmar a data. Fica fora da página até confirmar."
+    }
+  ]
+}

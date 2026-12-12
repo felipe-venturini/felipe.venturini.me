@@ -1,0 +1,54 @@
+---
+// Episódio de hoje do IA Hoje. Sai um episódio novo todo dia, então a página não fixa nenhum:
+// o player usa a playlist de vídeos longos do canal (UULF + ID do canal sem o UC: envios sem os Shorts), que começa sempre no mais recente.
+// LGPD: nada do YouTube carrega antes do clique. A capa é do próprio site; o iframe (youtube-nocookie)
+// só entra quando a pessoa toca em assistir ou se ela já aceitou os cookies no banner.
+import { SITE } from '../config';
+const CANAL = 'UCUtgahFU_1lES-jxP1zf_YQ';
+const player = `https://www.youtube-nocookie.com/embed/videoseries?list=UULF${CANAL.slice(2)}&rel=0`;
+const todos = `${SITE.youtube ?? 'https://www.youtube.com/@iahojenews'}/videos`;
+---
+<section class="episodio reveal" aria-labelledby="episodio-titulo">
+  <h2 id="episodio-titulo" class="prova-ia__titulo">Episódio de hoje</h2>
+  <div class="episodio__grade">
+    <div class="episodio__player" data-player={player}>
+      <img class="episodio__capa" src="/capas/capa-projeto-ia-hoje.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Capa do IA Hoje, o jornal diário sobre IA feito por IA" />
+      <div class="episodio__sobre">
+        <button type="button" class="episodio__play" title="Assistir ao episódio de hoje do IA Hoje (player do YouTube)" data-assistir>
+          <span class="episodio__icone" aria-hidden="true">▶</span>Assistir ao episódio de hoje
+        </button>
+        <p class="episodio__aviso">O vídeo é do YouTube. Ao tocar em assistir, o player do YouTube carrega e pode registrar a sua visita.</p>
+      </div>
+    </div>
+    <ul class="episodio__links">
+      <li><a href={todos} target="_blank" rel="noopener noreferrer" title="Todos os episódios do IA Hoje no YouTube, do mais recente ao mais antigo (youtube.com)" data-content-type="episodios_ia_hoje" data-content-id="youtube_videos">Ver todos os episódios no YouTube</a></li>
+      <li><a href="https://www.iahoje.news/" target="_blank" rel="noopener noreferrer" title="Site do IA Hoje, o jornal diário sobre IA (iahoje.news)" data-content-type="site_ia_hoje" data-content-id="iahoje.news">iahoje.news</a></li>
+    </ul>
+  </div>
+</section>
+<script>
+  // Troca a capa pelo iframe. Clique conta como video_start no GA4 (só sai com consentimento).
+  document.querySelectorAll<HTMLElement>('[data-player]').forEach((caixa) => {
+    const carregar = (autoplay: boolean) => {
+      if (caixa.querySelector('iframe')) return;
+      const f = document.createElement('iframe');
+      f.src = caixa.dataset.player + (autoplay ? '&autoplay=1' : '');
+      f.title = 'IA Hoje: episódio de hoje no YouTube';
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.allowFullscreen = true;
+      f.loading = 'lazy';
+      caixa.replaceChildren(f);
+      caixa.classList.add('episodio__player--ativo');
+    };
+    caixa.querySelector('[data-assistir]')?.addEventListener('click', () => {
+      if (window.__gaCarregado && window.gtag) {
+        window.gtag('event', 'video_start', { ...(window.__ga?.pagina ?? {}), video_provider: 'youtube', video_title: 'IA Hoje: episódio de hoje', video_url: caixa.dataset.player, ui_location: 'pagina' });
+      }
+      carregar(true);
+    });
+    let aceito = false;
+    try { aceito = localStorage.getItem('consentimento') === 'aceito'; } catch {}
+    if (aceito) carregar(false);
+  });
+</script>

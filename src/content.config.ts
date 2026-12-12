@@ -2,7 +2,7 @@ import { defineCollection, reference } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 import { comHora } from './datas.mjs';
-import { CATEGORIAS } from './config';
+import { CATEGORIAS, VEREDITOS } from './config';
 
 const base = {
   titulo: z.string(),
@@ -28,19 +28,35 @@ const artigos = defineCollection({
 
 const tutoriais = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './tutoriais' }),
-  schema: z.object({ ...base, ...autor, nivel: z.string().optional(), repo: z.string().url().optional() }),
+  schema: z.object({ ...base, ...autor, nivel: z.string().optional(), repo: z.string().url().optional(),
+    // Ficha do cartão e do topo: quanto tempo, quanto custa, o que precisa, o que você terá e com que versão foi testado.
+    tempo: z.string().optional(), custo: z.string().optional(), requisitos: z.string().optional(),
+    resultado: z.string().optional(), testadoCom: z.string().optional(), capa: z.string().optional(), capaAlt: z.string().optional() }),
 });
 
 const biblioteca = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './biblioteca' }),
-  schema: z.object({ ...base, categoria: z.enum(CATEGORIAS), link: z.string().url().optional() }),
+  schema: z.object({ ...base, categoria: z.enum(CATEGORIAS), link: z.string().url().optional(),
+    // Template de aprendizado: veredito (vazio até eu decidir), desde quando uso, verbetes relacionados (ids),
+    // data da última revisão e pendências (todo) onde ainda falta saber como ou onde usei.
+    veredito: z.enum(VEREDITOS).optional(), desde: z.string().optional(), relacoes: z.array(z.string()).default([]),
+    revisado: z.preprocess(comHora, z.date().optional()), todo: z.array(z.string()).default([]) }),
 });
 
 const portfolio = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './portfolio' }),
   schema: z.object({ ...base, status: z.string(), link: z.string().url().optional(), ordem: z.number().default(99),
-    // Seção da página do portfólio (um <h2> por grupo).
-    grupo: z.enum(['No ar', 'Em uso no dia a dia', 'Em construção']) }),
+    // Estado do projeto (um <h2> por grupo na página do portfólio).
+    grupo: z.enum(['No ar', 'Laboratório aberto', 'Em uso no dia a dia', 'Em construção', 'Em pausa', 'Trabalho']),
+    // grupo Trabalho: caso do trabalho na Sioux, em linhas gerais; tem página própria, mas fica fora da lista de laboratórios.
+    // true: o projeto tem página própria em /portfolio/<arquivo>/ com o texto completo.
+    pagina: z.boolean().default(false),
+    // Imagem de compartilhamento da página do projeto (1600x900, gerada por scripts/capa).
+    capa: z.string().optional(), capaAlt: z.string().optional(),
+    // Uma linha para o cartão do mapa de projetos (sem o campo, usa a descrição).
+    resumo: z.string().optional(),
+    // O próximo passo de quem visita o cartão: um link com texto curto.
+    proximo: z.object({ texto: z.string(), href: z.string() }).optional() }),
 });
 
 // Um arquivo por autor; o nome do arquivo é o usuário do GitHub (autores/felipe-venturini.md).

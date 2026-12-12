@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!-- Modelo do currículo em PDF (public/curriculo-felipe-venturini.pdf). Os trechos {{...}} são preenchidos
+     por scripts/curriculo/gerar.mjs com os mesmos dados do site: abertura do sobre.md, contato do src/config.ts,
+     números do src/data/ia-hoje.json e habilidades do src/data/dominio.json. Para regerar: npm run curriculo. Sem telefone. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Felipe Venturini · Currículo</title>
+<style>
+  @page { size: A4; margin: 13mm 15mm 11mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1d1d1f; font-size: 9.1pt; line-height: 1.38; margin: 0; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 26pt; margin: 0; letter-spacing: -.01em; }
+  .cargo { margin: 2pt 0 8pt; font-size: 10.5pt; color: #8a5a00; letter-spacing: .02em; }
+  .frase { margin: 0 0 6pt; font-size: 10.5pt; }
+  .links { margin: 0 0 6pt; color: #555; font-size: 8.8pt; }
+  .links a { color: #555; text-decoration: none; }
+  h2 { font-size: 8pt; letter-spacing: .18em; text-transform: uppercase; color: #8a5a00; border-bottom: .6pt solid #d9d2c3; padding-bottom: 3pt; margin: 9pt 0 4pt; }
+  h3 { font-size: 9.6pt; margin: 5pt 0 1pt; }
+  h3 span { font-weight: 400; color: #666; }
+  ul { margin: 2pt 0 0; padding-left: 12pt; }
+  li { margin: 1pt 0; }
+  .dois { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18pt; }
+  p { margin: 0 0 4pt; }
+  .nota-leg { text-transform: none; letter-spacing: 0; font-size: 7.6pt; color: #888; }
+  .habilidades p { margin: 0 0 1.6pt; font-size: 8.6pt; }
+  .habilidades b { font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>Felipe Venturini</h1>
+  <p class="cargo">Head de Inovação na Sioux · IA, inovação e automação · Dados &amp; BI</p>
+  <p class="frase">{{FRASE}}</p>
+  <p class="links">{{CONTATO}}</p>
+
+  <h2>Experiência</h2>
+  <h3>Sioux <span>· agosto de 2018 até hoje</span></h3>
+  <ul>
+    <li><strong>Head de Inovação</strong> (jan/2025 até hoje): IA, automação e produtos de IA em produção, laboratórios públicos e agentes.</li>
+    <li><strong>Head de Performance</strong> (ago/2022 a jan/2025): arquitetura de dados com BigQuery e Dataform, BI e mídia ligados à decisão. {{CASO_MIDIA}}</li>
+    <li><strong>Head de Projetos</strong> (jan/2022 a ago/2022).</li>
+    <li><strong>Gerente de Projetos</strong> (ago/2018 a jan/2022): projetos de grande porte, equipes multidisciplinares e stakeholders.</li>
+  </ul>
+  <h3>Agência Pulso <span>· 2008 a 2018</span></h3>
+  <ul>
+    <li><strong>Sócio e Gerente de Projetos</strong> (jun/2015 a jul/2018).</li>
+    <li><strong>Atendimento</strong> (nov/2014 a mai/2015).</li>
+    <li><strong>Coordenador de Projetos</strong> (out/2013 a nov/2014).</li>
+    <li><strong>Coordenador e Front-End</strong> (jan/2012 a out/2013).</li>
+    <li><strong>Programador Front-End</strong> (2008 a 2011).</li>
+  </ul>
+  <h3>Hosterlive <span>· março de 2007 a agosto de 2008</span></h3>
+  <ul><li><strong>Fundador e CEO:</strong> empresa de hospedagem criada e liderada desde a concepção.</li></ul>
+
+  <h2>Projetos públicos</h2>
+  <ul>
+    <li>{{IA_HOJE}}</li>
+    <li><strong>newsreel</strong> (desde dez/2026): ferramenta open source e local-first para produzir vídeos, Shorts e podcasts com IA. github.com/iahojenews/newsreel</li>
+    <li><strong>Wefta</strong>: camada de contexto para agências que trabalham com IA, via MCP. Em construção, no tempo livre.</li>
+  </ul>
+
+  <h2>Habilidades <span class="nota-leg">(autoavaliação de 0 a 5; aqui, só 4 ou mais)</span></h2>
+  <div class="habilidades">{{HABILIDADES}}</div>
+
+  <div class="dois">
+    <div>
+      <h2>Frentes de atuação</h2>
+      <ul>
+        <li>Automação com IA em empresas</li>
+        <li>Dados, BI, ETL e mídia ligados à decisão</li>
+        <li>Produção de vídeo e áudio com IA</li>
+        <li>Construção com agentes de IA</li>
+      </ul>
+      <h2>Formação</h2>
+      <p>Publicidade e Propaganda, Universidade Anhembi Morumbi, 2013 a 2016.</p>
+    </div>
+    <div>
+      <h2>Como eu penso</h2>
+      <ul>
+        <li>Pensamento estruturado, ceticismo treinado e visão de sistema.</li>
+        <li>A IA processa, eu confirmo.</li>
+        <li>Cada erro vira uma regra escrita.</li>
+      </ul>
+      <h2>Imprensa</h2>
+      <ul>{{IMPRENSA}}</ul>
+    </div>
+  </div>
+</body>
+</html>

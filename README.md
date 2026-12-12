@@ -1,6 +1,6 @@
 # felipe.venturini.me
 
-Blog e portfólio do Felipe Venturini sobre construir com IA: bastidores, tutoriais, uma biblioteca de ferramentas e os projetos. Todo o conteúdo é markdown, legível por pessoas e por IAs.
+Blog e portfólio do Felipe Venturini sobre construir com IA: bastidores, tutoriais, o que eu domino, com notas de 0 a 5, e os projetos. Todo o conteúdo é markdown, legível por pessoas e por IAs.
 
 **Site:** <https://felipe.venturini.me> · **Índice para IAs:** <https://felipe.venturini.me/llms.txt> · **Tutorial de como reproduzir:** [Como criar um site grátis com Astro e GitHub Pages](https://felipe.venturini.me/tutoriais/site-gratis-astro-github-pages)
 
@@ -10,7 +10,7 @@ Blog e portfólio do Felipe Venturini sobre construir com IA: bastidores, tutori
 | --- | --- |
 | [`artigos/`](artigos) | Série *Bastidores com IA*, um artigo por semana |
 | [`tutoriais/`](tutoriais) | Passo a passo para reproduzir |
-| [`biblioteca/`](biblioteca) | Ferramentas e práticas que eu uso |
+| [`biblioteca/`](biblioteca) | Páginas completas das ferramentas, publicadas em /habilidades/ (a lista com notas fica em `src/data/dominio.json`) |
 | [`portfolio/`](portfolio) | Projetos |
 | [`sobre.md`](sobre.md), [`privacidade.md`](privacidade.md) | Sobre mim e a política de privacidade |
 | [`public/`](public) | Arquivos servidos como estão: capas, ícone, `robots.txt`, `security.txt`, `humans.txt` |

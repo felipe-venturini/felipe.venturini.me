@@ -1,0 +1,20 @@
+---
+// "Saiu na imprensa": uma linha por matéria (veículo, data e ângulo), sem copiar o texto.
+// Só entram as matérias com data confirmada em src/data/ia-hoje.json.
+import dados from '../data/ia-hoje.json';
+import { dataBR } from '../lib';
+interface Props { nivel?: 2 | 3 | 4 }
+const { nivel = 2 } = Astro.props;
+const Titulo = (['h2', 'h3', 'h4'] as const)[nivel - 2];
+const materias = dados.imprensa.filter((m) => m.confirmada && m.data);
+---
+{materias.length > 0 && (
+  <section class="imprensa reveal" aria-label="IA Hoje na imprensa">
+    <Titulo class="imprensa__titulo">Saiu na imprensa</Titulo>
+    <ul class="imprensa__lista">
+      {materias.map((m) => (
+        <li><a href={m.url} data-content-type="imprensa" data-content-id={m.veiculo} target="_blank" rel="noopener noreferrer" title={`Ler a matéria no ${m.veiculo} (${new URL(m.url).hostname.replace(/^www\./, '')})`}>{m.veiculo}</a> · {dataBR(new Date(`${m.data}T12:00:00-03:00`))} · {m.angulo.charAt(0).toUpperCase() + m.angulo.slice(1)}.</li>
+      ))}
+    </ul>
+  </section>
+)}

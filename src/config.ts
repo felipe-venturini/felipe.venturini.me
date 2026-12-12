@@ -1,12 +1,19 @@
 // Dados do site. Campos vazios simplesmente não aparecem.
 export const SITE = {
   nome: 'Felipe Venturini',
-  titulo: 'Felipe Venturini · bastidores, tutoriais e ferramentas de IA',
-  descricao: 'Bastidores, tutoriais e uma biblioteca do que eu construo com IA no dia a dia: o que funcionou, o que quebrou e o passo a passo para você repetir.',
+  titulo: 'Felipe Venturini · inteligência artificial, inovação e BI',
+  descricao: 'Domino IA e dados: construo automação e produtos de IA em produção, ligando BI, ETL e mídia à decisão. E mostro os bastidores aqui.',
   url: 'https://felipe.venturini.me',
   repo: 'https://github.com/felipe-venturini/felipe.venturini.me',
   linkedin: 'https://www.linkedin.com/in/felipeventurini',
   github: 'https://github.com/felipe-venturini',
+  // Canal do IA Hoje no YouTube: aparece no hero da home e no rodapé. Vazio, o link some.
+  youtube: 'https://www.youtube.com/@iahojenews',
+  // Contato: WhatsApp aparece em Vamos conversar e no fim da home. E-mail vazio fica oculto em todo o site.
+  whatsapp: 'https://wa.me/@felipeventurini',
+  email: 'felipe@venturini.me',
+  // Projetos que entram no sameAs do JSON-LD da pessoa.
+  projetos: ['https://github.com/iahojenews/newsreel', 'https://github.com/felipe-venturini/mind-plus-plus', 'https://wefta.ai/'],
   // Redes opcionais: preenchidas, aparecem no rodapé (com rel="me") e no sameAs do JSON-LD.
   x: 'https://x.com/fventurini',
   instagram: 'https://www.instagram.com/felipeventurini/',
@@ -30,3 +37,8 @@ export const CATEGORIAS = [
   'IA Hoje: publicação',
   'Práticas e formatos',
 ] as const;
+
+// Vereditos da Biblioteca, do mais forte ao mais fraco. Item sem veredito ainda não foi avaliado.
+export const VEREDITOS = ['domino', 'uso no dia a dia', 'testando', 'deixei de usar'] as const;
+
+

@@ -5,7 +5,7 @@ import { getCollection, getEntry, type CollectionKey } from 'astro:content';
 // Publica só o que não é rascunho e cuja data já chegou (o site é reconstruído todo dia).
 export async function publicados<C extends CollectionKey>(nome: C) {
   const agora = process.env.PREVIA ? new Date('2100-01-01') : new Date(); // PREVIA=1 mostra agendados (só local)
-  const itens = await getCollection(nome, (e: any) => !e.data.rascunho && e.data.data <= agora);
+  const itens = await getCollection(nome, (e: any) => (process.env.PREVIA || !e.data.rascunho) && e.data.data <= agora); // rascunhos só na prévia
   return itens.sort((a: any, b: any) => b.data.data.getTime() - a.data.data.getTime());
 }
 
@@ -55,8 +55,9 @@ export function ldConteudo(e: any, secao: 'artigos' | 'tutoriais', tipo: string,
 // Artigos e tutoriais publicados que citam uma ferramenta da Biblioteca pelo nome.
 export async function citamFerramenta(titulo: string) {
   const nome = new RegExp(`(^|[^\\p{L}\\p{N}])${titulo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}\\p{N}]|$)`, 'iu');
-  const [artigos, tutoriais] = await Promise.all([publicados('artigos'), publicados('tutoriais')]);
+  const [artigos, tutoriais, portfolio] = await Promise.all([publicados('artigos'), publicados('tutoriais'), publicados('portfolio')]);
   return [
+    ...portfolio.filter((e: any) => e.data.pagina && nome.test(e.body ?? '')).map((e: any) => ({ tipo: 'Projeto', href: `/portfolio/${e.id}/`, titulo: e.data.titulo })),
     ...artigos.filter((e: any) => nome.test(e.body ?? '')).map((e: any) => ({ tipo: 'Artigo', href: `/artigos/${e.id}/`, titulo: e.data.titulo })),
     ...tutoriais.filter((e: any) => nome.test(e.body ?? '')).map((e: any) => ({ tipo: 'Tutorial', href: `/tutoriais/${e.id}/`, titulo: e.data.titulo })),
   ];
@@ -66,7 +67,7 @@ export async function citamFerramenta(titulo: string) {
 // com o site oficial em url e sameAs. Thing e não SoftwareApplication: este tipo pede preço (offers)
 // e avaliações (aggregateRating), que uma página de anotações não tem.
 export function ldBiblioteca(e: any) {
-  const url = new URL(`/biblioteca/${e.id}/`, SITE.url).href;
+  const url = new URL(`/habilidades/${e.id}/`, SITE.url).href;
   return { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebPage', '@id': `${url}#pagina`, url, name: e.data.titulo, description: e.data.descricao, inLanguage: 'pt-BR',
       dateModified: modificadoDe(e).toISOString(), isPartOf: { '@id': `${SITE.url}/#site` }, author: { '@id': `${SITE.url}/#pessoa` },
@@ -76,7 +77,7 @@ export function ldBiblioteca(e: any) {
       ...(e.data.link && { url: e.data.link, sameAs: [e.data.link] }) },
     { '@type': 'BreadcrumbList', '@id': `${url}#trilha`, itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Início', item: `${SITE.url}/` },
-      { '@type': 'ListItem', position: 2, name: 'Biblioteca', item: `${SITE.url}/biblioteca/` },
+      { '@type': 'ListItem', position: 2, name: 'Habilidades', item: `${SITE.url}/habilidades/` },
       { '@type': 'ListItem', position: 3, name: e.data.titulo, item: url },
     ] },
   ] };
@@ -97,4 +98,46 @@ export async function textosDe(id: string) {
     ...artigos.filter((e: any) => e.data.autor.id === id).map((e: any) => ({ tipo: 'Artigo', href: `/artigos/${e.id}/`, e })),
     ...tutoriais.filter((e: any) => e.data.autor.id === id).map((e: any) => ({ tipo: 'Tutorial', href: `/tutoriais/${e.id}/`, e })),
   ].sort((x, y) => y.e.data.data.getTime() - x.e.data.data.getTime());
+}
+
+// Tempo de leitura em minutos (220 palavras por minuto, sem contar blocos de código).
+export const minutosDeLeitura = (e: any) =>
+  Math.max(1, Math.round((e.body ?? '').replace(/```[\s\S]*?```/g, '').split(/\s+/).filter(Boolean).length / 220));
+
+// Ficha curta de um texto para cartões e topo da página: nível, tempo, custo, requisitos e o que você terá.
+export function fichaDe(e: any, pasta: 'artigos' | 'tutoriais'): [string, string][] {
+  const d = e.data;
+  if (pasta === 'artigos') return [['Leitura', `${minutosDeLeitura(e)} min`]];
+  return ([
+    ['Nível', d.nivel], ['Tempo', d.tempo], ['Custo', d.custo], ['Requisitos', d.requisitos], ['Você terá', d.resultado],
+  ] as [string, string | undefined][]).filter(([, v]) => v) as [string, string][];
+}
+
+// Textos relacionados: os que mais dividem tags com este, depois os mais novos. Nunca o próprio.
+export async function relacionados(e: any, quantos = 3) {
+  const [artigos, tutoriais] = await Promise.all([publicados('artigos'), publicados('tutoriais')]);
+  const tags = new Set((e.data.tags ?? []).map((t: string) => t.toLowerCase()));
+  return [
+    ...artigos.map((x: any) => ({ tipo: 'Artigo', href: `/artigos/${x.id}/`, e: x })),
+    ...tutoriais.map((x: any) => ({ tipo: 'Tutorial', href: `/tutoriais/${x.id}/`, e: x })),
+  ].filter((x) => !(x.e.id === e.id && x.e.collection === e.collection))
+    .map((x) => ({ ...x, n: (x.e.data.tags ?? []).filter((t: string) => tags.has(t.toLowerCase())).length }))
+    .sort((a, b) => b.n - a.n || b.e.data.data.getTime() - a.e.data.data.getTime())
+    .slice(0, quantos);
+}
+
+// Página estática que só redireciona (endereço antigo): noindex, canonical para o destino,
+// meta refresh e link visível. Com manterHash, um script leva o #âncora junto, porque o hash
+// não chega ao servidor; o meta refresh fica como reserva para quem não roda JavaScript.
+export function paginaRedirecionamento(para: string, manterHash = false) {
+  const destino = new URL(para, SITE.url).href;
+  const script = manterHash
+    ? `<script>location.replace(${JSON.stringify(para)} + location.hash);</script>\n`
+    : '';
+  return new Response(`<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Esta página mudou de endereço · ${SITE.nome}</title>
+<meta name="robots" content="noindex, follow"><link rel="canonical" href="${destino}">
+${script}<meta http-equiv="refresh" content="0; url=${para}"></head>
+<body><p>Esta página mudou de endereço. <a href="${para}" title="Ir para o novo endereço">Ir para o novo endereço</a>.</p></body></html>`,
+    { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }

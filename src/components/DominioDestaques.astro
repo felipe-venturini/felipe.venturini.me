@@ -1,0 +1,20 @@
+---
+// "O que eu domino" em destaque no Sobre: os itens com nota 5, lidos de src/data/dominio.json
+// (a lista acompanha sozinha qualquer mudança de nota). Estrelas no mesmo estilo de /habilidades/.
+import dados from '../data/dominio.json';
+type Item = { id: string; nome: string; nota: number; frase: string };
+const destaques = (dados.categorias as { itens: Item[] }[]).flatMap((c) => c.itens).filter((i) => i.nota === 5);
+---
+<section class="destaques reveal" aria-labelledby="destaques-titulo">
+  <h2 id="destaques-titulo">O que eu domino</h2>
+  <p>As ferramentas que eu uso todo dia e ensino, com nota 5 de 5 na minha autoavaliação.</p>
+  <ul class="destaques__lista">
+    {destaques.map((i) => (
+      <li>
+        <a href={`/habilidades/#${i.id}`} title={`${i.nome}: ${i.frase}`} data-content-type="dominio_sobre" data-content-id={i.id}>{i.nome}</a>
+        <span class="estrelas" role="img" aria-label="Nota 5 de 5" style="--n:5"></span>
+      </li>
+    ))}
+  </ul>
+  <a class="seta" href="/habilidades/" title="Ver tudo o que eu domino, com notas de 0 a 5" data-content-type="dominio_sobre" data-content-id="ver_tudo">Ver tudo o que eu domino <span aria-hidden="true">→</span></a>
+</section>

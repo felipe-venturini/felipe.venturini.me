@@ -4,5 +4,5 @@ github: felipe-venturini
 linkedin: https://www.linkedin.com/in/felipeventurini
 x: https://x.com/fventurini
 instagram: https://www.instagram.com/felipeventurini/
-bio: "Constrói com IA todos os dias e escreve como foi feito: o que funcionou, o que quebrou e a regra que nasceu de cada erro. Criador do IA Hoje e do Mind++."
+bio: "Head de Inovação na Sioux. Domina IA e dados: constrói automação e produtos de IA em produção, ligando BI, ETL e mídia à decisão, e mostra os bastidores."
 ---

@@ -19,7 +19,7 @@ E agora o fluxo inteiro é aberto. Ele virou o **[newsreel](https://github.com/i
 
 O IA Hoje é um jornal diário sobre inteligência artificial: um episódio em vídeo de 8 a 12 minutos, mais um vídeo curto para cada notícia, publicados no YouTube, no TikTok e no Substack. Ele é construído e realizado por mim e pela [Sioux](https://sioux.ag).
 
-Ninguém grava, edita ou sobe nada. Toda noite, às 23h, uma tarefa agendada do [Claude Code](/biblioteca/claude-code/) acorda no meu notebook e faz o trabalho de uma redação inteira. Às 6h o episódio está no ar.
+Ninguém grava, edita ou sobe nada. Toda noite, às 23h, uma tarefa agendada do [Claude Code](/habilidades/claude-code/) acorda no meu notebook e faz o trabalho de uma redação inteira. Às 6h o episódio está no ar.
 
 A edição de 1º de dezembro, por exemplo, saiu com um episódio de 9min20, quatro Shorts e quatro destinos de publicação.
 
@@ -29,7 +29,7 @@ Este é o caminho de uma edição, das 23h às 6h. Cada etapa abaixo é uma etap
 
 ### Da pauta ao roteiro
 
-- **23h, ouvir antes de falar.** Pelo [Claude in Chrome](/biblioteca/claude-in-chrome/), com as minhas sessões já abertas, a rotina entra no YouTube Studio e no TikTok Studio, anota views, CTR, retenção e horário de cada post, e lê os comentários novos. Desses dados sai uma ou duas mudanças para a edição daquela noite.
+- **23h, ouvir antes de falar.** Pelo [Claude in Chrome](/habilidades/#claude-in-chrome), com as minhas sessões já abertas, a rotina entra no YouTube Studio e no TikTok Studio, anota views, CTR, retenção e horário de cada post, e lê os comentários novos. Desses dados sai uma ou duas mudanças para a edição daquela noite.
 - **Apuração.** Busca as notícias do dia, confirma cada fato na fonte original e descarta o que caiu fora da janela de 0h a 23h59. Uma notícia das 23h50 já ficou de fora por dez minutos. Regra é regra. O dia coberto é o dia do calendário, da 0h à 0h, e não "as últimas 24 horas". E publicado ontem não prova que aconteceu ontem: cada fato entra com a evidência da data.
 - **Memória do que já saiu.** Antes de escolher, a rotina compara as notícias com todas as edições anteriores. A mesma notícia só volta se trouxer um fato novo do dia.
 - **Embalagem antes do texto.** Título e miniatura, em três versões para teste A/B, são definidos antes do roteiro, como faz qualquer canal profissional. O roteiro é escrito para cumprir a promessa do título.
@@ -38,9 +38,9 @@ Este é o caminho de uma edição, das 23h às 6h. Cada etapa abaixo é uma etap
 ### Do roteiro ao vídeo publicado
 
 - **Cenas palavra por palavra.** Cada frase ganha animações presas à palavra falada naquele instante. Se a cena pede uma palavra que a narração não disse, é erro, não aproximação. E o render é determinístico: o mesmo segundo do vídeo gera sempre o mesmo quadro.
-- **Voz.** Um modelo aberto, o [VoxCPM](/biblioteca/voxcpm/), sintetiza a narração na placa de vídeo do notebook, uma GPU de 6 GB, imitando uma gravação de referência da minha própria voz. Cada trecho é gerado separado: mudar uma frase refaz só aquela frase. Depois, o [Whisper](/biblioteca/whisper/) escuta cada fala e compara com o roteiro. O que não bate é regravado.
-- **Render.** O vídeo é montado como uma página animada, com a linha do tempo no [GSAP](/biblioteca/gsap/), e o [HyperFrames](/biblioteca/hyperframes/) grava quadro a quadro num navegador sem tela. O [FFmpeg](/biblioteca/ffmpeg/) fecha trilha, efeitos e volume no padrão das plataformas.
-- **Conferência e publicação.** Cada fonte ganha um link curto no [Short.io](/biblioteca/short-io/) e uma validação final cobra tudo de uma vez. Se passar, o episódio é agendado para as 6h e os Shorts para 9h, 12h, 15h e 18h.
+- **Voz.** Um modelo aberto, o [VoxCPM](/habilidades/#voxcpm), sintetiza a narração na placa de vídeo do notebook, uma GPU de 6 GB, imitando uma gravação de referência da minha própria voz. Cada trecho é gerado separado: mudar uma frase refaz só aquela frase. Depois, o [Whisper](/habilidades/#whisper) escuta cada fala e compara com o roteiro. O que não bate é regravado.
+- **Render.** O vídeo é montado como uma página animada, com a linha do tempo no [GSAP](/habilidades/#gsap), e o [HyperFrames](/habilidades/#hyperframes) grava quadro a quadro num navegador sem tela. O [FFmpeg](/habilidades/#ffmpeg) fecha trilha, efeitos e volume no padrão das plataformas.
+- **Conferência e publicação.** Cada fonte ganha um link curto no Short.io e uma validação final cobra tudo de uma vez. Se passar, o episódio é agendado para as 6h e os Shorts para 9h, 12h, 15h e 18h.
 
 ### Shorts, podcast e o dia seguinte
 
@@ -50,7 +50,7 @@ Este é o caminho de uma edição, das 23h às 6h. Cada etapa abaixo é uma etap
 
 A única peça paga é a IA que orquestra. Voz, animação, render e áudio rodam na minha máquina, com ferramentas abertas.
 
-Nada disso foi a primeira escolha. Antes do VoxCPM, testei outras vozes abertas (Kokoro, Chatterbox e Qwen TTS) e, antes do HyperFrames, montei vídeo com o Remotion. Ficou o que soou mais natural em português e o que dava o mesmo resultado a cada render. A lista completa, com o que é cada ferramenta e como eu uso, está na [Biblioteca](/biblioteca/).
+Nada disso foi a primeira escolha. Antes do VoxCPM, testei outras vozes abertas (Kokoro, Chatterbox e Qwen TTS) e, antes do HyperFrames, montei vídeo com o Remotion. Ficou o que soou mais natural em português e o que dava o mesmo resultado a cada render. A lista completa, com a nota de cada ferramenta e como eu uso, está em [Habilidades](/habilidades/).
 
 ## O que deu errado (e virou regra)
 

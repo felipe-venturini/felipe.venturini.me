@@ -10,7 +10,7 @@ function enviar(evento: string, params: Record<string, unknown> = {}) {
 }
 
 const DOWNLOADS = /\.(pdf|zip|rar|7z|csv|xlsx?|docx?|pptx?|key|numbers|pages|mp3|mp4|mov|png|jpe?g|svg|webp)$/i;
-const SECOES: Record<string, string> = { artigos: 'artigo', tutoriais: 'tutorial', biblioteca: 'biblioteca', portfolio: 'portfolio' };
+const SECOES: Record<string, string> = { artigos: 'artigo', tutoriais: 'tutorial', habilidades: 'habilidades', portfolio: 'portfolio' };
 
 function local(el: Element) {
   if (el.closest('.topo')) return 'menu';

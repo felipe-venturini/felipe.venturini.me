@@ -1,0 +1,48 @@
+---
+// Única página em inglês: um resumo de quem é, do que faz e de como falar comigo. O resto do site é em português.
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../config';
+const canais = [
+  { k: 'LinkedIn', v: '/felipeventurini', href: SITE.linkedin },
+  SITE.whatsapp && { k: 'WhatsApp', v: '@felipeventurini', href: SITE.whatsapp },
+  SITE.email && { k: 'Email', v: SITE.email, href: `mailto:${SITE.email}` },
+].filter(Boolean) as { k: string; v: string; href: string }[];
+---
+<Base titulo="Felipe Venturini in English" tituloSeo="Felipe Venturini: AI, innovation and data, in English" idioma="en"
+  descricao="Felipe Venturini, Head of Innovation at Sioux in Brazil: AI automation and AI products in production, built on data and BI. A short summary in English." ghost="EN">
+  <article class="pagina__inner" lang="en">
+    <p class="label reveal">In English</p>
+    <h1 data-split>Felipe Venturini</h1>
+    <p class="intro reveal">Head of Innovation at <a href="https://sioux.ag" target="_blank" rel="noopener noreferrer" title="Sioux (sioux.ag)">Sioux</a>, in São Paulo, Brazil. I build AI automation and AI products that run in production, connecting BI, ETL and media data to real decisions.</p>
+    <div class="prosa">
+      <p>This page is a short summary. The rest of the site, including articles and tutorials, is written in Portuguese.</p>
+
+      <h2>Career, in short</h2>
+      <ul>
+        <li><strong>Sioux, since 2018:</strong> Head of Innovation since 2025 (AI, automation, AI products, public labs and agents); Head of Performance from 2022 to 2025 (data architecture with BigQuery, BI and media tied to decisions); before that, Head of Projects and Project Manager.</li>
+        <li><strong>Agência Pulso, 2008 to 2018:</strong> from front-end developer to coordinator, account manager and partner.</li>
+        <li><strong>Hosterlive, 2007 to 2008:</strong> founder and CEO of a web hosting company.</li>
+      </ul>
+
+      <h2>IA Hoje</h2>
+      <p>A public lab for AI video and audio production: a daily news show about AI, fully automated from research to publishing, live since May 2025 on YouTube, TikTok, Substack and podcast apps. Built and run by me and Sioux. The show itself is in Portuguese. <a href="/portfolio/ia-hoje/" hreflang="pt-BR" title="IA Hoje project page (in Portuguese)">Project page (Portuguese)</a>.</p>
+
+      <h2>newsreel</h2>
+      <p>The open source, local-first tool behind IA Hoje. It produces a long video, vertical Shorts and a podcast episode on your own machine; the only paid license is Claude Code, which runs it all. MIT licensed, on <a href="https://github.com/iahojenews/newsreel" target="_blank" rel="noopener noreferrer" title="newsreel on GitHub (github.com)">GitHub</a> and <a href="https://pypi.org/project/newsreel/" target="_blank" rel="noopener noreferrer" title="newsreel on PyPI (pypi.org)">PyPI</a>.</p>
+
+      <h2>Wefta</h2>
+      <p>A side project, still under construction and not open yet: a context layer for agencies that work with AI, through MCP. <a href="https://wefta.ai/" target="_blank" rel="noopener noreferrer" title="Wefta (wefta.ai)">wefta.ai</a>.</p>
+
+      <h2>Contact</h2>
+      <p>For a role at a company, consulting on AI automation, BI and measurement, or press, reach me here:</p>
+    </div>
+    <ul class="canais reveal">
+      {canais.map((c) => (
+        <li><a class="repo" href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel={c.href.startsWith('http') ? 'noopener noreferrer' : undefined} title={`${c.k}: ${c.v}`}>
+          <span class="repo__k">{c.k}</span><span class="repo__v">{c.v} <span aria-hidden="true">↗</span></span>
+        </a></li>
+      ))}
+    </ul>
+    <p class="meta reveal"><a href="/sobre/" hreflang="pt-BR" title="Sobre Felipe Venturini, em português">Leia a versão completa em português</a></p>
+  </article>
+</Base>

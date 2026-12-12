@@ -7,7 +7,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "verificar": "node scripts/paginas.mjs",
-    "capa": "node scripts/capa/gerar.mjs"
+    "capa": "node scripts/capa/gerar.mjs",
+    "curriculo": "node scripts/curriculo/gerar.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",

@@ -1,7 +1,7 @@
 ---
 import { dataBR } from '../lib';
 // nivel: o cabeçalho do card segue o da página (h2 logo abaixo do h1; h3 dentro de uma seção com h2).
-const { href, titulo, descricao, data, capa, selo, nivel = 2 } = Astro.props;
+const { href, titulo, descricao, data, capa, selo, ficha = [], nivel = 2 } = Astro.props;
 const Titulo = nivel === 3 ? 'h3' : 'h2';
 ---
 <li class="reveal"><a class="cartao" href={href} title={`Ler: ${titulo}`}>
@@ -9,5 +9,6 @@ const Titulo = nivel === 3 ? 'h3' : 'h2';
   <span class="selo">{selo ?? (data && dataBR(data))}</span>
   <Titulo>{titulo}</Titulo>
   <p>{descricao}</p>
+  {ficha.length > 0 && <dl class="cartao__ficha">{ficha.map(([k, v]: [string, string]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
   <span class="seta">Ler <span aria-hidden="true">→</span></span>
 </a></li>

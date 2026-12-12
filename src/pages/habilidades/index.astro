@@ -1,0 +1,74 @@
+---
+// Habilidades: uma página única "O que eu domino", com nota de 0 a 5 por item (meia estrela vale).
+// Dados e notas em src/data/dominio.json. Só seis itens têm página própria (pagina: true);
+// os verbetes antigos redirecionam para a âncora do item (src/data/redirecionamentos.json).
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../config';
+import dados from '../../data/dominio.json';
+
+type Item = { id: string; nome: string; nota: number; frase: string; link: string | null; pagina: boolean };
+const categorias = dados.categorias as { id: string; nome: string; itens: Item[] }[];
+const total = categorias.reduce((n, c) => n + c.itens.length, 0);
+const nota = (n: number) => n.toLocaleString('pt-BR');
+const tipoDoLink = (href: string) =>
+  href.startsWith('/habilidades/') ? ['Página completa', 'pagina'] : href.startsWith('/tutoriais/') ? ['Tutorial', 'tutorial']
+  : href.startsWith('/artigos/') ? ['Artigo', 'artigo'] : ['Projeto', 'projeto'];
+const url = `${SITE.url}/habilidades/`;
+
+// JSON-LD: um conjunto de termos (DefinedTermSet), sem Review nem AggregateRating (autoavaliação não pode).
+const grafo = {
+  '@context': 'https://schema.org', '@type': 'DefinedTermSet', '@id': `${url}#dominio`, name: 'O que eu domino',
+  description: 'Ferramentas, linguagens e plataformas que Felipe Venturini usa em IA, dados, analytics, mídia e desenvolvimento.',
+  inLanguage: 'pt-BR', author: { '@id': `${SITE.url}/#pessoa` },
+  hasDefinedTerm: categorias.flatMap((c) => c.itens.map((i) => ({
+    '@type': 'DefinedTerm', '@id': `${url}#${i.id}`, name: i.nome, description: i.frase, termCode: c.nome, url: `${url}#${i.id}`,
+  }))),
+};
+
+---
+<Base titulo="O que eu domino" tituloSeo="O que eu domino em IA, dados e mídia · Felipe Venturini" descricao="As ferramentas que eu domino em IA, dados, analytics, mídia e código, com nota de 0 a 5, como eu uso cada uma e onde já usei." ghost="H" md="/habilidades.md">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(grafo)} />
+  <div class="pagina__inner pagina__inner--largo">
+    <p class="label reveal">Habilidades</p>
+    <h1 data-split>O que eu domino</h1>
+    <p class="intro reveal">As ferramentas que eu uso de verdade, com uma nota honesta de 0 a 5 para o quanto eu domino cada uma, uma frase sobre como eu uso e, quando existe, o texto onde ela aparece em ação. São {total} itens em {categorias.length} áreas. O método por trás de tudo está em <a href="/sobre/#como-eu-penso" title="Como eu penso e trabalho" data-content-type="dominio_sobre" data-content-id="como_eu_penso">como eu penso e trabalho</a>.</p>
+
+    <section class="legenda reveal" aria-labelledby="legenda-titulo">
+      <h2 id="legenda-titulo" class="label">Como ler as notas</h2>
+      <ul>
+        {dados.legenda.map(([n, txt]) => (
+          <li><span class="estrelas" role="img" aria-label={`Nota ${n} de 5`} style={`--n:${n}`}></span><span>{txt}</span></li>
+        ))}
+      </ul>
+      <p class="legenda__nota">Meia estrela é o meio do caminho entre duas notas. Nota é autoavaliação, não avaliação de produto.</p>
+    </section>
+
+    <nav class="dominio__atalhos reveal" aria-label="Áreas">
+      {categorias.map((c) => <a href={`#${c.id}`} title={`Ir para ${c.nome}`} data-content-type="dominio_area" data-content-id={c.id}>{c.nome}</a>)}
+    </nav>
+
+    {categorias.map((c) => (
+      <section class="dominio" id={c.id} aria-labelledby={`${c.id}-titulo`}>
+        <h2 id={`${c.id}-titulo`} class="dominio__titulo reveal">{c.nome} <span class="grupo__n">· {c.itens.length}</span></h2>
+        <ul class="dominio__lista">
+          {c.itens.map((i) => (
+            <li class="dominio__item reveal" id={i.id}>
+              <div class="dominio__texto">
+                <h3 class="dominio__nome">{i.nome}</h3>
+                <p class="dominio__frase">{i.frase}</p>
+              </div>
+              <div class="dominio__nota">
+                <span class="estrelas" role="img" aria-label={`Nota ${nota(i.nota)} de 5`} style={`--n:${i.nota}`}></span>
+                <span class="dominio__numero" aria-hidden="true">{nota(i.nota)}</span>
+              </div>
+              {i.link && (() => { const [rotulo, tipo] = tipoDoLink(i.link!); return (
+                <a class="dominio__link" href={i.link} title={`${i.nome}: ${rotulo.toLowerCase()} no site`} data-content-type={`dominio_${tipo}`} data-content-id={i.id}>{rotulo} <span aria-hidden="true">→</span></a>
+              ); })()}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+  </div>
+</Base>

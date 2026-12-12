@@ -46,7 +46,7 @@ export function naoPublicados(agora = new Date()) {
     for (const f of fs.readdirSync(pasta).filter((f) => f.endsWith('.md'))) {
       const fm = fs.readFileSync(`${pasta}/${f}`, 'utf8').match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
       const data = comHora(fm.match(/^data:\s*['"]?([0-9T:+\-]+)/m)?.[1]);
-      if (/^rascunho:\s*true/m.test(fm) || (data && data > agora)) fora.add(`/${pasta}/${f.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '')}`);
+      if (/^rascunho:\s*true/m.test(fm) || (data && data > agora)) fora.add(`/${pasta === 'biblioteca' ? 'habilidades' : pasta}/${f.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '')}`);
     }
   }
   return fora;

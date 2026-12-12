@@ -19,5 +19,47 @@
     "data": "22.12.2026",
     "titulo": "Um ano construindo com IA",
     "destaque": "Comece pela necessidade, não pela ferramenta."
+  },
+  {
+    "arquivo": "capa-artigo-29-12.jpg",
+    "tema": "caminho",
+    "data": "29.12.2026",
+    "titulo": "Nenhum projeto nasce perfeito.",
+    "destaque": "Ele nasce útil e melhora a cada volta."
+  },
+  {
+    "arquivo": "capa-tutorial-site-gratis.jpg",
+    "tema": "regra",
+    "data": "Tutorial",
+    "titulo": "Um site grátis com Astro e GitHub Pages",
+    "destaque": "Com SEO, GEO, LGPD e GA4."
+  },
+  {
+    "arquivo": "capa-tutorial-newsreel.jpg",
+    "tema": "onda",
+    "data": "Tutorial",
+    "titulo": "Um jornal diário em vídeo feito por IA",
+    "destaque": "Com o newsreel, no seu computador."
+  },
+  {
+    "arquivo": "capa-projeto-ia-hoje.jpg",
+    "tema": "onda",
+    "data": "Laboratório",
+    "titulo": "IA Hoje",
+    "destaque": "Um laboratório de IA no ar todos os dias."
+  },
+  {
+    "arquivo": "capa-projeto-newsreel.jpg",
+    "tema": "caminho",
+    "data": "Laboratório aberto",
+    "titulo": "newsreel",
+    "destaque": "Vídeo e áudio com IA, na sua máquina."
+  },
+  {
+    "arquivo": "capa-projeto-wefta.jpg",
+    "tema": "regra",
+    "data": "Em construção",
+    "titulo": "Wefta",
+    "destaque": "O fio de contexto para agências com IA."
   }
 ]

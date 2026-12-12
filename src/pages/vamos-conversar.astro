@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { Content, frontmatter } from '../../vamos-conversar.md';
+import { SITE } from '../config';
+import FotoFelipe from '../components/FotoFelipe.astro';
+// Canais por assunto. E-mail só entra se SITE.email estiver preenchido.
+const canais = [
+  { k: 'LinkedIn', v: '/felipeventurini', href: SITE.linkedin, dica: 'Falar com Felipe Venturini no LinkedIn (linkedin.com)' },
+  SITE.whatsapp && { k: 'WhatsApp', v: '@felipeventurini', href: SITE.whatsapp, dica: 'Falar com Felipe Venturini no WhatsApp (wa.me)' },
+  SITE.email && { k: 'E-mail', v: SITE.email, href: `mailto:${SITE.email}`, dica: `Escrever para ${SITE.email}` },
+].filter(Boolean) as { k: string; v: string; href: string; dica: string }[];
+---
+<Base titulo="Vamos conversar" tituloSeo="Vamos conversar: oportunidade, consultoria e imprensa" descricao={frontmatter.descricao} md="/vamos-conversar.md" ghost="@">
+  <article class="pagina__inner">
+    <p class="label reveal">Contato</p>
+    <h1 data-split>Vamos conversar</h1>
+    <ul class="canais reveal">
+      {canais.map((c) => (
+        <li><a class="repo" href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel={c.href.startsWith('http') ? 'noopener noreferrer' : undefined} title={c.dica}>
+          <span class="repo__k">{c.k}</span><span class="repo__v">{c.v} <span aria-hidden="true">↗</span></span>
+        </a></li>
+      ))}
+    </ul>
+    <div class="prosa"><Content /></div>
+    <div class="kit-foto">
+      <FotoFelipe classe="retrato--kit" tamanhos="(min-width: 760px) 280px, 70vw" />
+      <a class="repo" href="/foto/felipe-venturini-800.jpg" download title="Baixar a foto oficial de Felipe Venturini em JPG (800 x 800 px)" data-content-type="foto" data-content-id="jpg-800">
+        <span class="repo__k">Foto</span><span class="repo__v">Baixar foto (JPG) <span aria-hidden="true">↓</span></span>
+      </a>
+    </div>
+  </article>
+</Base>

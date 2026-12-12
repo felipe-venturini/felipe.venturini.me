@@ -1,11 +1,27 @@
 ---
 import Base from '../layouts/Base.astro';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { Content, frontmatter } from '../../sobre.md';
+import ProvaIaHoje from '../components/ProvaIaHoje.astro';
+import ImprensaIaHoje from '../components/ImprensaIaHoje.astro';
+import FotoFelipe from '../components/FotoFelipe.astro';
+import DominioDestaques from '../components/DominioDestaques.astro';
+// O texto do Sobre é um markdown só. Para o bloco "O que eu domino" entrar logo depois de "Agora",
+// o HTML do markdown é dividido antes da seção Trajetória (sem ela, o bloco vai para o fim do texto).
+const container = await AstroContainer.create();
+const html = await container.renderToString(Content);
+const corte = html.search(/<h2 id="trajet/);
+const [antes, depois] = corte > 0 ? [html.slice(0, corte), html.slice(corte)] : [html, ''];
 ---
-<Base titulo="Sobre" tituloSeo="Sobre Felipe Venturini e como este site é feito" descricao={frontmatter.descricao} md="/sobre.md" ghost="FV">
+<Base titulo="Sobre" tituloSeo="Sobre Felipe Venturini: inovação, IA, automação e dados" descricao={frontmatter.descricao} md="/sobre.md" ghost="FV" glyph="/fv.svg">
   <article class="pagina__inner">
     <p class="label reveal">Sobre</p>
     <h1 data-split>Sobre Felipe Venturini</h1>
-    <div class="prosa"><Content /></div>
+    <a class="repo reveal" href="/curriculo-felipe-venturini.pdf" title="Baixar o currículo de Felipe Venturini em PDF" download data-content-type="curriculo" data-content-id="pdf">
+      <span class="repo__k">Currículo</span><span class="repo__v">Baixar currículo (PDF) <span aria-hidden="true">↓</span></span>
+    </a>
+    <div class="prosa"><FotoFelipe lazy={false} classe="retrato--abertura reveal" /><Fragment set:html={antes} /><DominioDestaques /><Fragment set:html={depois} /></div>
+    <ProvaIaHoje />
+    <ImprensaIaHoje />
   </article>
 </Base>

@@ -3,6 +3,9 @@ import Base from '../../layouts/Base.astro';
 import { render } from 'astro:content';
 import { publicados, dataBR, ldConteudo, modificadoDe, autorDe, githubDe, paginaDoAutor } from '../../lib';
 import Compartilhar from '../../components/Compartilhar.astro';
+import Ficha from '../../components/Ficha.astro';
+import Relacionados from '../../components/Relacionados.astro';
+import { fichaDe } from '../../lib';
 import { SITE } from '../../config';
 export async function getStaticPaths() {
   return (await publicados('tutoriais')).map((t) => ({ params: { slug: t.id }, props: { t } }));
@@ -12,7 +15,7 @@ const { Content } = await render(t);
 const autor = await autorDe(t);
 const ld = ldConteudo(t, 'tutoriais', 'TechArticle', autor, { proficiencyLevel: t.data.nivel, ...(t.data.repo && { isBasedOn: t.data.repo }) });
 ---
-<Base titulo={t.data.titulo} tituloSeo={t.data.tituloSeo} descricao={t.data.descricao} tipo="article" md={`/tutoriais/${t.id}.md`}
+<Base titulo={t.data.titulo} tituloSeo={t.data.tituloSeo} descricao={t.data.descricao} imagem={t.data.capa} imagemAlt={t.data.capaAlt} tipo="article" md={`/tutoriais/${t.id}.md`}
   publicado={t.data.data} atualizado={modificadoDe(t)} tags={t.data.tags} idConteudo={t.id} autor={autor.data.nome}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
   <article class="pagina__inner">
@@ -25,7 +28,9 @@ const ld = ldConteudo(t, 'tutoriais', 'TechArticle', autor, { proficiencyLevel: 
         <span class="repo__v">{t.data.repo.replace('https://', '')} <span aria-hidden="true">↗</span></span>
       </a>
     )}
+    <Ficha itens={fichaDe(t, 'tutoriais')} revisado={modificadoDe(t)} testadoCom={t.data.testadoCom} />
     <div class="prosa"><Content /></div>
     <Compartilhar url={new URL(`/tutoriais/${t.id}/`, SITE.url).href} />
+    <Relacionados e={t} />
   </article>
 </Base>

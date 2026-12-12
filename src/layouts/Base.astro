@@ -1,4 +1,5 @@
 ---
+import dadosDominio from '../data/dominio.json';
 import { SITE } from '../config';
 // Fontes servidas pelo próprio site: nenhuma requisição ao Google antes do consentimento.
 import '@fontsource-variable/fraunces/opsz.css';
@@ -10,11 +11,11 @@ import '../styles.css';
 import fonteTexto from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url';
 import fonteTitulo from '@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url';
 interface Props {
-  titulo?: string; tituloSeo?: string; descricao?: string; imagem?: string; tipo?: string; md?: string; home?: boolean; ghost?: string;
-  publicado?: Date; atualizado?: Date; tags?: string[]; idConteudo?: string; imagemAlt?: string; autor?: string;
+  titulo?: string; tituloSeo?: string; descricao?: string; imagem?: string; tipo?: string; md?: string; home?: boolean; ghost?: string; glyph?: string;
+  publicado?: Date; atualizado?: Date; tags?: string[]; idConteudo?: string; imagemAlt?: string; autor?: string; idioma?: 'pt-BR' | 'en'; indexar?: boolean;
 }
-const { titulo, tituloSeo, descricao = SITE.descricao, imagem = '/og.png', tipo = 'website', md, home = false, ghost,
-  publicado, atualizado, tags = [], idConteudo, imagemAlt, autor = SITE.nome } = Astro.props;
+const { titulo, tituloSeo, descricao = SITE.descricao, imagem = '/og.png', tipo = 'website', md, home = false, ghost, glyph,
+  publicado, atualizado, tags = [], idConteudo, imagemAlt, autor = SITE.nome, idioma = 'pt-BR', indexar = true } = Astro.props;
 // tituloSeo: título curto para a aba e os buscadores quando o título da página passa de 60 caracteres.
 const t = tituloSeo ?? (titulo ? `${titulo} · ${SITE.nome}` : SITE.titulo);
 // Canonical sempre com barra no final: a mesma forma dos links internos, do sitemap e do JSON-LD.
@@ -30,17 +31,28 @@ const erro = path.startsWith('/404');
 // Parâmetros que acompanham cada page_view no GA4: seção do site e tipo de página.
 const partes = path.split('/').filter(Boolean);
 const secao = partes[0] ?? 'home';
-const detalhe: Record<string, string> = { artigos: 'artigo', tutoriais: 'tutorial', biblioteca: 'ferramenta', autores: 'autor' };
-const pageType = !partes.length ? 'home' : secao === '404' ? 'erro' : partes.length > 1 ? (detalhe[secao] ?? 'pagina') : ['artigos', 'tutoriais', 'biblioteca', 'portfolio', 'autores'].includes(secao) ? 'lista' : 'institucional';
+const detalhe: Record<string, string> = { artigos: 'artigo', tutoriais: 'tutorial', habilidades: 'ferramenta', autores: 'autor' };
+const pageType = !partes.length ? 'home' : secao === '404' ? 'erro' : partes.length > 1 ? (detalhe[secao] ?? 'pagina') : ['artigos', 'tutoriais', 'habilidades', 'portfolio', 'autores'].includes(secao) ? 'lista' : 'institucional';
 const ga = {
   id: SITE.ga4,
   pagina: { content_group: secao, page_type: pageType, ...(idConteudo && { content_id: idConteudo }), ...(tags.length && { content_tags: tags.join(',') }) },
 };
 
 // Quem é o autor e qual é o site, em JSON-LD, em todas as páginas.
-const pessoa = { '@type': 'Person', '@id': `${SITE.url}/#pessoa`, name: SITE.nome, url: `${SITE.url}/sobre/`, sameAs: [SITE.linkedin, SITE.github, SITE.x, SITE.instagram, SITE.facebook].filter(Boolean) };
+const pessoa = {
+  '@type': 'Person', '@id': `${SITE.url}/#pessoa`, name: SITE.nome, url: `${SITE.url}/sobre/`,
+  ...(SITE.email && { email: `mailto:${SITE.email}` }),
+  image: `${SITE.url}/foto/felipe-venturini-800.jpg`,
+  jobTitle: 'Head de Inovação',
+  worksFor: { '@type': 'Organization', name: 'Sioux', url: 'https://sioux.ag' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidade Anhembi Morumbi' },
+  // áreas + os itens com nota 5 em O que eu domino (src/data/dominio.json)
+  knowsAbout: ['Inteligência artificial', 'Automação', 'Business Intelligence', 'ETL', 'Mídia digital', 'Inovação',
+    ...dadosDominio.categorias.flatMap((c: any) => c.itens).filter((i: any) => i.nota === 5).map((i: any) => i.nome)],
+  sameAs: [SITE.linkedin, SITE.github, SITE.x, SITE.instagram, SITE.facebook, SITE.youtube, ...SITE.projetos].filter(Boolean),
+};
 const redes = [
-  [SITE.linkedin, 'LinkedIn', 'linkedin.com'], [SITE.github, 'GitHub', 'github.com'], [SITE.x, 'X', 'x.com'],
+  [SITE.linkedin, 'LinkedIn', 'linkedin.com'], [SITE.github, 'GitHub', 'github.com'], [SITE.youtube, 'YouTube', 'youtube.com'], [SITE.x, 'X', 'x.com'],
   [SITE.instagram, 'Instagram', 'instagram.com'], [SITE.facebook, 'Facebook', 'facebook.com'],
 ].filter(([href]) => href);
 const grafo = { '@context': 'https://schema.org', '@graph': [
@@ -51,13 +63,13 @@ const grafo = { '@context': 'https://schema.org', '@graph': [
 const nav = [
   ['/artigos/', 'Artigos', 'Artigos: bastidores do que eu construo com IA'],
   ['/tutoriais/', 'Tutoriais', 'Tutoriais: passo a passo para reproduzir'],
-  ['/biblioteca/', 'Biblioteca', 'Biblioteca: ferramentas e práticas que eu uso'],
+  ['/habilidades/', 'Habilidades', 'Habilidades: o que eu domino, com notas de 0 a 5'],
   ['/portfolio/', 'Portfólio', 'Portfólio: projetos construídos com IA'],
   ['/sobre/', 'Sobre', 'Sobre: quem escreve e como o site é feito'],
 ];
 ---
 <!doctype html>
-<html lang="pt-BR" class="no-js">
+<html lang={idioma} class="no-js">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -72,14 +84,16 @@ const nav = [
   <meta property="og:image:width" content={String(ogW)} />
   <meta property="og:image:height" content={String(ogH)} />
   <meta property="og:image:alt" content={ogAlt} />
-  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:locale" content={idioma === 'en' ? 'en_US' : 'pt_BR'} />
   <meta property="og:site_name" content={SITE.nome} />
   {publicado && <meta property="article:published_time" content={publicado.toISOString()} />}
   {(atualizado ?? publicado) && <meta property="article:modified_time" content={(atualizado ?? publicado)!.toISOString()} />}
   {tags.map((tag) => <meta property="article:tag" content={tag} />)}
   <meta name="author" content={autor} />
-  <meta name="robots" content={erro ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1"} />
-  {!erro && <><link rel="alternate" hreflang="pt-BR" href={canonical} /><link rel="alternate" hreflang="x-default" href={canonical} /></>}
+  <meta name="robots" content={erro || !indexar ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1"} />
+  {!erro && (idioma === 'en'
+    ? <><link rel="alternate" hreflang="en" href={canonical} /><link rel="alternate" hreflang="pt-BR" href={`${SITE.url}/sobre/`} /></>
+    : <><link rel="alternate" hreflang="pt-BR" href={canonical} /><link rel="alternate" hreflang="x-default" href={canonical} /></>)}
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={t} />
   <meta name="twitter:description" content={descricao} />
@@ -134,7 +148,7 @@ const nav = [
   </header>
 
   {!home && <>
-    <canvas id="gl" class="gl-page" data-glyph={ghost ?? ''} aria-hidden="true"></canvas>
+    <canvas id="gl" class="gl-page" data-glyph={glyph ?? ghost ?? ''} aria-hidden="true"></canvas>
     <div class="scrim-page" aria-hidden="true"></div>
   </>}
 
@@ -150,7 +164,7 @@ const nav = [
       <p>Escrito por uma pessoa, construído e publicado com IA. Todo o conteúdo é markdown, num <a class="inline" href={SITE.repo} target="_blank" rel="noopener noreferrer" title="Ver o código deste site no GitHub (github.com)">repositório público</a>. Textos e imagens: <a class="inline" href="https://creativecommons.org/licenses/by-nd/4.0/deed.pt-br" target="_blank" rel="license noopener noreferrer" title="Licença Creative Commons Atribuição-SemDerivações 4.0 (creativecommons.org)">CC BY-ND 4.0</a>. Código: MIT.</p>
       <nav>
         <a href="/rss.xml" title="Assinar os artigos por RSS">RSS</a><a href="/llms.txt" title="Índice do site para IAs (llms.txt)">llms.txt</a><a href="/autores/" title="Autores: quem escreve os artigos e tutoriais">Autores</a>
-        {redes.map(([href, rede, dominio]) => <a href={href} target="_blank" rel="me noopener noreferrer" title={`${SITE.nome} no ${rede} (${dominio})`}>{rede}</a>)}
+        {redes.map(([href, rede, dominio]) => <a href={href} target="_blank" rel={rede === 'YouTube' ? 'noopener noreferrer' : 'me noopener noreferrer'} title={rede === 'YouTube' ? `IA Hoje no YouTube (${dominio})` : `${SITE.nome} no ${rede} (${dominio})`}>{rede}</a>)}
         <a href="/privacidade/" title="Política de privacidade (LGPD e GDPR)">Privacidade</a><a href={`${SITE.repo}/blob/main/LICENSE-CONTENT.md`} target="_blank" rel="noopener noreferrer" title="Licenças: textos e imagens em CC BY-ND 4.0, código em MIT (github.com)">Licenças</a><button type="button" class="rodape__cookies" title="Rever a escolha sobre cookies de medição" data-abrir-consentimento>Cookies</button>
       </nav>
     </div>

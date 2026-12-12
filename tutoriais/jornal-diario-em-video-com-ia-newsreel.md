@@ -4,8 +4,15 @@ tituloSeo: "Como criar um jornal diário em vídeo com IA e o newsreel"
 descricao: "Passo a passo para montar com o newsreel um canal diário de notícias em vídeo feito por IA no seu computador: voz clonada, cenas, Shorts e publicação."
 data: 2026-12-08T22:00:00-03:00
 nivel: Intermediário
+tempo: "Uma tarde para a primeira edição"
+custo: "Ferramentas abertas; você paga a máquina e o plano do Claude Code"
+requisitos: "Python 3.10 a 3.12, Node.js 22.19+, FFmpeg 6+, 16 GB de memória e o Claude Code"
+resultado: "Um jornal diário em vídeo, com Shorts e podcast, feito por IA no seu computador"
+testadoCom: "newsreel 0.2.1"
 repo: https://github.com/iahojenews/newsreel
 tags: [newsreel, Claude Code, vídeo, IA local, VoxCPM, Whisper, HyperFrames, YouTube, podcast]
+capa: /capas/capa-tutorial-newsreel.jpg
+capaAlt: "Capa do tutorial: uma onda de partículas âmbar sobre fundo escuro, com o título Um jornal diário em vídeo feito por IA"
 ---
 
 Neste tutorial você vai montar um canal de notícias em vídeo que um agente de IA produz todo dia no seu computador: pesquisa, roteiro, narração com a sua voz, cenas animadas, Shorts verticais e publicação agendada. A base é o **[newsreel](https://github.com/iahojenews/newsreel)**, um projeto aberto (licença MIT) que você baixa do GitHub e adapta ao seu tema.
@@ -33,8 +40,8 @@ O roteiro sai no idioma que você escolher: português do Brasil, inglês e espa
 | Disco | ~15 GB | modelo de voz, PyTorch e o Chrome do render |
 | Memória | 16 GB | com 8 GB, feche o navegador antes de gerar a voz |
 | Placa de vídeo | opcional | uma NVIDIA com CUDA deixa a voz ~5 vezes mais rápida |
-| Agente | [Claude Code](/biblioteca/claude-code/) (app ou terminal) | roda a skill e a rotina agendada |
-| Navegador | Chrome com o [Claude in Chrome](/biblioteca/claude-in-chrome/) | só para publicar e coletar métricas |
+| Agente | [Claude Code](/habilidades/claude-code/) (app ou terminal) | roda a skill e a rotina agendada |
+| Navegador | Chrome com o [Claude in Chrome](/habilidades/#claude-in-chrome) | só para publicar e coletar métricas |
 
 Reserve uma tarde para a primeira edição: a maior parte do tempo vai em downloads e na gravação da voz.
 
@@ -44,10 +51,10 @@ Reserve uma tarde para a primeira edição: a maior parte do tempo vai em downlo
 
 | Parte | Ferramenta |
 |---|---|
-| Voz clonada da sua gravação | [VoxCPM2](/biblioteca/voxcpm/) |
-| Conferência da voz e legendas | [Whisper](/biblioteca/whisper/) |
-| Cenas e render | [HyperFrames](/biblioteca/hyperframes/) com [GSAP](/biblioteca/gsap/) e [Iconify](/biblioteca/iconify/) |
-| Áudio masterizado em -14 LUFS | [FFmpeg](/biblioteca/ffmpeg/) |
+| Voz clonada da sua gravação | [VoxCPM2](/habilidades/#voxcpm) |
+| Conferência da voz e legendas | [Whisper](/habilidades/#whisper) |
+| Cenas e render | [HyperFrames](/habilidades/#hyperframes) com [GSAP](/habilidades/#gsap) e [Iconify](/habilidades/#iconify) |
+| Áudio masterizado em -14 LUFS | [FFmpeg](/habilidades/#ffmpeg) |
 | Publicação | o seu navegador (Claude in Chrome) ou as APIs do YouTube e do TikTok |
 | Rotina diária | uma tarefa agendada do Claude Code |
 

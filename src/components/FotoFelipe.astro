@@ -1,0 +1,13 @@
+---
+// Foto oficial do Felipe: WebP com JPG de fallback, em 480 e 800 px (arquivos em public/foto/).
+// lazy=false só onde a foto aparece na primeira dobra.
+interface Props { lazy?: boolean; classe?: string; tamanhos?: string }
+const { lazy = true, classe = '', tamanhos = '(min-width: 760px) 240px, 60vw' } = Astro.props;
+const base = '/foto/felipe-venturini';
+---
+<picture class={`retrato ${classe}`.trim()}>
+  <source type="image/webp" srcset={`${base}-480.webp 480w, ${base}-800.webp 800w`} sizes={tamanhos} />
+  <img src={`${base}-800.jpg`} srcset={`${base}-480.jpg 480w, ${base}-800.jpg 800w`} sizes={tamanhos}
+    width="800" height="800" loading={lazy ? 'lazy' : 'eager'} decoding="async"
+    alt="Felipe Venturini, Head de Inovação na Sioux, de camiseta azul e braços cruzados, sobre fundo escuro" title="Felipe Venturini" />
+</picture>

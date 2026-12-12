@@ -18,13 +18,15 @@ function datas() {
     const publicado = comHora(campo(fm, 'data') ?? campo(fm, 'atualizado'));
     if (publicado) mapa.set(url, modificado(arquivo, publicado, campo(fm, 'atualizado')));
   };
+  // a pasta biblioteca/ é publicada em /habilidades/
+  const URL_DA_PASTA = { biblioteca: 'habilidades' };
   for (const pasta of ['artigos', 'tutoriais', 'biblioteca']) {
     if (!fs.existsSync(pasta)) continue;
     for (const f of fs.readdirSync(pasta).filter((f) => f.endsWith('.md'))) {
-      registrar(`${pasta}/${f}`, `${SITE}/${pasta}/${f.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '')}/`);
+      registrar(`${pasta}/${f}`, `${SITE}/${URL_DA_PASTA[pasta] ?? pasta}/${f.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '')}/`);
     }
   }
-  for (const pagina of ['sobre', 'privacidade']) if (fs.existsSync(`${pagina}.md`)) registrar(`${pagina}.md`, `${SITE}/${pagina}/`);
+  for (const pagina of ['sobre', 'privacidade', 'vamos-conversar']) if (fs.existsSync(`${pagina}.md`)) registrar(`${pagina}.md`, `${SITE}/${pagina}/`);
   return mapa;
 }
 
@@ -39,6 +41,8 @@ const sitemapXml = {
   },
 };
 const lastmod = datas();
+// Endereços antigos (Biblioteca, que virou Habilidades) que só redirecionam: fora do sitemap.
+const redirecionados = Object.keys(JSON.parse(fs.readFileSync('./src/data/redirecionamentos.json', 'utf8')).mapa).map((de) => `${SITE}${de}`);
 
 // Acessibilidade: todo link vindo do markdown ganha title (o texto do link e, nos externos,
 // o domínio), e toda imagem sem texto alternativo ganha um a partir do nome do arquivo.
@@ -78,7 +82,7 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
   integrations: [sitemap({
-    filter: (pagina) => !pagina.includes('/404'),
+    filter: (pagina) => !pagina.includes('/404') && !redirecionados.includes(pagina),
     serialize(item) {
       const d = lastmod.get(item.url);
       if (d) item.lastmod = d.toISOString();

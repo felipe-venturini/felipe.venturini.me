@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import { publicados, modificadoDe, dataBR } from '../../lib';
+// Mapa de projetos: cada cartão tem estado, uma linha, a última atualização e o próximo passo de quem visita.
+// A ordem dos estados é a do array; dentro de cada estado, o campo ordem.
+const ESTADOS = ['No ar', 'Laboratório aberto', 'Em construção', 'Em uso no dia a dia', 'Em pausa'] as const;
+const todos = await publicados('portfolio');
+// Casos do trabalho (grupo Trabalho) não entram na lista de laboratórios e projetos pessoais.
+const itens = todos.filter((i) => i.data.grupo !== 'Trabalho').sort((a, b) => ESTADOS.indexOf(a.data.grupo) - ESTADOS.indexOf(b.data.grupo) || a.data.ordem - b.data.ordem);
+const externo = (h: string) => /^https?:/.test(h);
+const dominio = (h: string) => new URL(h).hostname.replace(/^www\./, '');
+// Seção Trabalho detalhada: só na prévia local (PREVIA=1) até a revisão do Felipe.
+const previa = !!process.env.PREVIA;
+// trabalho.md é opcional: fica fora do repositório até a revisão (sem ele, a seção mostra só o link para os cases).
+const arqTrabalho = Object.values(import.meta.glob('../../../trabalho.md'))[0];
+const Trabalho = arqTrabalho ? ((await arqTrabalho()) as any).Content : null;
+---
+<Base titulo="Portfólio" tituloSeo="Portfólio de IA, automação e dados · Felipe Venturini" descricao="Projetos de IA e automação que eu construí: o que cada um faz, como foi feito, em que estado está e quando foi a última atualização." ghost="P">
+  <div class="pagina__inner pagina__inner--largo">
+    <p class="label reveal">Projetos</p>
+    <h1 data-split>Portfólio</h1>
+    <p class="intro reveal">Os laboratórios e projetos pessoais que eu construo com IA, com o estado real de cada um. O trabalho da Sioux fica numa seção à parte.</p>
+
+    <section class="grupo" id="laboratorios">
+      <h2 class="label reveal">Laboratórios e projetos pessoais <span class="grupo__n">· {itens.length}</span></h2>
+      <ul class="lista lista--grade">
+        {itens.map((i) => {
+          const href = i.data.pagina ? `/portfolio/${i.id}/` : i.data.link;
+          const p = i.data.proximo;
+          return (
+            <li class="reveal"><div class="cartao cartao--projeto">
+              <span class="selo">{i.data.status}</span>
+              <h3 data-content-type="portfolio" data-content-id={i.id}>
+                {href ? (externo(href)
+                  ? <a href={href} target="_blank" rel="noopener noreferrer" title={`Abrir ${i.data.titulo} (${dominio(href)})`}>{i.data.titulo} ↗</a>
+                  : <a href={href} title={`Ver a página do projeto ${i.data.titulo}`}>{i.data.titulo}</a>) : i.data.titulo}
+              </h3>
+              <p>{i.data.resumo ?? i.data.descricao}</p>
+              <p class="cartao__data">Atualizado em {dataBR(i.data.atualizado ?? modificadoDe(i))}</p>
+              {p && (externo(p.href)
+                ? <a class="seta" href={p.href} target="_blank" rel="noopener noreferrer" title={`${p.texto} (${dominio(p.href)})`} data-content-type="proximo_passo" data-content-id={i.id}>{p.texto} <span aria-hidden="true">↗</span></a>
+                : <a class="seta" href={p.href} title={p.texto} data-content-type="proximo_passo" data-content-id={i.id}>{p.texto} <span aria-hidden="true">→</span></a>)}
+            </div></li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <section class="grupo grupo--trabalho" id="trabalho">
+      <h2 class="label reveal">Trabalho</h2>
+      <p class="cases reveal">Na Sioux, o trabalho aparece nos <a href="https://sioux.ag/nossos-projetos" target="_blank" rel="noopener noreferrer" title="Cases oficiais da Sioux (sioux.ag)" data-content-type="cases_sioux" data-content-id="sioux">cases oficiais</a>.</p>
+      {previa && Trabalho && <div class="prosa trabalho"><p class="label rascunho">Rascunho · só aparece na prévia local</p><Trabalho /></div>}
+    </section>
+  </div>
+</Base>

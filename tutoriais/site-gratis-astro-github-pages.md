@@ -4,8 +4,15 @@ tituloSeo: "Como criar um site grátis com Astro e GitHub Pages"
 descricao: "Passo a passo para publicar um blog grátis com Astro e GitHub Pages, adaptando um site pronto ou do zero, com SEO, GEO, LGPD e Google Analytics 4."
 data: 2026-12-04T01:00:00-03:00
 nivel: Iniciante
+tempo: "Uma tarde no caminho pronto; mais no caminho do zero"
+custo: "Grátis; domínio próprio é opcional"
+requisitos: "Conta no GitHub, Git, Node.js 22+ e um editor de texto"
+resultado: "Um site com blog, SEO, GEO, LGPD e GA4, publicado de graça"
+testadoCom: "Astro 7.4 e Node.js 22"
 repo: https://github.com/felipe-venturini/felipe.venturini.me
 tags: [Astro, GitHub Pages, markdown, SEO, GEO, llms.txt, LGPD, GA4]
+capa: /capas/capa-tutorial-site-gratis.jpg
+capaAlt: "Capa do tutorial: partículas âmbar sobre fundo escuro, com o título Um site grátis com Astro e GitHub Pages"
 ---
 
 Neste tutorial você vai colocar no ar um site com blog, sem pagar hospedagem. Todo o conteúdo fica em arquivos markdown num repositório do GitHub, e cada `git push` publica o site sozinho.

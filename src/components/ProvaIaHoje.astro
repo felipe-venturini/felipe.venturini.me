@@ -1,0 +1,22 @@
+---
+// Faixa de prova do IA Hoje: constância e automação primeiro, audiência como dado secundário e datado.
+// Os números vêm só de src/data/ia-hoje.json.
+import dados from '../data/ia-hoje.json';
+import { dataBR } from '../lib';
+interface Props { nivel?: 2 | 3 | 4; titulo?: string }
+const { nivel = 2, titulo = 'O IA Hoje em números' } = Astro.props;
+const Titulo = (['h2', 'h3', 'h4'] as const)[nivel - 2];
+const dia = (d: string) => new Date(`${d}T12:00:00-03:00`);
+const itens = [
+  `No ar desde ${dataBR(dia(dados.noArDesde))}`,
+  dados.formato,
+  dados.automacao,
+  dados.canais.join(', ').replace(/, ([^,]*)$/, ' e $1'),
+  `${dados.videosPublicados.charAt(0).toUpperCase()}${dados.videosPublicados.slice(1)} vídeos publicados`,
+];
+---
+<section class="prova-ia reveal" aria-label="IA Hoje em números">
+  <Titulo class="prova-ia__titulo">{titulo}</Titulo>
+  <ul class="prova-ia__lista">{itens.map((i) => <li>{i}</li>)}</ul>
+  <p class="prova-ia__nota">No YouTube: {dados.youtube.visualizacoes} visualizações e {dados.youtube.horasAssistidas} horas assistidas. Fonte: {dados.fonte}.</p>
+</section>

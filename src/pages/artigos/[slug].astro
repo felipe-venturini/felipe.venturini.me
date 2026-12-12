@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { render } from 'astro:content';
 import { publicados, dataBR, ldConteudo, modificadoDe, autorDe, githubDe, paginaDoAutor } from '../../lib';
 import Compartilhar from '../../components/Compartilhar.astro';
+import Relacionados from '../../components/Relacionados.astro';
 import { SITE } from '../../config';
 export async function getStaticPaths() {
   return (await publicados('artigos')).map((a) => ({ params: { slug: a.id }, props: { a } }));
@@ -16,11 +17,13 @@ const ld = ldConteudo(a, 'artigos', 'BlogPosting', autor);
   publicado={a.data.data} atualizado={modificadoDe(a)} imagemAlt={a.data.capa ? (a.data.capaAlt ?? `Capa do artigo: ${a.data.titulo}`) : undefined} tags={a.data.tags} idConteudo={a.id} autor={autor.data.nome}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
   <article class="pagina__inner">
+    {a.data.rascunho && <p class="label reveal rascunho">Rascunho · só aparece na prévia local</p>}
     {a.data.serie && <p class="label reveal">{a.data.serie}</p>}
     <h1 data-split>{a.data.titulo}</h1>
     <p class="meta reveal">Por <a href={githubDe(autor)} target="_blank" rel="author noopener noreferrer" title={`${autor.data.nome} no GitHub (github.com/${autor.data.github})`}>{autor.data.nome}</a> · <a href={paginaDoAutor(autor)} title={`Perfil e textos de ${autor.data.nome}`}>perfil</a> · {dataBR(a.data.data)} · <a href={`/artigos/${a.id}.md`} title="Ver este artigo em markdown">ver em markdown</a></p>
     {a.data.capa && <figure class="capa reveal"><img src={a.data.capa} alt={a.data.capaAlt ?? `Capa do artigo: ${a.data.titulo}`} width="1600" height="900" fetchpriority="high" decoding="async" /></figure>}
     <div class="prosa"><Content /></div>
     <Compartilhar url={new URL(`/artigos/${a.id}/`, SITE.url).href} />
+    <Relacionados e={a} />
   </article>
 </Base>

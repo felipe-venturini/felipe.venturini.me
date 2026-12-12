@@ -1,6 +1,6 @@
 /* ============================================================
    Particle morph engine (three.js): experiência completa
-   Home: poeira → código → rede neural → cidade → globo → FV → páginas → dispersão
+   Home: poeira → logo do IA Hoje → código → rede neural → cidade → globo → FV → páginas → dispersão
    Páginas internas (mode "page"): poeira → letra da seção → dispersão
    Duotone âmbar+ciano (cor muda de sentido por cena) · câmera viaja no volume
    Cada forma é normalizada para exatamente N pontos. Na home só as duas primeiras
@@ -139,6 +139,52 @@ async function sampleFV(url) {
 }
 
 // letra/monograma da seção desenhado em Fraunces (páginas internas)
+// logo do IA Hoje (versão vertical): o path do SVG é rasterizado num canvas fora da tela
+async function sampleLogo(url) {
+  const svg = await (await fetch(url)).text();
+  const d = svg.match(/\sd="([^"]+)"/)?.[1];
+  if (!d) return sampleDust();
+  const VW = 1760.34, VH = 950.47, W = 900;
+  const k = W / VW, H = Math.round(VH * k);
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const ctx = c.getContext("2d");
+  ctx.scale(k, k);
+  ctx.fillStyle = "#fff";
+  ctx.fill(new Path2D(d));
+  const pts = pixelsFromCanvas(c);
+  const arr = resampleXY(pts, pts.length / 2, 1, 0.12);
+  return normalize(arr, 3.3, { flatten: 1 });
+}
+
+// logo do site (/fv.svg: círculo escuro com o monograma claro): o SVG é desenhado num canvas
+// fora da tela; o monograma vira os pontos claros e o círculo vira um anel fino em volta.
+async function sampleSvgLogo(url) {
+  const S = 420;
+  const img = new Image();
+  try {
+    // largura e altura explícitas: sem elas, alguns navegadores (Firefox) não desenham o SVG no canvas
+    const svg = (await (await fetch(url)).text()).replace("<svg ", `<svg width="${S}" height="${S}" `);
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    await img.decode();
+  } catch { return sampleDust(); }
+  const c = document.createElement("canvas");
+  c.width = S; c.height = S;
+  c.getContext("2d").drawImage(img, 0, 0, S, S);
+  const mono = pixelsFromCanvas(c, { bright: true });
+  if (!mono.length) return sampleDust();
+  // anel: ~40% dos pontos do monograma, na borda do círculo, com espessura de poucos pixels
+  const nAnel = Math.round((mono.length / 2) * 0.4);
+  const pts = mono.slice();
+  for (let i = 0; i < nAnel; i++) {
+    const t = Math.random() * Math.PI * 2;
+    const r = S / 2 - 1 - Math.random() * 5;
+    pts.push(Math.cos(t) * r, Math.sin(t) * r);
+  }
+  const arr = resampleXY(pts, pts.length / 2, 1, 1.1);
+  return normalize(arr, 4.4, { flatten: 1 });
+}
+
 async function sampleGlyph(text) {
   try { await document.fonts.load(`300 300px 'Fraunces Variable'`); } catch {}
   const S = 420;
@@ -303,10 +349,13 @@ const vert = /* glsl */ `
   void main(){
     float m = smoothstep(0.0, 1.0, uMorph);
     vec3 pos = mix(aFrom, aTo, m);
-    // deriva orgânica máxima no meio do morph (sensação de "voar")
+    // deriva orgânica máxima no meio do morph (sensação de "voar").
+    // A fase da deriva vem da posição já interpolada (pos), e não de aFrom + aTo: quando o par de
+    // formas troca (u passa de um inteiro), aFrom + aTo mudava de uma vez e cada partícula saltava,
+    // o que aparecia como um "pisca" logo na troca. Com pos, a fase é contínua.
     float midBoost = sin(m * 3.14159) * 0.6;
     float amt = uDrift * (0.18 + midBoost);
-    pos += drift(aFrom + aTo, uTime + aRand * 6.2831) * amt;
+    pos += drift(pos, uTime + aRand * 6.2831) * amt;
     vRand = aRand;
     vec4 mv = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mv;
@@ -352,10 +401,11 @@ export async function initParticles(canvas, opts = {}) {
   const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
   camera.position.set(0, 0, 20);
 
-  let forms, HUE, CAMZ, ROTX, ROTY, montarDepois = null;
+  let forms, HUE, CAMZ, ROTX, ROTY, ALPHA = null, montarDepois = null;
+  const CEREBRO = 3; // índice da rede neural na home (as linhas de conexão dependem dela)
   if (page) {
     // poeira → letra da seção (assenta na chegada) → dispersão (conforme lê)
-    forms = [sampleScatter(), opts.glyph ? await sampleGlyph(opts.glyph) : sampleDust(), sampleScatter()];
+    forms = [sampleScatter(), opts.glyph ? await (/\.svg$/.test(opts.glyph) ? sampleSvgLogo(opts.glyph) : sampleGlyph(opts.glyph)) : sampleDust(), sampleScatter()];
     HUE = [0.45, opts.glyph ? 0.78 : 0.6, 0.35];
     CAMZ = [19, opts.glyph ? 13 : 17, 19];
     ROTX = [0, 0.04, 0];
@@ -365,28 +415,31 @@ export async function initParticles(canvas, opts = {}) {
     // o resto é montado nos momentos ociosos, uma forma por vez
     const geradores = [
       sampleDust,    // 0 intro
-      sampleCode,    // 1 origem
-      sampleBrain,   // 2 mente / IA
-      sampleCity,    // 3 construção
-      sampleGlobe,   // 4 raízes
-      () => sampleFV("/fv.svg"), // 5 identidade
-      samplePages,   // 6 bastidores
-      sampleScatter, // 7 contato
+      () => sampleLogo("/logos/iahoje-vertical.svg"), // 1 laboratório no ar (IA Hoje)
+      sampleCode,    // 2 origem
+      sampleBrain,   // 3 mente / IA
+      sampleCity,    // 4 construção
+      sampleGlobe,   // 5 raízes
+      () => sampleFV("/fv.svg"), // 6 identidade
+      samplePages,   // 7 bastidores
+      sampleScatter, // 8 contato
     ];
-    forms = [geradores[0](), geradores[1]()];
+    forms = [geradores[0](), await geradores[1]()];
     forms.length = geradores.length;
     montarDepois = async () => {
       for (let k = 2; k < geradores.length; k++) {
         await ocioso();
         if (!forms[k]) forms[k] = await geradores[k]();
-        if (k === 2) montarLinhas();
+        if (k === CEREBRO) montarLinhas();
       }
     };
     // por-forma: cor (0 ciano … 1 âmbar), distância de câmera, rotação base (rad)
-    HUE = [0.5, 0.12, 0.5, 0.9, 0.3, 0.95, 0.7, 0.5];
-    CAMZ = [19, 14, 14, 14.5, 14.5, 12.5, 13.5, 18];
-    ROTX = [0, 0, 0.08, 0.04, 0.06, 0, 0.1, 0];
-    ROTY = [0, 0, 0, 0, 0, 0, -0.35, 0];
+    // no celular o logo fica menor (câmera mais longe) e mais apagado, atrás do texto
+    HUE = [0.5, 1, 0.12, 0.5, 0.9, 0.3, 0.95, 0.7, 0.5];
+    CAMZ = [19, isMobile ? 19 : 14.5, 14, 14, 14.5, 14.5, 12.5, 13.5, 18];
+    ROTX = [0, 0, 0, 0.08, 0.04, 0.06, 0, 0.1, 0];
+    ROTY = [0, 0, 0, 0, 0, 0, 0, -0.35, 0];
+    ALPHA = [1, isMobile ? 0.45 : 1, 1, 1, 1, 1, 1, 1, 1];
   }
   const NFORMS = forms.length;
   const mix = (a, b, t) => a + (b - a) * t;
@@ -433,7 +486,7 @@ export async function initParticles(canvas, opts = {}) {
   lines.frustumCulled = false;
   if (!page) points.add(lines); // herda rotação/offset do grupo
   function montarLinhas() {
-    const brain = forms[2];
+    const brain = forms[CEREBRO];
     const nodeCount = 90;
     const nodes = [];
     for (let i = 0; i < nodeCount; i++) {
@@ -462,7 +515,7 @@ export async function initParticles(canvas, opts = {}) {
   // estado
   let curFrom = 0, curTo = 1;
   const state = { u: 0, mx: 0, my: 0, kick: 0 }; // u ∈ [0, NFORMS-1]
-  const target = { u: 0, mx: 0, my: 0 };
+  const target = { u: 0, mx: 0, my: 0, kick: 0 };
 
   // forma ainda não montada (scroll muito rápido logo no início): usa a última pronta
   const pronta = (k) => { while (k > 0 && !forms[k]) k--; return k; };
@@ -510,9 +563,11 @@ export async function initParticles(canvas, opts = {}) {
     uniforms.uTime.value = elapsed;
     uniforms.uMorph.value = t;
     uniforms.uHue.value = mix(HUE[from], HUE[to], t);
-    uniforms.uDrift.value = from === 0 ? 1.4 : 1.0;
-    // scroll rápido = partículas mais agitadas (energia decai sozinha)
-    state.kick *= 0.94;
+    // deriva base: 1,4 na primeira forma, caindo de forma contínua até 1,0 (antes saltava na troca de par)
+    uniforms.uDrift.value = 1.0 + 0.4 * Math.max(0, 1 - state.u);
+    // scroll rápido = partículas mais agitadas: a energia sobe e desce suavizada, sem degrau
+    target.kick *= 0.94;
+    state.kick += (target.kick - state.kick) * 0.12;
     uniforms.uDrift.value += state.kick;
 
     camera.position.z = mix(CAMZ[from], CAMZ[to], t);
@@ -523,7 +578,8 @@ export async function initParticles(canvas, opts = {}) {
     points.rotation.x = baseX - state.my * 0.18 + Math.sin(elapsed * 0.1) * 0.02;
 
     // linhas da rede neural só visíveis quando a cena "cérebro" está assentada
-    if (!page) lineMat.opacity = Math.max(0, 1 - Math.abs(state.u - 2) * 1.8) * 0.4;
+    if (!page) lineMat.opacity = Math.max(0, 1 - Math.abs(state.u - CEREBRO) * 1.8) * 0.4;
+    if (ALPHA) uniforms.uAlpha.value = 0.92 * mix(ALPHA[from], ALPHA[to], t);
 
     renderer.render(scene, camera);
   }
@@ -555,6 +611,6 @@ export async function initParticles(canvas, opts = {}) {
     // u global ∈ [0, NFORMS-1]
     setU(u) { target.u = Math.max(0, Math.min(NFORMS - 1, u)); },
     // impulso de energia vindo da velocidade do scroll
-    kick(v) { state.kick = Math.min(1.6, Math.max(state.kick, Math.abs(v))); },
+    kick(v) { target.kick = Math.min(1.6, Math.max(target.kick, Math.abs(v))); },
   };
 }

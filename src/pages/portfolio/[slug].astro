@@ -1,0 +1,42 @@
+---
+// Página própria de um projeto do portfólio (frontmatter pagina: true).
+import Base from '../../layouts/Base.astro';
+import { render } from 'astro:content';
+import { publicados, modificadoDe, dataBR } from '../../lib';
+import { SITE } from '../../config';
+import ProvaIaHoje from '../../components/ProvaIaHoje.astro';
+import ImprensaIaHoje from '../../components/ImprensaIaHoje.astro';
+import EpisodioIaHoje from '../../components/EpisodioIaHoje.astro';
+export async function getStaticPaths() {
+  return (await publicados('portfolio')).filter((i) => i.data.pagina).map((i) => ({ params: { slug: i.id }, props: { i } }));
+}
+const { i } = Astro.props;
+const { Content } = await render(i);
+const atualizado = i.data.atualizado ?? modificadoDe(i);
+const dominio = i.data.link && new URL(i.data.link).hostname.replace(/^www\./, '');
+const ld = {
+  '@context': 'https://schema.org', '@type': 'CreativeWork', name: i.data.titulo, description: i.data.descricao,
+  url: `${SITE.url}/portfolio/${i.id}/`, dateCreated: i.data.data.toISOString(), dateModified: atualizado.toISOString(),
+  creativeWorkStatus: i.data.status, author: { '@id': `${SITE.url}/#pessoa` }, inLanguage: 'pt-BR',
+  ...(i.data.link ? { sameAs: i.data.link } : {}),
+};
+---
+<Base titulo={`${i.data.titulo} · Portfólio`} tituloSeo={i.data.tituloSeo} descricao={i.data.descricao} imagem={i.data.capa} imagemAlt={i.data.capaAlt} md={`/portfolio/${i.id}.md`}
+  atualizado={atualizado} tags={i.data.tags} idConteudo={i.id} ghost="P">
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
+  <article class={`pagina__inner projeto projeto--${i.id}`}>
+    <p class="label reveal"><a href="/portfolio/" title="Voltar para o Portfólio">Portfólio</a> · {i.data.grupo}</p>
+    <h1 data-split>{i.data.titulo}</h1>
+    <p class="intro reveal">{i.data.descricao}</p>
+    <p class="projeto__meta reveal"><span class="selo">{i.data.status}</span> · desde {dataBR(i.data.data)} · atualizado em {dataBR(atualizado)}</p>
+    {i.data.link && (
+      <a class="repo reveal" href={i.data.link} target="_blank" rel="noopener noreferrer" title={`Abrir ${i.data.titulo} (${dominio})`} data-content-type="projeto_externo" data-content-id={i.id}>
+        <span class="repo__k">{dominio === 'github.com' ? 'Código' : dominio === 'youtube.com' ? 'Canal' : 'Site'}</span>
+        <span class="repo__v">{dominio} <span aria-hidden="true">↗</span></span>
+      </a>
+    )}
+    <div class="prosa"><Content /></div>
+    {i.id === 'ia-hoje' && <><ProvaIaHoje /><EpisodioIaHoje /><ImprensaIaHoje /></>}
+    <p class="meta reveal"><a href={`/portfolio/${i.id}.md`} title={`Ver ${i.data.titulo} em markdown`}>ver em markdown</a> · <a href="/portfolio/" title="Ver todos os projetos">todos os projetos</a></p>
+  </article>
+</Base>

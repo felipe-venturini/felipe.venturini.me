@@ -1,0 +1,11 @@
+---
+// Ficha de um texto: nível, tempo, custo, requisitos e o que você terá. Tutoriais mostram também
+// a data da última revisão e a versão com que o passo a passo foi testado.
+import { dataBR } from '../lib';
+const { itens = [], revisado, testadoCom } = Astro.props as { itens: [string, string][]; revisado?: Date; testadoCom?: string };
+---
+<dl class="ficha reveal">
+  {itens.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+  {revisado && <div><dt>Atualizado em</dt><dd><time datetime={revisado.toISOString()}>{dataBR(revisado)}</time></dd></div>}
+  {testadoCom && <div><dt>Testado com</dt><dd>{testadoCom}</dd></div>}
+</dl>

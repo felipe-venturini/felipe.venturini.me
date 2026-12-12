@@ -1,0 +1,623 @@
+{
+  "_sobre": "Fonte de /habilidades/ (O que eu domino). RASCUNHO: as notas de 0 a 5 foram propostas pelo Claude a partir dos verbetes antigos e o Felipe ainda vai confirmar cada uma; quando confirmar, troque rascunho para false. O build avisa enquanto for rascunho.",
+  "rascunho": true,
+  "legenda": [
+    [
+      5,
+      "Uso todo dia e ensino"
+    ],
+    [
+      4,
+      "Uso com frequência e resolvo sozinho"
+    ],
+    [
+      3,
+      "Já usei em projeto real"
+    ],
+    [
+      2,
+      "Testei e conheço o caminho"
+    ],
+    [
+      1,
+      "Conheço o básico"
+    ]
+  ],
+  "categorias": [
+    {
+      "id": "ia",
+      "nome": "Inteligência artificial",
+      "itens": [
+        {
+          "id": "claude-code",
+          "nome": "Claude Code",
+          "nota": 5,
+          "frase": "A ferramenta que eu mais uso: começou como assistente e virou o orquestrador dos meus projetos.",
+          "link": "/habilidades/claude-code/",
+          "pagina": true
+        },
+        {
+          "id": "newsreel",
+          "nome": "newsreel",
+          "nota": 5,
+          "frase": "O fluxo do IA Hoje em código aberto: pacote em Python e skill para o Claude Code que produzem um jornal diário em vídeo com voz, cenas e Shorts.",
+          "link": "/tutoriais/jornal-diario-em-video-com-ia-newsreel/",
+          "pagina": false
+        },
+        {
+          "id": "skills-agentes-claude",
+          "nome": "Skills e agentes do Claude",
+          "nota": 4.5,
+          "frase": "Transformo processos que se repetem em skills e agentes que o Claude executa sozinho.",
+          "link": "/habilidades/claude-code/",
+          "pagina": false,
+          "confirmada": true
+        },
+        {
+          "id": "claude-in-chrome",
+          "nome": "Claude in Chrome",
+          "nota": 4,
+          "frase": "A extensão que deixa a IA operar o navegador com as minhas sessões já abertas.",
+          "link": "/tutoriais/jornal-diario-em-video-com-ia-newsreel/",
+          "pagina": false
+        },
+        {
+          "id": "orca",
+          "nome": "Orca",
+          "nota": 4,
+          "frase": "Onde eu rodo vários agentes de código ao mesmo tempo, cada um no seu espaço isolado.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "whisper",
+          "nome": "Whisper",
+          "nota": 4,
+          "frase": "Escuta cada fala gerada e compara com o roteiro antes de o episódio seguir.",
+          "link": "/tutoriais/jornal-diario-em-video-com-ia-newsreel/",
+          "pagina": false
+        },
+        {
+          "id": "voxcpm",
+          "nome": "VoxCPM",
+          "nota": 4,
+          "frase": "O modelo de voz aberto que narra o IA Hoje, rodando na placa de vídeo do notebook.",
+          "link": "/tutoriais/jornal-diario-em-video-com-ia-newsreel/",
+          "pagina": false
+        },
+        {
+          "id": "muesli",
+          "nome": "Muesli",
+          "nota": 4,
+          "frase": "Meu app preferido para reuniões e anotações: grátis, aberto e rodando 100% no meu Mac.",
+          "link": "/habilidades/muesli/",
+          "pagina": true
+        },
+        {
+          "id": "chatgpt",
+          "nome": "ChatGPT",
+          "nota": 4,
+          "frase": "Uso para conversar sobre uma ideia, revisar um texto e ter uma segunda opinião rápida.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "mcp",
+          "nome": "MCP",
+          "nota": 4,
+          "frase": "O protocolo que liga a IA às ferramentas e ao contexto de cada cliente, base do Wefta.",
+          "link": "/portfolio/wefta/",
+          "pagina": false,
+          "confirmada": true
+        },
+        {
+          "id": "gemini",
+          "nome": "Gemini",
+          "nota": 3.5,
+          "frase": "Uso quando o trabalho passa pelo ecossistema do Google e para pesquisa com fontes.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "obsidian",
+          "nome": "Obsidian",
+          "nota": 3.5,
+          "frase": "O cofre de notas em markdown que serve de segundo cérebro operado pelo Claude.",
+          "link": "/portfolio/#segundo-cerebro",
+          "pagina": false,
+          "confirmada": true
+        },
+        {
+          "id": "krisp",
+          "nome": "Krisp",
+          "nota": 3,
+          "frase": "Foi por onde comecei para limpar o áudio e anotar as reuniões, antes de migrar para o Muesli.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "grok",
+          "nome": "Grok",
+          "nota": 2.5,
+          "frase": "Uso para acompanhar o que está sendo discutido agora e testar outro ponto de vista.",
+          "link": null,
+          "pagina": false
+        }
+      ]
+    },
+    {
+      "id": "dados",
+      "nome": "Dados e BI",
+      "itens": [
+        {
+          "id": "bigquery",
+          "nome": "BigQuery",
+          "nota": 5,
+          "frase": "Uso para guardar e cruzar grandes volumes de dados com SQL.",
+          "link": "/habilidades/bigquery/",
+          "pagina": true
+        },
+        {
+          "id": "dataform",
+          "nome": "Dataform",
+          "nota": 5,
+          "frase": "Onde eu escrevo e versiono as transformações em SQL que montam a arquitetura de dados no BigQuery.",
+          "link": "/habilidades/bigquery/",
+          "pagina": false,
+          "confirmada": true
+        },
+        {
+          "id": "sql",
+          "nome": "SQL",
+          "nota": 5,
+          "frase": "A língua com que eu converso com qualquer banco de dados, todo dia.",
+          "link": "/habilidades/bigquery/",
+          "pagina": false,
+          "confirmada": true
+        },
+        {
+          "id": "etl-modelagem",
+          "nome": "ETL/ELT e modelagem de dados",
+          "nota": 5,
+          "frase": "Tiro dados de APIs, CRMs e planilhas, organizo em tabelas confiáveis e deixo prontos para o BI.",
+          "link": null,
+          "pagina": false,
+          "confirmada": true
+        },
+        {
+          "id": "looker-studio",
+          "nome": "Looker Studio",
+          "nota": 4.5,
+          "frase": "Onde os dados viram painel para o time inteiro consultar.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "google-cloud-storage",
+          "nome": "Google Cloud Storage",
+          "nota": 4,
+          "frase": "Onde ficam os arquivos brutos das extrações antes de virar tabela.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "postgresql",
+          "nome": "PostgreSQL",
+          "nota": 3.5,
+          "frase": "O banco de dados relacional que eu escolho por padrão.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "mysql",
+          "nome": "MySQL",
+          "nota": 3.5,
+          "frase": "Banco relacional onde muitos sistemas guardam dados que eu preciso extrair.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "sqlite",
+          "nome": "SQLite",
+          "nota": 3.5,
+          "frase": "Um banco de dados inteiro num arquivo só, perfeito para protótipo e cache local.",
+          "link": null,
+          "pagina": false
+        }
+      ]
+    },
+    {
+      "id": "analytics",
+      "nome": "Analytics e medição",
+      "itens": [
+        {
+          "id": "google-analytics",
+          "nome": "Google Analytics",
+          "nota": 5,
+          "frase": "Mede o que acontece nos sites: de onde as pessoas vêm e o que fazem.",
+          "link": "/habilidades/google-analytics/",
+          "pagina": true
+        },
+        {
+          "id": "google-tag-manager",
+          "nome": "Google Tag Manager",
+          "nota": 5,
+          "frase": "Onde eu organizo as tags de medição sem mexer no código do site.",
+          "link": "/habilidades/google-tag-manager/",
+          "pagina": true
+        },
+        {
+          "id": "google-search-console",
+          "nome": "Google Search Console",
+          "nota": 4,
+          "frase": "Mostra como os sites aparecem na busca do Google.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "youtube-analytics",
+          "nome": "YouTube Analytics",
+          "nota": 4,
+          "frase": "Métricas dos canais de vídeo: views, retenção e audiência.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "consent-mode-lgpd",
+          "nome": "Consent Mode v2 e LGPD",
+          "nota": 4,
+          "frase": "Medição que só começa depois do aceite, com banner de cookies e política de privacidade em dia.",
+          "link": "/tutoriais/site-gratis-astro-github-pages/",
+          "pagina": false,
+          "confirmada": true
+        },
+        {
+          "id": "seo-geo",
+          "nome": "SEO técnico e GEO",
+          "nota": 4,
+          "frase": "Deixo cada página pronta para ser encontrada pelo Google e citada pelas IAs.",
+          "link": "/tutoriais/site-gratis-astro-github-pages/",
+          "pagina": false,
+          "confirmada": true
+        }
+      ]
+    },
+    {
+      "id": "midia",
+      "nome": "Mídia e marketing",
+      "itens": [
+        {
+          "id": "google-ads-api",
+          "nome": "Google Ads API",
+          "nota": 4.5,
+          "frase": "Os dados de campanhas do Google Ads, direto da fonte.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "meta-marketing-api",
+          "nome": "Meta Marketing API",
+          "nota": 4.5,
+          "frase": "Os dados de campanhas do Facebook e do Instagram, direto da fonte.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "linkedin-marketing-api",
+          "nome": "LinkedIn Marketing APIs",
+          "nota": 4,
+          "frase": "Os dados de campanhas e páginas do LinkedIn, direto da fonte.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "tiktok-marketing-api",
+          "nome": "TikTok Marketing API",
+          "nota": 4,
+          "frase": "Os dados de campanhas do TikTok, direto da fonte.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "pinterest-api",
+          "nome": "Pinterest Marketing API",
+          "nota": 3,
+          "frase": "Os dados de campanhas do Pinterest, direto da fonte.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "taboola-api",
+          "nome": "Taboola API",
+          "nota": 3,
+          "frase": "Os dados de campanhas de mídia nativa da Taboola, direto da fonte.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "buzzmonitor-api",
+          "nome": "Buzzmonitor API",
+          "nota": 3,
+          "frase": "Os dados de monitoramento de redes sociais do Buzzmonitor.",
+          "link": null,
+          "pagina": false
+        }
+      ]
+    },
+    {
+      "id": "crm",
+      "nome": "CRMs e vendas",
+      "itens": [
+        {
+          "id": "crms",
+          "nome": "CRMs de vendas e imobiliários",
+          "nota": 4,
+          "frase": "Integro os CRMs ao BI por ETL e normalizo o funil, do lead à venda: Agendor, Anapro, C2S, CV CRM, HubSpot, Hypnobox, RD Station, Sigavi, SuaHouse.",
+          "link": null,
+          "pagina": false
+        }
+      ]
+    },
+    {
+      "id": "dev",
+      "nome": "Desenvolvimento web",
+      "itens": [
+        {
+          "id": "markdown",
+          "nome": "Markdown para tudo",
+          "nota": 5,
+          "frase": "Notas, artigos, regras e documentação no mesmo formato, que pessoas e IAs leem igualmente bem.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "javascript-html-css",
+          "nome": "JavaScript, HTML e CSS",
+          "nota": 4.5,
+          "frase": "A base de tudo que eu publico na web, inclusive cada página e animação deste site.",
+          "link": "/portfolio/#este-site",
+          "pagina": false,
+          "confirmada": true
+        },
+        {
+          "id": "typescript",
+          "nome": "TypeScript",
+          "nota": 4,
+          "frase": "JavaScript com tipos: é o que eu uso em quase todo projeto web.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "nodejs",
+          "nome": "Node.js",
+          "nota": 4,
+          "frase": "O que roda JavaScript fora do navegador: build, scripts e APIs.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "python",
+          "nome": "Python",
+          "nota": 4,
+          "frase": "A linguagem que eu uso para dados, automações e tudo que roda modelos de IA.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "astro-github-pages",
+          "nome": "Astro",
+          "nota": 4,
+          "frase": "O framework que gera este site: markdown entra, HTML estático sai.",
+          "link": "/tutoriais/site-gratis-astro-github-pages/",
+          "pagina": false
+        },
+        {
+          "id": "llms-txt",
+          "nome": "llms.txt",
+          "nota": 4,
+          "frase": "Um arquivo na raiz do site que diz às IAs o que existe aqui e onde está a versão em texto.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "react",
+          "nome": "React",
+          "nota": 3.5,
+          "frase": "A biblioteca que eu uso para montar interfaces web com componentes.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "nextjs",
+          "nome": "Next.js",
+          "nota": 3.5,
+          "frase": "O framework que eu uso quando a aplicação web precisa de servidor, rotas e login.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "tailwind",
+          "nome": "Tailwind CSS",
+          "nota": 3.5,
+          "frase": "Estilo direto no HTML, rápido de escrever e fácil de manter.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "pypi",
+          "nome": "PyPI",
+          "nota": 3,
+          "frase": "Onde eu publico pacotes em Python, como o newsreel, para qualquer pessoa instalar com um comando.",
+          "link": "/portfolio/newsreel/",
+          "pagina": false,
+          "confirmada": true
+        }
+      ]
+    },
+    {
+      "id": "video",
+      "nome": "Vídeo e animação",
+      "itens": [
+        {
+          "id": "hyperframes",
+          "nome": "HyperFrames",
+          "nota": 4,
+          "frase": "Renderiza o vídeo do IA Hoje a partir de uma página HTML, quadro a quadro.",
+          "link": "/tutoriais/jornal-diario-em-video-com-ia-newsreel/",
+          "pagina": false
+        },
+        {
+          "id": "ffmpeg",
+          "nome": "FFmpeg",
+          "nota": 4,
+          "frase": "Codifica o vídeo, recorta os Shorts e masteriza o áudio.",
+          "link": "/tutoriais/jornal-diario-em-video-com-ia-newsreel/",
+          "pagina": false
+        },
+        {
+          "id": "gsap",
+          "nome": "GSAP",
+          "nota": 4,
+          "frase": "A linha do tempo de todas as animações do IA Hoje e deste site.",
+          "link": "/tutoriais/jornal-diario-em-video-com-ia-newsreel/",
+          "pagina": false
+        },
+        {
+          "id": "d3",
+          "nome": "D3",
+          "nota": 3,
+          "frase": "Gráficos animados quando a notícia tem número.",
+          "link": "/tutoriais/jornal-diario-em-video-com-ia-newsreel/",
+          "pagina": false
+        },
+        {
+          "id": "p5js",
+          "nome": "p5.js",
+          "nota": 3,
+          "frase": "Efeitos generativos e fundos que se mexem.",
+          "link": "/tutoriais/jornal-diario-em-video-com-ia-newsreel/",
+          "pagina": false
+        },
+        {
+          "id": "lottie",
+          "nome": "Lottie",
+          "nota": 3,
+          "frase": "Animações vetoriais prontas que entram nas cenas.",
+          "link": "/tutoriais/jornal-diario-em-video-com-ia-newsreel/",
+          "pagina": false
+        },
+        {
+          "id": "svgjs",
+          "nome": "SVG.js",
+          "nota": 3,
+          "frase": "Desenha e anima formas vetoriais dentro das cenas.",
+          "link": "/tutoriais/jornal-diario-em-video-com-ia-newsreel/",
+          "pagina": false
+        },
+        {
+          "id": "iconify",
+          "nome": "Iconify",
+          "nota": 3,
+          "frase": "Os ícones das cenas, de um acervo aberto enorme.",
+          "link": "/tutoriais/jornal-diario-em-video-com-ia-newsreel/",
+          "pagina": false
+        }
+      ]
+    },
+    {
+      "id": "nuvem",
+      "nome": "Nuvem e publicação",
+      "itens": [
+        {
+          "id": "github",
+          "nome": "GitHub",
+          "nota": 4.5,
+          "frase": "Onde ficam todos os meus projetos, inclusive o código deste site.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "youtube-studio",
+          "nome": "YouTube Studio",
+          "nota": 4.5,
+          "frase": "Onde o episódio e os Shorts são publicados, agendados e medidos.",
+          "link": "/portfolio/ia-hoje/",
+          "pagina": false
+        },
+        {
+          "id": "github-actions-pages",
+          "nome": "GitHub Actions e GitHub Pages",
+          "nota": 4.5,
+          "frase": "Rodam o build a cada commit e publicam sites estáticos de graça.",
+          "link": "/tutoriais/site-gratis-astro-github-pages/",
+          "pagina": false,
+          "confirmada": true
+        },
+        {
+          "id": "cloudflare",
+          "nome": "Cloudflare",
+          "nota": 4,
+          "frase": "Uso para DNS, proteção e código que roda perto de quem acessa.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "google-cloud",
+          "nome": "Google Cloud",
+          "nota": 4,
+          "frase": "Uso para hospedar serviços e automações que precisam ficar no ar o tempo todo.",
+          "link": null,
+          "pagina": false
+        },
+        {
+          "id": "tiktok-studio",
+          "nome": "TikTok Studio",
+          "nota": 3.5,
+          "frase": "Publicação e agendamento dos vídeos curtos no TikTok.",
+          "link": "/portfolio/ia-hoje/",
+          "pagina": false
+        },
+        {
+          "id": "substack",
+          "nome": "Substack",
+          "nota": 3.5,
+          "frase": "A edição do IA Hoje em texto, para quem prefere ler.",
+          "link": "/portfolio/ia-hoje/",
+          "pagina": false
+        },
+        {
+          "id": "docker",
+          "nome": "Docker",
+          "nota": 3.5,
+          "frase": "Empacoto o projeto inteiro numa imagem que roda igual em qualquer máquina, como a do newsreel.",
+          "link": "/tutoriais/jornal-diario-em-video-com-ia-newsreel/",
+          "pagina": false,
+          "confirmada": true
+        },
+        {
+          "id": "podcast-rss",
+          "nome": "Distribuição de podcast por RSS",
+          "nota": 3.5,
+          "frase": "Um feed RSS leva o episódio sozinho ao Spotify, à Apple e à Amazon.",
+          "link": "/tutoriais/jornal-diario-em-video-com-ia-newsreel/",
+          "pagina": false,
+          "confirmada": true
+        },
+        {
+          "id": "aws",
+          "nome": "AWS",
+          "nota": 3,
+          "frase": "Uso quando o projeto já vive na nuvem da Amazon ou precisa de um serviço específico dela.",
+          "link": null,
+          "pagina": false
+        }
+      ]
+    }
+  ],
+  "saemParaOSobre": {
+    "raciocinio-logico": "/sobre/#como-eu-penso",
+    "erro-vira-regra": "/sobre/#princípios",
+    "medir-nao-relato": "/sobre/#princípios",
+    "modelo-por-tarefa": "/sobre/#princípios"
+  }
+}

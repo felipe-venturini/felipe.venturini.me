@@ -1,14 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Cartao from '../../components/Cartao.astro';
-import { publicados } from '../../lib';
+import { publicados, fichaDe } from '../../lib';
 const itens = await publicados('tutoriais');
 ---
-<Base titulo="Tutoriais" tituloSeo="Tutoriais passo a passo com IA · Felipe Venturini" descricao="O passo a passo de como eu fiz, do jeito que dá para repetir: comandos exatos, código completo e o que fazer quando algo dá errado." ghost="T">
+<Base titulo="Tutoriais" tituloSeo="Tutoriais de IA e automação passo a passo · Felipe Venturini" descricao="O passo a passo de como eu fiz, do jeito que dá para repetir: comandos exatos, código completo e o que fazer quando algo dá errado." ghost="T">
   <div class="pagina__inner pagina__inner--largo">
     <p class="label reveal">Passo a passo para reproduzir</p>
     <h1 data-split>Tutoriais</h1>
-    <p class="intro reveal">O passo a passo para quem quiser repetir. Os artigos mostram o que é possível; aqui fica o caminho.</p>
-    <ul class="lista lista--grade">{itens.map((t) => <Cartao href={`/tutoriais/${t.id}/`} titulo={t.data.titulo} descricao={t.data.descricao} data={t.data.data} selo={t.data.nivel} />)}</ul>
+    <p class="intro reveal">O passo a passo para quem quiser repetir. Os artigos mostram o que é possível; aqui fica o caminho. Para receber os próximos, assine o <a href="/rss.xml" title="Feed RSS de artigos e tutoriais" data-content-type="feed" data-content-id="rss-tutoriais">RSS</a>.</p>
+    <ul class="lista lista--grade">{itens.map((t) => <Cartao href={`/tutoriais/${t.id}/`} titulo={t.data.titulo} descricao={t.data.descricao} data={t.data.data} selo={t.data.nivel} ficha={fichaDe(t, 'tutoriais').filter(([k]) => k !== 'Nível')} />)}</ul>
   </div>
 </Base>
