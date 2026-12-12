@@ -141,3 +141,17 @@ ${script}<meta http-equiv="refresh" content="0; url=${para}"></head>
 <body><p>Esta página mudou de endereço. <a href="${para}" title="Ir para o novo endereço">Ir para o novo endereço</a>.</p></body></html>`,
     { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
+
+// Próximo artigo agendado (não rascunho, com data futura), para avisar na lista de artigos.
+// Formato: "terça, 15/12, 8h30". Sem artigo agendado, devolve null e o aviso some.
+export async function proximoArtigo(agora = new Date()) {
+  const futuros = (await getCollection('artigos', (e: any) => !e.data.rascunho && e.data.data > agora))
+    .sort((a: any, b: any) => a.data.data.getTime() - b.data.data.getTime());
+  const d: Date | undefined = futuros[0]?.data.data;
+  if (!d) return null;
+  const fuso = { timeZone: 'America/Sao_Paulo' } as const;
+  const dia = d.toLocaleDateString('pt-BR', { weekday: 'long', ...fuso }).replace(/-feira$/, '');
+  const ddmm = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', ...fuso });
+  const [h, m] = d.toLocaleTimeString('pt-BR', { hour: 'numeric', minute: '2-digit', hour12: false, ...fuso }).split(':');
+  return { data: d, texto: `${dia}, ${ddmm}, ${Number(h)}h${m === '00' ? '' : m}` };
+}

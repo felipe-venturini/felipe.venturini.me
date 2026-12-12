@@ -31,11 +31,11 @@
     },
     {
       "veiculo": "IA Brasil Notícias",
-      "data": null,
-      "angulo": "um podcast automatizado para acompanhar as novidades de IA",
+      "curto": "podcast automatizado sobre IA",
+      "data": "2025-07-28",
+      "angulo": "“Sioux lança podcast automatizado para acompanhar novidades sobre IA de forma dinâmica”",
       "url": "https://iabrasilnoticias.com.br/sioux-lanca-podcast-automatizado-para-acompanhar-novidades-em-ia-de-forma-dinamica/",
-      "confirmada": false,
-      "_pendente": "o site recusou a leitura automática (HTTP 406); falta confirmar a data. Fica fora da página até confirmar."
+      "confirmada": true
     }
   ]
 }

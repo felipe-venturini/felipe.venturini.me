@@ -16,7 +16,7 @@ const previa = !!process.env.PREVIA;
 const arqTrabalho = Object.values(import.meta.glob('../../../trabalho.md'))[0];
 const Trabalho = arqTrabalho ? ((await arqTrabalho()) as any).Content : null;
 ---
-<Base titulo="Portfólio" tituloSeo="Portfólio de IA, automação e dados · Felipe Venturini" descricao="Projetos de IA e automação que eu construí: o que cada um faz, como foi feito, em que estado está e quando foi a última atualização." ghost="P">
+<Base titulo="Portfólio" tituloSeo="Portfólio de IA, automação e dados · Felipe Venturini" descricao="Projetos de IA e automação que eu construí: o que cada um faz, como foi feito, em que estado está e quando foi a última atualização." ghost="P" md="/portfolio.md">
   <div class="pagina__inner pagina__inner--largo">
     <p class="label reveal">Projetos</p>
     <h1 data-split>Portfólio</h1>

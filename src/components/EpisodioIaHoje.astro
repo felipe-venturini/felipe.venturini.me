@@ -7,11 +7,23 @@ import { SITE } from '../config';
 const CANAL = 'UCUtgahFU_1lES-jxP1zf_YQ';
 const player = `https://www.youtube-nocookie.com/embed/videoseries?list=UULF${CANAL.slice(2)}&rel=0`;
 const todos = `${SITE.youtube ?? 'https://www.youtube.com/@iahojenews'}/videos`;
+// Título e link do episódio mais recente, lidos no build do feed público da mesma playlist (o site é reconstruído
+// todo dia). Se o feed não responder, a página mostra só o link para todos os episódios.
+let ultimo: { titulo: string; url: string } | null = null;
+try {
+  const xml = await (await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=UULF${CANAL.slice(2)}`, { signal: AbortSignal.timeout(8000) })).text();
+  const entrada = xml.split('<entry>')[1] ?? '';
+  const id = entrada.match(/<yt:videoId>([^<]+)</)?.[1];
+  const titulo = entrada.match(/<title>([^<]+)</)?.[1]?.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  if (id && titulo) ultimo = { titulo, url: `https://www.youtube.com/watch?v=${id}` };
+} catch {}
+const tituloIframe = ultimo ? `IA Hoje: ${ultimo.titulo} (player do YouTube)` : 'IA Hoje: episódio mais recente (player do YouTube)';
 ---
 <section class="episodio reveal" aria-labelledby="episodio-titulo">
   <h2 id="episodio-titulo" class="prova-ia__titulo">Episódio de hoje</h2>
+  {ultimo && <p class="episodio__titulo">Mais recente: <a href={ultimo.url} target="_blank" rel="noopener noreferrer" aria-label={`${ultimo.titulo}, no YouTube (abre em nova guia)`} title={`${ultimo.titulo} (youtube.com)`} data-content-type="episodio_ia_hoje" data-content-id="ultimo">{ultimo.titulo}</a></p>}
   <div class="episodio__grade">
-    <div class="episodio__player" data-player={player}>
+    <div class="episodio__player" data-player={player} data-titulo={tituloIframe}>
       <img class="episodio__capa" src="/capas/capa-projeto-ia-hoje.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Capa do IA Hoje, o jornal diário sobre IA feito por IA" />
       <div class="episodio__sobre">
         <button type="button" class="episodio__play" title="Assistir ao episódio de hoje do IA Hoje (player do YouTube)" data-assistir>
@@ -33,7 +45,7 @@ const todos = `${SITE.youtube ?? 'https://www.youtube.com/@iahojenews'}/videos`;
       if (caixa.querySelector('iframe')) return;
       const f = document.createElement('iframe');
       f.src = caixa.dataset.player + (autoplay ? '&autoplay=1' : '');
-      f.title = 'IA Hoje: episódio de hoje no YouTube';
+      f.title = caixa.dataset.titulo ?? 'IA Hoje: episódio mais recente (player do YouTube)';
       f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
       f.referrerPolicy = 'strict-origin-when-cross-origin';
       f.allowFullscreen = true;

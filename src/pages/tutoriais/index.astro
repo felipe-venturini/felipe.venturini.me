@@ -4,7 +4,7 @@ import Cartao from '../../components/Cartao.astro';
 import { publicados, fichaDe } from '../../lib';
 const itens = await publicados('tutoriais');
 ---
-<Base titulo="Tutoriais" tituloSeo="Tutoriais de IA e automação passo a passo · Felipe Venturini" descricao="O passo a passo de como eu fiz, do jeito que dá para repetir: comandos exatos, código completo e o que fazer quando algo dá errado." ghost="T">
+<Base md="/tutoriais.md" titulo="Tutoriais" tituloSeo="Tutoriais de IA e automação passo a passo · Felipe Venturini" descricao="O passo a passo de como eu fiz, do jeito que dá para repetir: comandos exatos, código completo e o que fazer quando algo dá errado." ghost="T">
   <div class="pagina__inner pagina__inner--largo">
     <p class="label reveal">Passo a passo para reproduzir</p>
     <h1 data-split>Tutoriais</h1>

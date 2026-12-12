@@ -2,13 +2,17 @@
 // Única página em inglês: um resumo de quem é, do que faz e de como falar comigo. O resto do site é em português.
 import Base from '../../layouts/Base.astro';
 import { SITE } from '../../config';
+import ia from '../../data/ia-hoje.json';
+// Números do IA Hoje em inglês, da mesma fonte da versão em português.
+const num = (v: string) => v.replace(/\./g, ',').replace('cerca de', 'about');
+const ate = new Date(`${ia.numerosAte}T12:00:00-03:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 const canais = [
-  { k: 'LinkedIn', v: '/felipeventurini', href: SITE.linkedin },
+  { k: 'LinkedIn', v: SITE.linkedin.replace(/^https:\/\/(www\.)?/, ''), href: SITE.linkedin },
   SITE.whatsapp && { k: 'WhatsApp', v: '@felipeventurini', href: SITE.whatsapp },
   SITE.email && { k: 'Email', v: SITE.email, href: `mailto:${SITE.email}` },
 ].filter(Boolean) as { k: string; v: string; href: string }[];
 ---
-<Base titulo="Felipe Venturini in English" tituloSeo="Felipe Venturini: AI, innovation and data, in English" idioma="en"
+<Base md="/en.md" titulo="Felipe Venturini in English" tituloSeo="Felipe Venturini: AI, innovation and data, in English" idioma="en"
   descricao="Felipe Venturini, Head of Innovation at Sioux in Brazil: AI automation and AI products in production, built on data and BI. A short summary in English." ghost="EN">
   <article class="pagina__inner" lang="en">
     <p class="label reveal">In English</p>
@@ -27,6 +31,8 @@ const canais = [
       <h2>IA Hoje</h2>
       <p>A public lab for AI video and audio production: a daily news show about AI, fully automated from research to publishing, live since May 2025 on YouTube, TikTok, Substack and podcast apps. Built and run by me and Sioux. The show itself is in Portuguese. <a href="/portfolio/ia-hoje/" hreflang="pt-BR" title="IA Hoje project page (in Portuguese)">Project page (Portuguese)</a>.</p>
 
+      <p class="numeros-en">In numbers, up to {ate}: {num(ia.videosPublicados)} videos published, {num(ia.youtube.visualizacoes)} YouTube views and {num(ia.youtube.horasAssistidas)} hours watched (source: YouTube Studio).</p>
+
       <h2>newsreel</h2>
       <p>The open source, local-first tool behind IA Hoje. It produces a long video, vertical Shorts and a podcast episode on your own machine; the only paid license is Claude Code, which runs it all. MIT licensed, on <a href="https://github.com/iahojenews/newsreel" target="_blank" rel="noopener noreferrer" title="newsreel on GitHub (github.com)">GitHub</a> and <a href="https://pypi.org/project/newsreel/" target="_blank" rel="noopener noreferrer" title="newsreel on PyPI (pypi.org)">PyPI</a>.</p>
 
@@ -43,6 +49,6 @@ const canais = [
         </a></li>
       ))}
     </ul>
-    <p class="meta reveal"><a href="/sobre/" hreflang="pt-BR" title="Sobre Felipe Venturini, em português">Leia a versão completa em português</a></p>
+    <p class="meta reveal"><a href="/sobre/" hreflang="pt-BR" lang="pt-BR" title="Sobre Felipe Venturini, em português">Leia a versão completa em português</a></p>
   </article>
 </Base>

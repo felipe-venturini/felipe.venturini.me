@@ -306,6 +306,23 @@ export function trilha(dist, arquivo, html) {
   return erros;
 }
 
+// Links que abrem em nova guia: aria-label com o texto do link e o aviso "abre em nova guia";
+// seta ↗ solta dentro do link vira decorativa (aria-hidden). Links com aria-label próprio ficam como estão.
+const decodificarTexto = (t) => t.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+export function novaGuia(html) {
+  return html.replace(/<a\b([^>]*\btarget="_blank"[^>]*)>([\s\S]*?)<\/a>/g, (m, attrs, dentro) => {
+    const guardados = [];
+    let corpo = dentro.replace(/<span aria-hidden="true">[\s\S]*?<\/span>/g, (x) => `\u0000${guardados.push(x) - 1}\u0000`);
+    corpo = corpo.replace(/\s?[↗](?![^<]*>)/g, (x) => `${x.startsWith(' ') ? ' ' : ''}<span aria-hidden="true">↗</span>`);
+    corpo = corpo.replace(/\u0000(\d+)\u0000/g, (_, i) => guardados[+i]);
+    if (/\baria-label=/.test(attrs) || /\bdata-en=/.test(attrs)) return `<a${attrs}>${corpo}</a>`;
+    const texto = decodificarTexto(corpo.replace(/<span aria-hidden="true">[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, ' ')).replace(/[↗→↓]/g, '').replace(/\s+/g, ' ').trim();
+    if (!texto) return `<a${attrs}>${corpo}</a>`;
+    const rotulo = `${texto} (abre em nova guia)`.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    return `<a${attrs} aria-label="${rotulo}">${corpo}</a>`;
+  });
+}
+
 export function revisar(dist, { reescrever = true } = {}) {
   const avisos = [];
   const erros = [];
@@ -317,7 +334,7 @@ export function revisar(dist, { reescrever = true } = {}) {
       continue;
     }
     if (reescrever) {
-      const novo = barraFinal(dist, html);
+      const novo = novaGuia(barraFinal(dist, html));
       if (novo !== html) fs.writeFileSync(arquivo, (html = novo));
     }
     erros.push(...linksExternos(dist, arquivo, html));

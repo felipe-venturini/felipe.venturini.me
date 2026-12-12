@@ -27,6 +27,7 @@ const og = new URL(imagem, SITE.url).href;
 const [ogW, ogH] = imagem === '/og.png' ? [1200, 630] : [1600, 900];
 const ogAlt = imagemAlt ?? `${titulo ?? SITE.titulo} · ${SITE.nome}`;
 const path = Astro.url.pathname;
+const parIdioma = ['/sobre/', '/en/'].includes(path.replace(/\/?$/, '/'));
 // A página de erro não tem endereço próprio: sem canonical, fora do índice.
 const erro = path.startsWith('/404');
 
@@ -51,7 +52,11 @@ const pessoa = {
   // áreas + os itens com nota 5 em O que eu domino (src/data/dominio.json)
   knowsAbout: ['Inteligência artificial', 'Automação', 'Business Intelligence', 'ETL', 'Mídia digital', 'Inovação',
     ...dadosDominio.categorias.flatMap((c: any) => c.itens).filter((i: any) => i.nota === 5).map((i: any) => i.nome)],
-  sameAs: [SITE.linkedin, SITE.github, SITE.x, SITE.instagram, SITE.facebook, SITE.youtube, ...SITE.projetos].filter(Boolean),
+  description: SITE.posicionamento,
+  homeLocation: { '@type': 'Place', name: 'São Paulo, Brasil', address: { '@type': 'PostalAddress', addressLocality: 'São Paulo', addressRegion: 'SP', addressCountry: 'BR' } },
+  // sameAs: só perfis pessoais. Projetos e o canal do IA Hoje entram como subjectOf.
+  sameAs: [SITE.linkedin, SITE.github, SITE.x, SITE.instagram].filter(Boolean),
+  subjectOf: SITE.projetos.map((p) => ({ '@type': 'CreativeWork', name: p.nome, url: p.url })),
 };
 const redes = [
   [SITE.linkedin, 'LinkedIn', 'linkedin.com'], [SITE.github, 'GitHub', 'github.com'], [SITE.youtube, 'YouTube', 'youtube.com'], [SITE.x, 'X', 'x.com'],
@@ -104,9 +109,8 @@ const nav = [
   {tags.map((tag) => <meta property="article:tag" content={tag} />)}
   <meta name="author" content={autor} />
   <meta name="robots" content={erro || !indexar ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1"} />
-  {!erro && (idioma === 'en'
-    ? <><link rel="alternate" hreflang="en" href={canonical} /><link rel="alternate" hreflang="pt-BR" href={`${SITE.url}/sobre/`} /></>
-    : <><link rel="alternate" hreflang="pt-BR" href={canonical} /><link rel="alternate" hreflang="x-default" href={canonical} /></>)}
+  {/* hreflang: só o par /sobre/ e /en/ tem versão nos dois idiomas (x-default aponta para /sobre/). As demais páginas não declaram alternativas: o idioma vem do <html lang>. */}
+  {!erro && parIdioma && <><link rel="alternate" hreflang="pt-BR" href={`${SITE.url}/sobre/`} /><link rel="alternate" hreflang="en" href={`${SITE.url}/en/`} /><link rel="alternate" hreflang="x-default" href={`${SITE.url}/sobre/`} /></>}
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={t} />
   <meta name="twitter:description" content={descricao} />
@@ -153,9 +157,14 @@ const nav = [
   <slot name="head" />
 </head>
 <body>
+  <a class="pular" href={home ? '#scroller' : '#conteudo'}>Pular para o conteúdo</a>
   <header class="topo">
     <a class="marca" href="/" title={`${SITE.nome}: voltar ao início`}><img src="/fv.svg" alt={`Monograma FV, logotipo de ${SITE.nome}`} width="30" height="30" /><span>{SITE.nome}</span></a>
-    <nav class="menu">
+    {/* No celular o menu vira hambúrguer (src/scripts/menu.ts). Sem JavaScript, os links seguem visíveis. */}
+    <button type="button" class="menu-botao" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menu" hidden>
+      <span class="menu-botao__linhas" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+    <nav class="menu" id="menu-principal" aria-label="Menu principal">
       {nav.map(([href, label, dica]) => <a href={href} title={dica} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
     </nav>
   </header>
@@ -166,7 +175,7 @@ const nav = [
   </>}
 
   {home ? <slot /> : (
-    <main class="pagina">
+    <main class="pagina" id="conteudo" tabindex="-1">
       {ghost && <span class="ghost" aria-hidden="true">{ghost}</span>}
       <slot />
     </main>
@@ -176,7 +185,7 @@ const nav = [
     <div class="rodape__inner">
       <p>Escrito por uma pessoa, construído e publicado com IA. Todo o conteúdo é markdown, num <a class="inline" href={SITE.repo} target="_blank" rel="noopener noreferrer" title="Ver o código deste site no GitHub (github.com)">repositório público</a>. Textos e imagens: <a class="inline" href="https://creativecommons.org/licenses/by-nd/4.0/deed.pt-br" target="_blank" rel="license noopener noreferrer" title="Licença Creative Commons Atribuição-SemDerivações 4.0 (creativecommons.org)">CC BY-ND 4.0</a>. Código: MIT.</p>
       <nav>
-        <a href="/rss.xml" title="Assinar os artigos por RSS">RSS</a><a href="/llms.txt" title="Índice do site para IAs (llms.txt)">llms.txt</a><a href="/autores/" title="Autores: quem escreve os artigos e tutoriais">Autores</a>
+        <a href="/rss.xml" title="Assinar os artigos por RSS">RSS</a><a href="/llms.txt" title="Índice do site para IAs (llms.txt)">llms.txt</a><a href="/autores/" title="Autores: quem escreve os artigos e tutoriais">Autores</a><a href="/en/" hreflang="en" lang="en" title="A short summary in English">English</a>
         {redes.map(([href, rede, dominio]) => <a href={href} target="_blank" rel={rede === 'YouTube' ? 'noopener noreferrer' : 'me noopener noreferrer'} title={rede === 'YouTube' ? `IA Hoje no YouTube (${dominio})` : `${SITE.nome} no ${rede} (${dominio})`}>{rede}</a>)}
         <a href="/privacidade/" title="Política de privacidade (LGPD e GDPR)">Privacidade</a><a href={`${SITE.repo}/blob/main/LICENSE-CONTENT.md`} target="_blank" rel="noopener noreferrer" title="Licenças: textos e imagens em CC BY-ND 4.0, código em MIT (github.com)">Licenças</a><button type="button" class="rodape__cookies" title="Rever a escolha sobre cookies de medição" data-abrir-consentimento>Cookies</button>
       </nav>
@@ -199,6 +208,7 @@ const nav = [
     // e um script condicional acabava rodando na home junto com o motor dela.
     import "../scripts/consentimento.ts";
     import "../scripts/eventos.ts";
+    import "../scripts/menu.ts";
     if (document.querySelector("canvas.gl-page")) import("../scripts/site.js");
   </script>
 </body>

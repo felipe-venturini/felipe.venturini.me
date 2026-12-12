@@ -50,6 +50,8 @@ function header() {
   const onScroll = () => {
     const y = window.scrollY;
     topo.classList.toggle("is-scrolled", y > 40);
+    // menu do celular aberto: o cabeçalho não some
+    if (topo.classList.contains("menu-aberto")) { last = y; return; }
     if (Math.abs(y - last) > 6) {
       topo.classList.toggle("is-hidden", y > last && y > 160);
       last = y;

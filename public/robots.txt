@@ -17,4 +17,3 @@ User-agent: CCBot
 Allow: /
 
 Sitemap: https://felipe.venturini.me/sitemap.xml
-Sitemap: https://felipe.venturini.me/sitemap-index.xml

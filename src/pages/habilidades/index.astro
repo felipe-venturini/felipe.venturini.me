@@ -37,7 +37,7 @@ const grafo = {
       <h2 id="legenda-titulo" class="label">Como ler as notas</h2>
       <ul>
         {dados.legenda.map(([n, txt]) => (
-          <li><span class="estrelas" role="img" aria-label={`Nota ${n} de 5`} style={`--n:${n}`}></span><span>{txt}</span></li>
+          <li><span class="estrelas" role="img" aria-label={`Nota ${n} de 5`} style={`--n:${n}`}></span><span class="legenda__valor" aria-hidden="true">{n}</span><span>{txt}</span></li>
         ))}
       </ul>
       <p class="legenda__nota">Meia estrela é o meio do caminho entre duas notas. Nota é autoavaliação, não avaliação de produto.</p>
@@ -62,7 +62,7 @@ const grafo = {
                 <span class="dominio__numero" aria-hidden="true">{nota(i.nota)}</span>
               </div>
               {i.link && (() => { const [rotulo, tipo] = tipoDoLink(i.link!); return (
-                <a class="dominio__link" href={i.link} title={`${i.nome}: ${rotulo.toLowerCase()} no site`} data-content-type={`dominio_${tipo}`} data-content-id={i.id}>{rotulo} <span aria-hidden="true">→</span></a>
+                <a class="dominio__link" href={i.link} aria-label={`${rotulo} sobre ${i.nome}`} title={`${i.nome}: ${rotulo.toLowerCase()} no site`} data-content-type={`dominio_${tipo}`} data-content-id={i.id}>{rotulo} <span aria-hidden="true">→</span></a>
               ); })()}
             </li>
           ))}

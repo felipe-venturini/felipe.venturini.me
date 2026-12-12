@@ -14,12 +14,24 @@ const { i } = Astro.props;
 const { Content } = await render(i);
 const atualizado = i.data.atualizado ?? modificadoDe(i);
 const dominio = i.data.link && new URL(i.data.link).hostname.replace(/^www\./, '');
+const tipo = i.data.schema;
 const ld = {
-  '@context': 'https://schema.org', '@type': 'CreativeWork', name: i.data.titulo, description: i.data.descricao,
+  '@context': 'https://schema.org', '@type': tipo, '@id': `${SITE.url}/portfolio/${i.id}/#projeto`, name: i.data.titulo, description: i.data.descricao,
   url: `${SITE.url}/portfolio/${i.id}/`, dateCreated: i.data.data.toISOString(), dateModified: atualizado.toISOString(),
   creativeWorkStatus: i.data.status, author: { '@id': `${SITE.url}/#pessoa` }, inLanguage: 'pt-BR',
   ...(i.data.link ? { sameAs: i.data.link } : {}),
+  ...(tipo === 'SoftwareSourceCode' && i.data.link ? { codeRepository: i.data.link, license: 'https://opensource.org/licenses/MIT' } : {}),
+  ...(tipo === 'PodcastSeries' ? { genre: 'Notícias de inteligência artificial', publisher: { '@id': `${SITE.url}/#pessoa` } } : {}),
 };
+// IA Hoje: o resumo de números entra logo depois da seção "O que é hoje" (antes do próximo h2).
+let antes = '', depois = '';
+if (i.id === 'ia-hoje') {
+  const { experimental_AstroContainer: AC } = await import('astro/container');
+  const html = await (await AC.create()).renderToString(Content);
+  const ini = html.search(/<h2[^>]*>O que é hoje/);
+  const corte = ini >= 0 ? html.slice(ini + 4).search(/<h2/) : -1;
+  [antes, depois] = corte >= 0 ? [html.slice(0, ini + 4 + corte), html.slice(ini + 4 + corte)] : [html, ''];
+}
 ---
 <Base titulo={`${i.data.titulo} · Portfólio`} tituloSeo={i.data.tituloSeo} descricao={i.data.descricao} imagem={i.data.capa} imagemAlt={i.data.capaAlt} md={`/portfolio/${i.id}.md`}
   atualizado={atualizado} tags={i.data.tags} idConteudo={i.id} ghost="P">
@@ -35,8 +47,10 @@ const ld = {
         <span class="repo__v">{dominio} <span aria-hidden="true">↗</span></span>
       </a>
     )}
-    <div class="prosa"><Content /></div>
-    {i.id === 'ia-hoje' && <><ProvaIaHoje /><EpisodioIaHoje /><ImprensaIaHoje /></>}
+    {i.id === 'ia-hoje'
+      ? <><div class="prosa"><Fragment set:html={antes} /></div><ProvaIaHoje />{depois && <div class="prosa"><Fragment set:html={depois} /></div>}<EpisodioIaHoje /><ImprensaIaHoje /></>
+      : <div class="prosa"><Content /></div>}
+    <p class="fecho-projeto reveal">O que eu testo nos laboratórios vira método no trabalho com empresas: automação com IA, BI e medição rodando em produção. Se isso faz sentido para o seu time, <a href="/vamos-conversar/" title="Vamos conversar: assuntos e canais de contato" data-content-type="fecho_projeto" data-content-id={i.id}>vamos conversar</a>.</p>
     <p class="meta reveal"><a href={`/portfolio/${i.id}.md`} title={`Ver ${i.data.titulo} em markdown`}>ver em markdown</a> · <a href="/portfolio/" title="Ver todos os projetos">todos os projetos</a></p>
   </article>
 </Base>

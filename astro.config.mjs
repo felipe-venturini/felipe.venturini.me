@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
 import fs from 'node:fs';
-import { comHora, modificado, rehypeSoPublicados } from './src/datas.mjs';
+import { comHora, modificado, ultimoCommit, rehypeSoPublicados } from './src/datas.mjs';
 import { paginas } from './scripts/paginas.mjs';
 
 const SITE = 'https://felipe.venturini.me';
@@ -27,6 +27,27 @@ function datas() {
     }
   }
   for (const pagina of ['sobre', 'privacidade', 'vamos-conversar']) if (fs.existsSync(`${pagina}.md`)) registrar(`${pagina}.md`, `${SITE}/${pagina}/`);
+  for (const f of fs.readdirSync('portfolio').filter((f) => f.endsWith('.md'))) registrar(`portfolio/${f}`, `${SITE}/portfolio/${f.replace(/\.md$/, '')}/`);
+  // Autores, listas, home e páginas montadas em .astro: o commit mais recente do arquivo da página ou do que ela lista.
+  const agora = new Date();
+  const maisRecente = (...ds) => ds.filter((d) => d && d <= agora).sort((a, b) => b - a)[0];
+  const daSecao = (secao) => maisRecente(...[...mapa].filter(([u]) => u.startsWith(`${SITE}/${secao}/`)).map(([, d]) => d));
+  for (const f of fs.existsSync('autores') ? fs.readdirSync('autores').filter((f) => f.endsWith('.md')) : []) {
+    const d = ultimoCommit(`autores/${f}`); if (d) mapa.set(`${SITE}/autores/${f.replace(/\.md$/, '')}/`, d);
+  }
+  const paginas = {
+    'artigos/': [ultimoCommit('src/pages/artigos/index.astro'), daSecao('artigos')],
+    'tutoriais/': [ultimoCommit('src/pages/tutoriais/index.astro'), daSecao('tutoriais')],
+    'portfolio/': [ultimoCommit('src/pages/portfolio/index.astro'), daSecao('portfolio')],
+    'autores/': [ultimoCommit('src/pages/autores/index.astro'), daSecao('autores')],
+    'habilidades/': [ultimoCommit('src/pages/habilidades/index.astro'), ultimoCommit('src/data/dominio.json')],
+    'en/': [ultimoCommit('src/pages/en/index.astro'), ultimoCommit('src/data/ia-hoje.json')],
+  };
+  for (const [u, ds] of Object.entries(paginas)) { const d = maisRecente(...ds); if (d) mapa.set(`${SITE}/${u}`, d); }
+  const home = maisRecente(ultimoCommit('src/pages/index.astro'), ultimoCommit('src/data/ia-hoje.json'), ...[...mapa.values()]);
+  if (home) mapa.set(`${SITE}/`, home);
+  // Fallback: o commit mais recente do site (nenhuma URL do sitemap fica sem lastmod).
+  mapa.set('*', maisRecente(ultimoCommit('.'), home));
   return mapa;
 }
 
@@ -84,7 +105,7 @@ export default defineConfig({
   integrations: [sitemap({
     filter: (pagina) => !pagina.includes('/404') && !redirecionados.includes(pagina),
     serialize(item) {
-      const d = lastmod.get(item.url);
+      const d = lastmod.get(item.url) ?? lastmod.get('*');
       if (d) item.lastmod = d.toISOString();
       return item;
     },

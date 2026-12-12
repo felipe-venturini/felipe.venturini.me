@@ -19,7 +19,7 @@
   --ink: #ededea;
   --ink-dim: #a3a39d;
   --ink-faint: #5c5c58; /* só para traços e detalhes decorativos */
-  --ink-muted: #85857f; /* texto secundário: contraste 5,3:1 sobre o fundo (WCAG AA) */
+  --ink-muted: #94948e; /* texto secundário: contraste 6,5:1 sobre o fundo e 5,6:1 sobre os cartões (WCAG AA) */
   --ink-ghost: rgba(237, 237, 234, 0.04);
 
   /* acento âmbar */
@@ -323,8 +323,13 @@ html { background: var(--bg); }
 /* Véu de leitura do menu: some no topo da página (fundo já é escuro) e entra ao rolar.
    Desce além do cabeçalho e apaga em curva suave, para não deixar emenda reta sobre as partículas. */
 .topo::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 4.5rem); z-index: -1; pointer-events: none;
-  background: linear-gradient(to bottom, rgba(10,10,11,.86) 0%, rgba(10,10,11,.74) 30%, rgba(10,10,11,.5) 52%, rgba(10,10,11,.26) 70%, rgba(10,10,11,.1) 84%, rgba(10,10,11,.03) 93%, rgba(10,10,11,0) 100%);
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 1.4rem); z-index: -1; pointer-events: none;
+  /* Fundo de verdade ao rolar: escuro translúcido com desfoque, para nenhum título passar por baixo do menu.
+     A borda de baixo apaga numa máscara curta, sem a faixa reta que marcava sobre as partículas. */
+  background: rgba(10,10,11,.8);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 1.4rem), rgba(0,0,0,.5) calc(100% - .7rem), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 1.4rem), rgba(0,0,0,.5) calc(100% - .7rem), transparent 100%);
   opacity: 0; transition: opacity .5s var(--ease);
 }
 .topo.is-scrolled::before { opacity: 1; }
@@ -340,9 +345,10 @@ html { background: var(--bg); }
 @media (max-width: 720px) {
   .topo { padding-left: 1.1rem; flex-wrap: wrap; }
   .topo::before { opacity: .9; }
-  .marca span { display: none; }
   .menu { gap: .3rem 1rem; }
   .menu a { font-size: .62rem; letter-spacing: .16em; }
+  /* Sem JavaScript o menu continua aberto (em linhas); com JavaScript vira hambúrguer. */
+  html.no-js .marca span { display: none; }
 }
 
 /* página editorial */
@@ -671,3 +677,111 @@ button, .cta, .repo, .consent__btn, .copiar, .episodio__play, .comece a, .relaci
 .destaques__lista li::before { content: none; }
 .destaques__lista a { text-decoration: none; }
 .destaques__lista a:hover { color: var(--amber); }
+
+/* ============================================================
+   Ajustes de leitura, toque e acessibilidade (dez/2026)
+   ============================================================ */
+
+/* Pular para o conteúdo: escondido até receber o foco do teclado. */
+.pular { position: fixed; top: .8rem; left: .8rem; z-index: 1001; padding: .8rem 1.1rem; border-radius: 10px; background: var(--amber); color: #0a0a0b; font-family: var(--font-mono); font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; transform: translateY(-160%); transition: transform .25s var(--ease); }
+.pular:focus, .pular:focus-visible { transform: none; outline-color: #fff; }
+main:focus { outline: none; }
+
+/* Menu hambúrguer (até 720px, só com JavaScript). */
+.menu-botao { display: none; }
+@media (max-width: 720px) {
+  html.js .topo { flex-wrap: nowrap; }
+  html.js .menu-botao[hidden] { display: none; }
+  html.js .menu-botao { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -.4rem; padding: 0; border: 1px solid rgba(237,237,234,.18); border-radius: 12px; background: rgba(10,10,11,.55); color: var(--ink); cursor: pointer; }
+  .menu-botao__linhas { position: relative; width: 18px; height: 12px; }
+  .menu-botao__linhas span { position: absolute; left: 0; width: 100%; height: 1.5px; border-radius: 2px; background: currentColor; transition: transform .35s var(--ease), opacity .25s var(--ease); }
+  .menu-botao__linhas span:nth-child(1) { top: 0; }
+  .menu-botao__linhas span:nth-child(2) { top: 5.25px; }
+  .menu-botao__linhas span:nth-child(3) { bottom: 0; }
+  .menu-aberto .menu-botao { border-color: var(--amber); color: var(--amber); }
+  .menu-aberto .menu-botao__linhas span:nth-child(1) { transform: translateY(5.25px) rotate(45deg); }
+  .menu-aberto .menu-botao__linhas span:nth-child(2) { opacity: 0; }
+  .menu-aberto .menu-botao__linhas span:nth-child(3) { transform: translateY(-5.25px) rotate(-45deg); }
+  html.js .menu { display: none; }
+  html.js .menu-aberto .menu {
+    display: flex; flex-direction: column; align-items: stretch; gap: 0;
+    position: absolute; top: calc(100% - .2rem); left: .8rem; right: .8rem;
+    padding: .4rem 1rem; border: 1px solid rgba(237,237,234,.12); border-radius: 16px;
+    background: rgba(12,12,14,.94); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    box-shadow: 0 24px 60px rgba(0,0,0,.6); animation: menu-entra .3s var(--ease);
+  }
+  html.js .menu-aberto .menu a { display: flex; align-items: center; min-height: 48px; font-size: .78rem; letter-spacing: .2em; border-bottom: 1px solid rgba(237,237,234,.08); }
+  html.js .menu-aberto .menu a:last-child { border-bottom: 0; }
+  html.js .menu-aberto .menu a::after { display: none; }
+  html.js .menu-aberto .menu a[aria-current="page"]::before { content: ""; width: 6px; height: 6px; margin-right: .8rem; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+  html.js .menu-aberto::before { opacity: 1; }
+}
+@keyframes menu-entra { from { opacity: 0; transform: translateY(-6px); } }
+
+/* Partículas atrás da coluna de leitura: quase apagadas onde há texto, inteiras nas margens.
+   Assim nenhuma partícula âmbar cruza estrelas, notas ou links âmbar. */
+.gl-page {
+  --coluna: 25rem;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(50% - var(--coluna) - 6rem), rgba(0,0,0,.14) calc(50% - var(--coluna)), rgba(0,0,0,.14) calc(50% + var(--coluna)), #000 calc(50% + var(--coluna) + 6rem), #000 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(50% - var(--coluna) - 6rem), rgba(0,0,0,.14) calc(50% - var(--coluna)), rgba(0,0,0,.14) calc(50% + var(--coluna)), #000 calc(50% + var(--coluna) + 6rem), #000 100%);
+}
+body:has(.pagina__inner--largo) .gl-page { --coluna: 34rem; }
+@media (max-width: 900px) {
+  .gl-page { -webkit-mask-image: none; mask-image: none; opacity: .3; }
+}
+
+/* Alvos de toque de 44px nos links pequenos, sem mudar o desenho: o padding cresce e a margem negativa devolve o espaço. */
+.menu a, .rodape nav a, .rodape__cookies, .seta, .cartao__links a, .dominio__link, .meta a, .compartilhar a, .compartilhar button,
+.cartao__data + .seta, .links--destaques a.links__todos, .label a, .episodio__links a, .imprensa__lista a, .cases a, .destaques__lista a {
+  display: inline-flex; align-items: center; min-height: 44px; padding-block: .7rem; margin-block: -.7rem;
+}
+.rodape nav { row-gap: 1rem; }
+.menu { row-gap: 0; }
+
+/* Cartões: mesma altura na linha, chamada sempre na base, seta nunca sozinha na linha de baixo. */
+.lista--grade > li { display: flex; }
+.lista--grade > li > .cartao { display: flex; flex-direction: column; width: 100%; }
+.lista--grade .cartao > .seta, .lista--grade .cartao > .cartao__cta { margin-top: auto; padding-top: 1.1rem; }
+.lista--grade .cartao > p:last-of-type { margin-bottom: 0; }
+.nw { white-space: nowrap; }
+/* Link só no título; a área clicável se estende ao cartão inteiro por CSS. */
+.cartao--link { cursor: pointer; }
+.cartao--link :is(h2, h3) { position: static; }
+.cartao--link :is(h2, h3) a { color: inherit; }
+.cartao--link :is(h2, h3) a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.cartao--link :is(h2, h3) a:focus-visible { outline: none; }
+.cartao--link:has(:is(h2, h3) a:focus-visible) { outline: 2px solid var(--amber); outline-offset: 3px; }
+.cartao--link .seta, .cartao--link a:not(:is(h2, h3) a) { position: relative; z-index: 2; }
+.cartao--link:hover :is(h2, h3) a { color: var(--amber-bright); }
+.cartao--link:hover .seta { color: var(--amber); gap: .9rem; }
+.cartao__cta { display: inline-flex; gap: .5rem; align-items: center; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-muted); }
+.cartao__meta { display: flex; flex-wrap: wrap; gap: .2rem .8rem; }
+
+/* Texto só para leitor de tela. */
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Contato logo depois da abertura do Sobre. */
+.contato-rapido { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; padding: 1rem 1.2rem; border: 1px solid rgba(245,166,35,.3); border-radius: 12px; background: rgba(22,22,26,.7); font-family: var(--font-mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-muted); }
+.prosa .contato-rapido a { border-bottom: 0; display: inline-flex; align-items: center; min-height: 44px; padding-block: .7rem; margin-block: -.7rem; }
+.contato-rapido__k { color: var(--ink-muted); }
+
+/* Próximo artigo e seguir no LinkedIn. */
+.proximo { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; font-family: var(--font-mono); font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-dim); max-width: none; }
+.proximo strong { color: var(--amber); font-weight: 500; }
+.proximo a { color: var(--amber); display: inline-flex; gap: .4rem; align-items: center; min-height: 44px; padding-block: .7rem; margin-block: -.7rem; text-decoration: underline; text-underline-offset: .25em; }
+
+/* Fecho das páginas de projeto: o laboratório ligado ao trabalho em empresas. */
+.fecho-projeto { margin-top: 3.4rem; padding: 1.3rem 1.4rem; border: 1px solid rgba(245,166,35,.32); border-radius: 14px; background: rgba(22,22,26,.72); color: var(--ink-dim); max-width: none; }
+.fecho-projeto a { color: var(--amber); text-decoration: underline; text-underline-offset: .2em; }
+.episodio__titulo { margin: 0 0 1rem; color: var(--ink-dim); font-size: .98rem; max-width: none; }
+.episodio__titulo a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--amber); text-underline-offset: .2em; }
+
+/* Legenda das notas com o valor em número. */
+.legenda__valor { font-family: var(--font-mono); font-size: .8rem; color: var(--ink); min-width: 1.6rem; }
+
+/* Movimento reduzido: sem animações nem transições longas em lugar nenhum (scramble, fade, menu, partículas já respeitam no JS). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+/* o sublinhado animado do menu acompanha o texto, não a área de toque */
+.menu a::after { bottom: calc(.7rem - 4px); }

@@ -1,22 +1,27 @@
 ---
 // Cartão de projeto do Portfólio: selo de estado, título com link, uma frase, atualização e próximo passo.
+// O título é o link do cartão inteiro (área clicável estendida por CSS); o próximo passo fica por cima, clicável à parte.
+// A seta ↗ vai colada à última palavra (.nw) para nunca cair sozinha na linha de baixo.
 import { modificadoDe, dataBR } from '../lib';
 const { i } = Astro.props as { i: any };
 const externo = (h: string) => /^https?:/.test(h);
 const dominio = (h: string) => new URL(h).hostname.replace(/^www\./, '');
 const href = i.data.pagina ? `/portfolio/${i.id}/` : i.data.link;
 const p = i.data.proximo;
+const partes = (t: string) => { const k = t.lastIndexOf(' '); return k < 0 ? ['', t] : [t.slice(0, k + 1), t.slice(k + 1)]; };
+const [tIni, tFim] = partes(i.data.titulo);
+const [pIni, pFim] = p ? partes(p.texto) : ['', ''];
 ---
-<li class="reveal"><div class="cartao cartao--projeto">
-  <span class="selo">{i.data.status}</span>
+<li class="reveal"><div class={`cartao cartao--projeto${href ? ' cartao--link' : ''}`}>
+  <p class="selo">{i.data.status}</p>
   <h3 data-content-type="portfolio" data-content-id={i.id}>
     {href ? (externo(href)
-      ? <a href={href} target="_blank" rel="noopener noreferrer" title={`Abrir ${i.data.titulo} (${dominio(href)})`}>{i.data.titulo} ↗</a>
+      ? <a href={href} target="_blank" rel="noopener noreferrer" title={`Abrir ${i.data.titulo} (${dominio(href)})`}>{tIni}<span class="nw">{tFim} <span aria-hidden="true">↗</span></span></a>
       : <a href={href} title={`Ver a página do projeto ${i.data.titulo}`}>{i.data.titulo}</a>) : i.data.titulo}
   </h3>
   <p>{i.data.resumo ?? i.data.descricao}</p>
   <p class="cartao__data">Atualizado em {dataBR(i.data.atualizado ?? modificadoDe(i))}</p>
   {p && (externo(p.href)
-    ? <a class="seta" href={p.href} target="_blank" rel="noopener noreferrer" title={`${p.texto} (${dominio(p.href)})`} data-content-type="proximo_passo" data-content-id={i.id}>{p.texto} <span aria-hidden="true">↗</span></a>
-    : <a class="seta" href={p.href} title={p.texto} data-content-type="proximo_passo" data-content-id={i.id}>{p.texto} <span aria-hidden="true">→</span></a>)}
+    ? <a class="seta" href={p.href} target="_blank" rel="noopener noreferrer" title={`${p.texto} (${dominio(p.href)})`} data-content-type="proximo_passo" data-content-id={i.id}>{pIni}<span class="nw">{pFim} <span aria-hidden="true">↗</span></span></a>
+    : <a class="seta" href={p.href} title={p.texto} data-content-type="proximo_passo" data-content-id={i.id}>{pIni}<span class="nw">{pFim} <span aria-hidden="true">→</span></span></a>)}
 </div></li>

@@ -7,6 +7,7 @@ data: 2025-05-19
 atualizado: 2026-12-11
 status: No ar todos os dias
 grupo: No ar
+schema: PodcastSeries
 ordem: 1
 pagina: true
 link: https://www.youtube.com/@iahojenews

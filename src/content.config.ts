@@ -55,6 +55,8 @@ const portfolio = defineCollection({
     capa: z.string().optional(), capaAlt: z.string().optional(),
     // Uma linha para o cartão do mapa de projetos (sem o campo, usa a descrição).
     resumo: z.string().optional(),
+    // Tipo do schema.org da página do projeto (o author aponta sempre para o @id da pessoa).
+    schema: z.enum(['CreativeWork', 'SoftwareSourceCode', 'PodcastSeries', 'WebSite']).default('CreativeWork'),
     // O próximo passo de quem visita o cartão: um link com texto curto.
     proximo: z.object({ texto: z.string(), href: z.string() }).optional() }),
 });

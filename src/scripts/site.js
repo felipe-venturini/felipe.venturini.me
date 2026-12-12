@@ -110,6 +110,9 @@ if (reduce) {
     start: "top 90%",
     onEnter: (batch) =>
       gsap.to(batch, { opacity: 1, y: 0, duration: 1.1, ease: "power3.out", stagger: 0.09, overwrite: true }),
+    // rolagem rápida ou âncora: o que já passou da tela fica visível na hora (conteúdo nunca depende da animação)
+    onLeave: (batch) => gsap.set(batch, { opacity: 1, y: 0, overwrite: true }),
+    onEnterBack: (batch) => gsap.set(batch, { opacity: 1, y: 0, overwrite: true }),
   });
   document.body.classList.add("revealed");
 

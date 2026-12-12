@@ -7,6 +7,7 @@ data: 2026-12-08T22:00:00-03:00
 atualizado: 2026-12-11
 status: Laboratório aberto, open source
 grupo: Laboratório aberto
+schema: SoftwareSourceCode
 ordem: 2
 pagina: true
 link: https://github.com/iahojenews/newsreel
@@ -41,11 +42,6 @@ Hoje o fluxo foi pensado para notícias do dia, porque é isso que o IA Hoje faz
 
 ## Para onde vai
 
-- **Onde está:** a versão publicada no PyPI roda a demo, produz o episódio, os Shorts e o podcast, e tem imagem Docker.
-- **Próximo passo:** mais tipos de cena (mapa, linha do tempo, diferença de código), uma opção de voz mais leve para máquinas com menos memória e métricas de retenção direto da API do YouTube. São ideias, sem data.
-- **Como testar:** comece pela demo; ela não precisa de placa de vídeo nem do modelo de voz.
-- **Como mandar feedback:** abra uma [issue no GitHub](https://github.com/iahojenews/newsreel/issues). Erro, ideia ou formato novo, tudo entra por lá.
+O caminho está aberto nas [issues do GitHub](https://github.com/iahojenews/newsreel/issues): medir o que o IA Hoje entrega hoje, fechar o ciclo de métricas, uma interface local para configurar o canal sem editar arquivo, rodar o modelo de linguagem na própria máquina, distribuir para mais plataformas, experimentar e aprender com os episódios passados, e generalizar a plataforma para outros formatos além de notícias.
 
-O passo a passo para instalar, configurar e deixar o jornal rodando sozinho está no [tutorial do newsreel](/tutoriais/jornal-diario-em-video-com-ia-newsreel/).
-
-As peças que ele junta, com a nota de cada uma, estão em [Habilidades](/habilidades/#video).
+São ideias em aberto, sem data prometida. É laboratório, e cada passo só anda quando o anterior se prova no ar. Se você testar e encontrar um problema, ou tiver uma ideia de formato, [abra uma issue](https://github.com/iahojenews/newsreel/issues): é lá que o caminho se decide.

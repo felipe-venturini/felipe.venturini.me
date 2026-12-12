@@ -1,14 +1,16 @@
 ---
 import { dataBR } from '../lib';
 // nivel: o cabeçalho do card segue o da página (h2 logo abaixo do h1; h3 dentro de uma seção com h2).
+// O link fica só no título; a área clicável se estende ao cartão inteiro por CSS (.cartao--link).
+// Data, nível e ficha ficam fora do link, como texto separado.
 const { href, titulo, descricao, data, capa, selo, ficha = [], nivel = 2 } = Astro.props;
 const Titulo = nivel === 3 ? 'h3' : 'h2';
 ---
-<li class="reveal"><a class="cartao" href={href} title={`Ler: ${titulo}`}>
-  {capa && <img src={capa} alt={`Capa: ${titulo}`} loading="lazy" width="1600" height="900" />}
-  <span class="selo">{selo ?? (data && dataBR(data))}</span>
-  <Titulo>{titulo}</Titulo>
+<li class="reveal"><article class="cartao cartao--link">
+  {capa && <img src={capa} alt="" loading="lazy" width="1600" height="900" />}
+  <p class="selo cartao__meta">{selo ?? (data && <time datetime={data.toISOString()}>{dataBR(data)}</time>)}</p>
+  <Titulo><a href={href} title={`Ler: ${titulo}`}>{titulo}</a></Titulo>
   <p>{descricao}</p>
   {ficha.length > 0 && <dl class="cartao__ficha">{ficha.map(([k, v]: [string, string]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-  <span class="seta">Ler <span aria-hidden="true">→</span></span>
-</a></li>
+  <span class="cartao__cta" aria-hidden="true">Ler <span>→</span></span>
+</article></li>

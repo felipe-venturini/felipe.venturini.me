@@ -12,8 +12,15 @@ export const SITE = {
   // Contato: WhatsApp aparece em Vamos conversar e no fim da home. E-mail vazio fica oculto em todo o site.
   whatsapp: 'https://wa.me/@felipeventurini',
   email: 'felipe@venturini.me',
-  // Projetos que entram no sameAs do JSON-LD da pessoa.
-  projetos: ['https://github.com/iahojenews/newsreel', 'https://github.com/felipe-venturini/mind-plus-plus', 'https://wefta.ai/'],
+  // Projetos da pessoa: entram no JSON-LD como subjectOf (o sameAs fica só com perfis pessoais).
+  projetos: [
+    { nome: 'newsreel', url: 'https://github.com/iahojenews/newsreel' },
+    { nome: 'Mind++', url: 'https://github.com/felipe-venturini/mind-plus-plus' },
+    { nome: 'Wefta', url: 'https://wefta.ai/' },
+    { nome: 'IA Hoje', url: 'https://www.youtube.com/@iahojenews' },
+  ],
+  // Frase de posicionamento (description da pessoa no JSON-LD).
+  posicionamento: 'Head de Inovação na Sioux, em São Paulo, com 17 anos no digital: constrói automação e produtos de IA em produção, ligando BI, ETL e mídia à decisão.',
   // Redes opcionais: preenchidas, aparecem no rodapé (com rel="me") e no sameAs do JSON-LD.
   x: 'https://x.com/fventurini',
   instagram: 'https://www.instagram.com/felipeventurini/',

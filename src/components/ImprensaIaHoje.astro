@@ -13,7 +13,7 @@ const materias = dados.imprensa.filter((m) => m.confirmada && m.data);
     <Titulo class="imprensa__titulo">Saiu na imprensa</Titulo>
     <ul class="imprensa__lista">
       {materias.map((m) => (
-        <li><a href={m.url} data-content-type="imprensa" data-content-id={m.veiculo} target="_blank" rel="noopener noreferrer" title={`Ler a matéria no ${m.veiculo} (${new URL(m.url).hostname.replace(/^www\./, '')})`}>{m.veiculo}</a> · {dataBR(new Date(`${m.data}T12:00:00-03:00`))} · {m.angulo.charAt(0).toUpperCase() + m.angulo.slice(1)}.</li>
+        <li><a href={m.url} data-content-type="imprensa" data-content-id={m.veiculo} target="_blank" rel="noopener noreferrer" title={`Ler a matéria no ${m.veiculo} (${new URL(m.url).hostname.replace(/^www\./, '')})`}>{m.veiculo}</a> · {dataBR(new Date(`${m.data}T12:00:00-03:00`))} · {m.angulo.charAt(0).toUpperCase() + m.angulo.slice(1)}{/[”.]$/.test(m.angulo) ? '' : '.'}</li>
       ))}
     </ul>
   </section>
