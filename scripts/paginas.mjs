@@ -334,7 +334,10 @@ export function revisar(dist, { reescrever = true } = {}) {
       continue;
     }
     if (reescrever) {
-      const novo = novaGuia(barraFinal(dist, html));
+      // email_off: a ofuscação de e-mail da Cloudflare troca o endereço por um script; sem JavaScript ele some.
+      // Os comentários pedem para ela deixar o e-mail como texto real (e o mailto: funcionando).
+      const semOfuscar = (h) => h.includes('<!--email_off-->') ? h : h.replace(/<body([^>]*)>/, '<body$1><!--email_off-->').replace(/<\/body>/, '<!--/email_off--></body>');
+      const novo = semOfuscar(novaGuia(barraFinal(dist, html)));
       if (novo !== html) fs.writeFileSync(arquivo, (html = novo));
     }
     erros.push(...linksExternos(dist, arquivo, html));
