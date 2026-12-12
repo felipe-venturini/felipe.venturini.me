@@ -26,7 +26,7 @@ const dominio = i.data.link && new URL(i.data.link).hostname.replace(/^www\./, '
 const relacoes = (await Promise.all(i.data.relacoes.map((id: string) => getEntry('biblioteca', id)))).filter(Boolean) as any[];
 const revisado = i.data.revisado ?? modificadoDe(i);
 ---
-<Base titulo={`${i.data.titulo} · Habilidades`} tituloSeo={tituloSeo} descricao={descricao} md={`/habilidades/${i.id}.md`}
+<Base trilha={false} titulo={`${i.data.titulo} · Habilidades`} tituloSeo={tituloSeo} descricao={descricao} md={`/habilidades/${i.id}.md`}
   atualizado={modificadoDe(i)} tags={i.data.tags} idConteudo={i.id} ghost="H">
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(ldBiblioteca(i))} />
   <article class="pagina__inner">

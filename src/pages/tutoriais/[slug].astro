@@ -15,7 +15,7 @@ const { Content } = await render(t);
 const autor = await autorDe(t);
 const ld = ldConteudo(t, 'tutoriais', 'TechArticle', autor, { proficiencyLevel: t.data.nivel, ...(t.data.repo && { isBasedOn: t.data.repo }) });
 ---
-<Base titulo={t.data.titulo} tituloSeo={t.data.tituloSeo} descricao={t.data.descricao} imagem={t.data.capa} imagemAlt={t.data.capaAlt} tipo="article" md={`/tutoriais/${t.id}.md`}
+<Base trilha={false} titulo={t.data.titulo} tituloSeo={t.data.tituloSeo} descricao={t.data.descricao} imagem={t.data.capa} imagemAlt={t.data.capaAlt} tipo="article" md={`/tutoriais/${t.id}.md`}
   publicado={t.data.data} atualizado={modificadoDe(t)} tags={t.data.tags} idConteudo={t.id} autor={autor.data.nome}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
   <article class="pagina__inner">

@@ -13,9 +13,11 @@ import fonteTitulo from '@fontsource-variable/fraunces/files/fraunces-latin-opsz
 interface Props {
   titulo?: string; tituloSeo?: string; descricao?: string; imagem?: string; tipo?: string; md?: string; home?: boolean; ghost?: string; glyph?: string;
   publicado?: Date; atualizado?: Date; tags?: string[]; idConteudo?: string; imagemAlt?: string; autor?: string; idioma?: 'pt-BR' | 'en'; indexar?: boolean;
+  // trilha={false}: a página já traz a própria BreadcrumbList no JSON-LD (artigos, tutoriais, habilidades e autores).
+  trilha?: boolean;
 }
 const { titulo, tituloSeo, descricao = SITE.descricao, imagem = '/og.png', tipo = 'website', md, home = false, ghost, glyph,
-  publicado, atualizado, tags = [], idConteudo, imagemAlt, autor = SITE.nome, idioma = 'pt-BR', indexar = true } = Astro.props;
+  publicado, atualizado, tags = [], idConteudo, imagemAlt, autor = SITE.nome, idioma = 'pt-BR', indexar = true, trilha = true } = Astro.props;
 // tituloSeo: título curto para a aba e os buscadores quando o título da página passa de 60 caracteres.
 const t = tituloSeo ?? (titulo ? `${titulo} · ${SITE.nome}` : SITE.titulo);
 // Canonical sempre com barra no final: a mesma forma dos links internos, do sitemap e do JSON-LD.
@@ -55,10 +57,21 @@ const redes = [
   [SITE.linkedin, 'LinkedIn', 'linkedin.com'], [SITE.github, 'GitHub', 'github.com'], [SITE.youtube, 'YouTube', 'youtube.com'], [SITE.x, 'X', 'x.com'],
   [SITE.instagram, 'Instagram', 'instagram.com'], [SITE.facebook, 'Facebook', 'facebook.com'],
 ].filter(([href]) => href);
+// Trilha de navegação (BreadcrumbList) das páginas indexáveis: Início > seção > página. A última é a própria página.
+const nomeSecao: Record<string, string> = { artigos: 'Artigos', tutoriais: 'Tutoriais', habilidades: 'Habilidades', portfolio: 'Portfólio', autores: 'Autores', sobre: 'Sobre' };
+const nomePagina = partes.length === 1 ? (nomeSecao[partes[0]] ?? titulo) : titulo?.replace(/ · [^·]+$/, '');
+const migalhas = !home && !erro && indexar && trilha && idioma === 'pt-BR' && partes.length && nomePagina
+  ? { '@type': 'BreadcrumbList', '@id': `${canonical}#trilha`, itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Início', item: `${SITE.url}/` },
+      ...(partes.length > 1 ? [{ '@type': 'ListItem', position: 2, name: nomeSecao[partes[0]] ?? partes[0], item: `${SITE.url}/${partes[0]}/` }] : []),
+      { '@type': 'ListItem', position: partes.length > 1 ? 3 : 2, name: nomePagina, item: canonical },
+    ] }
+  : null;
 const grafo = { '@context': 'https://schema.org', '@graph': [
   pessoa,
   { '@type': 'WebSite', '@id': `${SITE.url}/#site`, url: `${SITE.url}/`, name: SITE.titulo, description: SITE.descricao, inLanguage: 'pt-BR', author: { '@id': pessoa['@id'] }, publisher: { '@id': pessoa['@id'] },
     copyrightHolder: { '@id': pessoa['@id'] }, license: 'https://creativecommons.org/licenses/by-nd/4.0/deed.pt-br' },
+  ...(migalhas ? [migalhas] : []),
 ] };
 const nav = [
   ['/artigos/', 'Artigos', 'Artigos: bastidores do que eu construo com IA'],

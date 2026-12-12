@@ -13,7 +13,7 @@ const { Content } = await render(a);
 const autor = await autorDe(a);
 const ld = ldConteudo(a, 'artigos', 'BlogPosting', autor);
 ---
-<Base titulo={a.data.titulo} tituloSeo={a.data.tituloSeo} descricao={a.data.descricao} imagem={a.data.capa} tipo="article" md={`/artigos/${a.id}.md`}
+<Base trilha={false} titulo={a.data.titulo} tituloSeo={a.data.tituloSeo} descricao={a.data.descricao} imagem={a.data.capa} tipo="article" md={`/artigos/${a.id}.md`}
   publicado={a.data.data} atualizado={modificadoDe(a)} imagemAlt={a.data.capa ? (a.data.capaAlt ?? `Capa do artigo: ${a.data.titulo}`) : undefined} tags={a.data.tags} idConteudo={a.id} autor={autor.data.nome}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
   <article class="pagina__inner">

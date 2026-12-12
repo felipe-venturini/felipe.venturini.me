@@ -26,7 +26,7 @@ const links = [
   a.data.site && ['Site', a.data.site, new URL(a.data.site).hostname.replace(/^www\./, '')],
 ].filter(Boolean) as string[][];
 ---
-<Base titulo={`${a.data.nome} · Autores`} descricao={a.data.bio} md={`/autores/${a.id}.md`} tipo="profile" autor={a.data.nome} ghost={a.data.nome[0]}>
+<Base trilha={false} titulo={`${a.data.nome} · Autores`} descricao={a.data.bio} md={`/autores/${a.id}.md`} tipo="profile" autor={a.data.nome} ghost={a.data.nome[0]}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
   <article class="pagina__inner">
     <p class="label reveal"><a href="/autores/" title="Ver todos os autores">Autores</a></p>

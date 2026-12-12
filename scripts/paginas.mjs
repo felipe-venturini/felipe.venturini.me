@@ -273,6 +273,39 @@ function acessibilidadeCss() {
   return erros;
 }
 
+const SITE = 'https://felipe.venturini.me';
+
+// Trilha de navegação (BreadcrumbList) no JSON-LD: toda página indexável tem uma, menos a home (a raiz e /en/).
+// ListItem com position 1, 2, 3..., name preenchido, item com URL do próprio site que existe no build, na forma
+// da canonical, e o último item é a própria página.
+export function trilha(dist, arquivo, html) {
+  const rel = '/' + path.relative(dist, arquivo).replace(/index\.html$/, '');
+  if (/<meta name="robots" content="[^"]*noindex/.test(html) || rel === '/' || rel === '/en/' || arquivo.endsWith(`${path.sep}404.html`)) return [];
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  const listas = [];
+  for (const [, json] of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    let o; try { o = JSON.parse(json); } catch { continue; }
+    const andar = (x) => { if (Array.isArray(x)) return x.forEach(andar); if (x && typeof x === 'object') { if (x['@type'] === 'BreadcrumbList') listas.push(x); Object.values(x).forEach(andar); } };
+    andar(o);
+  }
+  if (!listas.length) return [`${rel}: sem BreadcrumbList no JSON-LD`];
+  if (listas.length > 1) return [`${rel}: ${listas.length} BreadcrumbList no JSON-LD (o certo é uma)`];
+  const erros = [];
+  const itens = listas[0].itemListElement ?? [];
+  if (itens.length < 2) erros.push(`${rel}: BreadcrumbList com menos de 2 itens`);
+  itens.forEach((x, i) => {
+    if (x['@type'] !== 'ListItem') erros.push(`${rel}: item ${i + 1} da trilha não é ListItem`);
+    if (x.position !== i + 1) erros.push(`${rel}: item ${i + 1} da trilha com position ${x.position}`);
+    if (!String(x.name ?? '').trim()) erros.push(`${rel}: item ${i + 1} da trilha sem name`);
+    const u = typeof x.item === 'string' ? x.item : x.item?.['@id'];
+    if (!u) { if (i < itens.length - 1) erros.push(`${rel}: item ${i + 1} da trilha sem URL`); return; }
+    if (!u.startsWith(`${SITE}/`) || !u.endsWith('/')) erros.push(`${rel}: item ${i + 1} da trilha fora da forma da canonical: ${u}`);
+    else if (!fs.existsSync(path.join(dist, decodeURIComponent(u.slice(SITE.length)), 'index.html'))) erros.push(`${rel}: item ${i + 1} da trilha aponta para página que não existe: ${u}`);
+    if (i === itens.length - 1 && canonical && u !== canonical) erros.push(`${rel}: último item da trilha (${u}) diferente da canonical (${canonical})`);
+  });
+  return erros;
+}
+
 export function revisar(dist, { reescrever = true } = {}) {
   const avisos = [];
   const erros = [];
@@ -290,6 +323,7 @@ export function revisar(dist, { reescrever = true } = {}) {
     erros.push(...linksExternos(dist, arquivo, html));
     erros.push(...enderecos(dist, arquivo, html));
     erros.push(...cabecalhos(dist, arquivo, html));
+    erros.push(...trilha(dist, arquivo, html));
     // A página de erro fica fora do índice; não precisa dos limites de SEO.
     if (!arquivo.endsWith(`${path.sep}404.html`)) {
       // Título fora de 30 a 60 e descrição fora de 100 a 155 quebram o build; o resto é aviso.
