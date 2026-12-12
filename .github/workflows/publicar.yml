@@ -41,6 +41,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+          # publica também /.well-known/security.txt (arquivos que começam com ponto ficam de fora por padrão)
+          include-hidden-files: true
   deploy:
     needs: build
     runs-on: ubuntu-latest
