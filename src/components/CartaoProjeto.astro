@@ -1,0 +1,22 @@
+---
+// Cartão de projeto do Portfólio: selo de estado, título com link, uma frase, atualização e próximo passo.
+import { modificadoDe, dataBR } from '../lib';
+const { i } = Astro.props as { i: any };
+const externo = (h: string) => /^https?:/.test(h);
+const dominio = (h: string) => new URL(h).hostname.replace(/^www\./, '');
+const href = i.data.pagina ? `/portfolio/${i.id}/` : i.data.link;
+const p = i.data.proximo;
+---
+<li class="reveal"><div class="cartao cartao--projeto">
+  <span class="selo">{i.data.status}</span>
+  <h3 data-content-type="portfolio" data-content-id={i.id}>
+    {href ? (externo(href)
+      ? <a href={href} target="_blank" rel="noopener noreferrer" title={`Abrir ${i.data.titulo} (${dominio(href)})`}>{i.data.titulo} ↗</a>
+      : <a href={href} title={`Ver a página do projeto ${i.data.titulo}`}>{i.data.titulo}</a>) : i.data.titulo}
+  </h3>
+  <p>{i.data.resumo ?? i.data.descricao}</p>
+  <p class="cartao__data">Atualizado em {dataBR(i.data.atualizado ?? modificadoDe(i))}</p>
+  {p && (externo(p.href)
+    ? <a class="seta" href={p.href} target="_blank" rel="noopener noreferrer" title={`${p.texto} (${dominio(p.href)})`} data-content-type="proximo_passo" data-content-id={i.id}>{p.texto} <span aria-hidden="true">↗</span></a>
+    : <a class="seta" href={p.href} title={p.texto} data-content-type="proximo_passo" data-content-id={i.id}>{p.texto} <span aria-hidden="true">→</span></a>)}
+</div></li>
