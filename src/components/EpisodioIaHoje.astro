@@ -10,13 +10,20 @@ const todos = `${SITE.youtube ?? 'https://www.youtube.com/@iahojenews'}/videos`;
 // Título e link do episódio mais recente, lidos no build do feed público da mesma playlist (o site é reconstruído
 // todo dia). Se o feed não responder, a página mostra só o link para todos os episódios.
 let ultimo: { titulo: string; url: string } | null = null;
-try {
-  const xml = await (await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=UULF${CANAL.slice(2)}`, { signal: AbortSignal.timeout(8000) })).text();
-  const entrada = xml.split('<entry>')[1] ?? '';
-  const id = entrada.match(/<yt:videoId>([^<]+)</)?.[1];
-  const titulo = entrada.match(/<title>([^<]+)</)?.[1]?.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-  if (id && titulo) ultimo = { titulo, url: `https://www.youtube.com/watch?v=${id}` };
-} catch {}
+const feeds = [`https://www.youtube.com/feeds/videos.xml?playlist_id=UULF${CANAL.slice(2)}`, `https://www.youtube.com/feeds/videos.xml?channel_id=${CANAL}`];
+// O feed recusa (503) alguns User-Agents; com um cliente simples ele responde. Duas tentativas por feed.
+for (const feed of feeds.flatMap((f) => [f, f])) {
+  if (ultimo) break;
+  try {
+    const r = await fetch(feed, { signal: AbortSignal.timeout(8000), headers: { 'User-Agent': 'curl/8.7.1', Accept: '*/*' } });
+    if (!r.ok) { console.warn(`[episodio] feed do YouTube respondeu ${r.status}: ${feed}`); continue; }
+    // No feed do canal entram os Shorts; fica o primeiro vídeo que não é Short.
+    const entrada = (await r.text()).split('<entry>').slice(1).find((e) => !/\/shorts\//.test(e)) ?? '';
+    const id = entrada.match(/<yt:videoId>([^<]+)</)?.[1];
+    const titulo = entrada.match(/<title>([^<]+)</)?.[1]?.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    if (id && titulo) { ultimo = { titulo, url: `https://www.youtube.com/watch?v=${id}` }; break; }
+  } catch (e) { console.warn(`[episodio] feed do YouTube indisponível: ${(e as Error).message}`); }
+}
 const tituloIframe = ultimo ? `IA Hoje: ${ultimo.titulo} (player do YouTube)` : 'IA Hoje: episódio mais recente (player do YouTube)';
 ---
 <section class="episodio reveal" aria-labelledby="episodio-titulo">
