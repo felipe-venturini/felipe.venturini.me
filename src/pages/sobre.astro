@@ -2,30 +2,66 @@
 import Base from '../layouts/Base.astro';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { Content, frontmatter } from '../../sobre.md';
-import ProvaIaHoje from '../components/ProvaIaHoje.astro';
-import ImprensaIaHoje from '../components/ImprensaIaHoje.astro';
 import FotoFelipe from '../components/FotoFelipe.astro';
-import DominioDestaques from '../components/DominioDestaques.astro';
+import Curriculo from '../components/Curriculo.astro';
 import { SITE } from '../config';
-// O texto do Sobre é um markdown só. Para o bloco "O que eu domino" entrar logo depois de "Agora",
-// o HTML do markdown é dividido antes da seção Trajetória (sem ela, o bloco vai para o fim do texto).
+import { certificados } from '../certificados';
+import { cabecalho, experiencia, formacao, publicacoes } from '../curriculo';
+// O Sobre é o currículo online: cabeçalho, resumo (o parágrafo de abertura do sobre.md), as seções do
+// currículo (src/curriculo.ts, os mesmos dados do PDF) e, no fim, o resto do sobre.md (como eu penso,
+// princípios e este site). Ordem igual à da versão .md (sobre.md.ts).
 const container = await AstroContainer.create();
 const html = await container.renderToString(Content);
-const corte = html.search(/<h2 id="trajet/);
-const [antes, depois] = corte > 0 ? [html.slice(0, corte), html.slice(corte)] : [html, ''];
-// Contato logo depois do parágrafo de abertura (a seção completa continua no fim do texto).
-const fimAbertura = antes.indexOf('</p>') + 4;
-const [abertura, resto] = fimAbertura > 3 ? [antes.slice(0, fimAbertura), antes.slice(fimAbertura)] : ['', antes];
+const fimResumo = html.indexOf('</p>') + 4;
+const [resumo, fim] = fimResumo > 3 ? [html.slice(0, fimResumo), html.slice(fimResumo)] : ['', html];
+const host = (u: string) => new URL(u).hostname.replace(/^www\./, '');
+const contatos = [
+  SITE.email && { href: `mailto:${SITE.email}`, rotulo: SITE.email, title: `Enviar e-mail para ${SITE.email}`, id: 'email' },
+  SITE.linkedin && { href: SITE.linkedin, rotulo: 'LinkedIn', title: `LinkedIn de Felipe Venturini (${host(SITE.linkedin)})`, id: 'linkedin', fora: true },
+  SITE.github && { href: SITE.github, rotulo: 'GitHub', title: `GitHub de Felipe Venturini (${host(SITE.github)})`, id: 'github', fora: true },
+  SITE.whatsapp && { href: SITE.whatsapp, rotulo: 'WhatsApp', title: `Conversar com Felipe Venturini no WhatsApp (${host(SITE.whatsapp)})`, id: 'whatsapp', fora: true },
+  { href: '/en/', rotulo: 'English', title: 'Resumo em inglês', id: 'english', lang: 'en' },
+].filter(Boolean) as { href: string; rotulo: string; title: string; id: string; fora?: boolean; lang?: string }[];
+const atual = experiencia[0];
+// A pessoa do grafo do layout (mesmo @id) ganha a ocupação atual e os certificados.
+const pessoa = { '@context': 'https://schema.org', '@type': 'Person', '@id': `${SITE.url}/#pessoa`,
+  hasOccupation: { '@type': 'Occupation', name: atual.cargos[0].cargo, occupationLocation: { '@type': 'City', name: 'São Paulo' } },
+  worksFor: { '@type': 'Organization', name: atual.empresa, url: atual.url },
+  ...(formacao.length ? { alumniOf: formacao.map((f) => ({ '@type': 'CollegeOrUniversity', name: f.instituicao })) } : {}),
+  hasCredential: certificados.map((c) => ({
+    '@type': 'EducationalOccupationalCredential', name: c.titulo, credentialCategory: 'certificate',
+    recognizedBy: { '@type': 'Organization', name: c.instituicao }, dateCreated: c.data, ...(c.validacao ? { url: c.validacao } : {}),
+  })),
+};
+// Artigos escritos fora do site, com autoria na pessoa do grafo.
+const artigos = publicacoes.map((p) => ({ '@context': 'https://schema.org', '@type': 'Article', headline: p.titulo, url: p.url, datePublished: p.data, inLanguage: 'pt-BR',
+  author: { '@id': `${SITE.url}/#pessoa` }, publisher: { '@type': 'Organization', name: p.veiculo, url: p.veiculoUrl } }));
+const atalhos = [['#experiencia', 'Experiência'], ['#competencias', 'Competências'], ...(formacao.length ? [['#formacao', 'Formação']] : []), ['#cursos', 'Cursos'], ['#imprensa', 'Imprensa'], ...(publicacoes.length ? [['#publicacoes', 'Artigos']] : []), ['#projetos', 'Projetos']];
 ---
-<Base titulo="Sobre" tituloSeo="Sobre Felipe Venturini: inovação, IA, automação e dados" descricao={frontmatter.descricao} md="/sobre.md" ghost="FV" glyph="/fv.svg">
+<Base titulo="Sobre" tituloSeo="Felipe Venturini: currículo, experiência e certificações" descricao={frontmatter.descricao} md="/sobre.md" ghost="FV" glyph="/fv.svg">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify([pessoa, ...artigos])} />
   <article class="pagina__inner">
-    <p class="label reveal">Sobre</p>
-    <h1 data-split>Sobre Felipe Venturini</h1>
-    <a class="repo reveal" href="/curriculo-felipe-venturini.pdf" title="Baixar o currículo de Felipe Venturini em PDF" download data-content-type="curriculo" data-content-id="pdf">
-      <span class="repo__k">Currículo</span><span class="repo__v">Baixar currículo (PDF) <span aria-hidden="true">↓</span></span>
-    </a>
-    <div class="prosa"><FotoFelipe lazy={false} classe="retrato--abertura reveal" /><Fragment set:html={abertura} /><p class="contato-rapido reveal"><span class="contato-rapido__k">Contato</span>{SITE.email && <a href={`mailto:${SITE.email}`} title={`Enviar e-mail para ${SITE.email}`} data-content-type="contato_sobre" data-content-id="email">{SITE.email}</a>}<a href="/vamos-conversar/" title="Vamos conversar: assuntos e canais de contato" data-content-type="contato_sobre" data-content-id="vamos_conversar">Vamos conversar</a><a href="/curriculo-felipe-venturini.pdf" download title="Baixar o currículo de Felipe Venturini em PDF" data-content-type="curriculo" data-content-id="pdf_abertura">Currículo em PDF</a></p><Fragment set:html={resto} /><DominioDestaques /><Fragment set:html={depois} /></div>
-    <ProvaIaHoje />
-    <ImprensaIaHoje />
+    <header class="cv-topo">
+      <FotoFelipe lazy={false} classe="cv-topo__foto reveal" tamanhos="(min-width: 760px) 200px, 40vw" />
+      <div class="cv-topo__texto">
+        <p class="label reveal">Sobre · Currículo</p>
+        <h1 class="reveal">Felipe Venturini<span class="sr-only">: currículo</span></h1>
+        <p class="cv-topo__cargo reveal">{cabecalho.cargo} <span aria-hidden="true">·</span> {cabecalho.cidade}</p>
+        <ul class="cv-topo__contatos reveal" aria-label="Contatos">
+          {contatos.map((c) => <li><a href={c.href} title={c.title} lang={c.lang} data-content-type="contato_sobre" data-content-id={c.id} {...(c.fora ? { target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${c.rotulo} (abre em nova guia)` } : {})}>{c.rotulo}</a></li>)}
+        </ul>
+        <p class="cv-topo__botoes reveal">
+          <a class="cv-botao cv-botao--cheio" href="/curriculo-felipe-venturini.pdf" download title="Baixar o currículo de Felipe Venturini em PDF" data-content-type="curriculo" data-content-id="pdf">Baixar currículo (PDF) <span aria-hidden="true">↓</span></a>
+          <a class="cv-botao" href="/vamos-conversar/" title="Vamos conversar: assuntos e canais de contato" data-content-type="contato_sobre" data-content-id="vamos_conversar">Vamos conversar <span aria-hidden="true">→</span></a>
+        </p>
+      </div>
+    </header>
+    <section class="linha cv-resumo reveal" aria-labelledby="resumo-titulo">
+      <h2 id="resumo-titulo" class="linha__titulo">Resumo profissional</h2>
+      <div class="prosa prosa--resumo"><Fragment set:html={resumo} /></div>
+      <nav class="atalhos" aria-label="Seções do currículo"><ul>{atalhos.map(([href, rotulo]) => <li><a href={href} title={`Ir para ${rotulo}`}>{rotulo}</a></li>)}</ul></nav>
+    </section>
+    <Curriculo />
+    <div class="prosa cv-fim"><Fragment set:html={fim} /></div>
   </article>
 </Base>

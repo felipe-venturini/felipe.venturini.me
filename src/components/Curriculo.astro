@@ -1,0 +1,174 @@
+---
+// Seções do currículo no Sobre, na ordem de um currículo profissional: experiência, competências,
+// formação, cursos, imprensa e projetos. Datas numa coluna à esquerda (no celular, empilhadas).
+// Dados em src/curriculo.ts; nos cursos, os 6 mais recentes à mostra e o resto num bloco que abre sem JavaScript.
+import { experiencia, leitura, frentes, competencias, formacao, cursos, imprensa, publicacoes, projetos, porAno, mdHtml } from '../curriculo';
+import { resumoCertificados as r } from '../certificados';
+import ProvaIaHoje from './ProvaIaHoje.astro';
+// Até 6 visíveis, sem partir um ano entre os dois blocos (ao abrir, a linha do tempo segue sem repetir o ano).
+let corte = Math.min(6, cursos.length);
+while (corte > 0 && corte < cursos.length && cursos[corte].ano === cursos[corte - 1].ano) corte--;
+const cursosVisiveis = porAno(cursos.slice(0, corte));
+const cursosResto = porAno(cursos.slice(corte));
+---
+<section class="linha reveal" id="experiencia" aria-labelledby="experiencia-titulo">
+  <h2 id="experiencia-titulo" class="linha__titulo">Experiência profissional</h2>
+  <p class="linha__intro">{leitura}</p>
+  {experiencia.map((e) => (
+    <div class="linha__empresa">
+      <h3 class="linha__empresa-nome">{e.url ? <a href={e.url} target="_blank" rel="noopener noreferrer" title={`Site da ${e.empresa} (${new URL(e.url).hostname.replace(/^www\./, '')})`} aria-label={`Site da ${e.empresa} (abre em nova guia)`}>{e.empresa}</a> : e.empresa} <span class="linha__empresa-periodo">{e.periodo}</span></h3>
+      <ol class="linha__anos linha__anos--datas">
+        {e.cargos.map((c) => (
+          <li class="linha__ano">
+            <p class="linha__marca linha__marca--data">{c.periodo}</p>
+            <div class="linha__item">
+              <h4 class="linha__nome">{c.cargo}</h4>
+              {c.bullets.length > 0 && <ul class="linha__bullets">{c.bullets.map((b) => <li set:html={mdHtml(b)} />)}</ul>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  ))}
+</section>
+
+<section class="linha reveal" id="competencias" aria-labelledby="competencias-titulo">
+  <h2 id="competencias-titulo" class="linha__titulo">Competências</h2>
+  <ul class="linha__frentes">{frentes.map((f) => <li set:html={mdHtml(f)} />)}</ul>
+  <p class="linha__intro">Ferramentas com nota 5 e 4 na minha autoavaliação, de 0 a 5. As de nota 5 aparecem com destaque.</p>
+  <dl class="competencias">
+    {competencias.map((c) => (
+      <div class="competencias__linha">
+        <dt>{c.nome}</dt>
+        <dd>
+          <ul>
+            {c.itens.map((i) => (
+              <li class={i.nota === 5 ? 'competencias__item competencias__item--5' : 'competencias__item'}>
+                <a href={`/habilidades/#${i.id}`} title={`${i.nome}: ${i.frase}`} data-content-type="dominio_sobre" data-content-id={i.id}>{i.nome}</a>
+                <span class="estrelas" role="img" aria-label={`Nota ${i.nota} de 5`} style={`--n:${i.nota}`}></span>
+              </li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    ))}
+  </dl>
+  <a class="seta" href="/habilidades/" title="Ver tudo o que eu domino, com notas de 0 a 5" data-content-type="dominio_sobre" data-content-id="ver_tudo">Ver todas as habilidades, com notas de 0 a 5 <span aria-hidden="true">→</span></a>
+</section>
+
+{formacao.length > 0 && (
+  <section class="linha reveal" id="formacao" aria-labelledby="formacao-titulo">
+    <h2 id="formacao-titulo" class="linha__titulo">Formação acadêmica</h2>
+    <ol class="linha__anos linha__anos--datas">
+      {formacao.map((f) => (
+        <li class="linha__ano">
+          <p class="linha__marca linha__marca--data">{f.periodo}</p>
+          <div class="linha__item">
+            <h3 class="linha__nome">{f.curso}</h3>
+            <p class="linha__meta">{f.instituicao}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}
+
+<section class="linha reveal" id="cursos" aria-labelledby="cursos-titulo">
+  <h2 id="cursos-titulo" class="linha__titulo">Cursos e certificações</h2>
+  <p class="linha__intro">{r.total} certificados de {r.de} a {r.ate}, em gestão de projetos, agilidade, liderança, SEO, LGPD, IA e Python.</p>
+  {[cursosVisiveis, cursosResto].map((grupos, i) => {
+    const lista = (
+      <ol class="linha__anos">
+        {grupos.map((g) => (
+          <li class="linha__ano">
+            <p class="linha__marca">{g.ano}</p>
+            <ul class="linha__itens">
+              {g.itens.map((c) => (
+                <li class="linha__item linha__item--curso">
+                  {c.imagem && c.pdfUrl
+                    ? <a class="linha__miniatura" href={c.pdfUrl} download title={`Baixar o certificado em PDF: ${c.titulo}`} aria-label={`Baixar o certificado em PDF: ${c.titulo}`}><img src={c.imagem} width={c.tamanho!.w} height={c.tamanho!.h} loading="lazy" decoding="async" alt={`Certificado de conclusão de ${c.titulo}, ${c.instituicao}, ${c.mesAno}`} /></a>
+                    : c.imagem
+                    ? <span class="linha__miniatura"><img src={c.imagem} width={c.tamanho!.w} height={c.tamanho!.h} loading="lazy" decoding="async" alt={`Certificado de conclusão de ${c.titulo}, ${c.instituicao}, ${c.mesAno}`} /></span>
+                    : <span class="linha__selo" aria-hidden="true">{c.instituicao}</span>}
+                  <div>
+                    <h3 class="linha__nome">{c.titulo}</h3>
+                    <p class="linha__meta">{c.instituicao} · {c.tipo} · {c.carga} · <time datetime={c.data}>{c.dataBR}</time></p>
+                    {(c.pdfUrl || c.validacao) && (
+                      <p class="linha__links">
+                        {c.validacao && <a href={c.validacao} target="_blank" rel="noopener noreferrer" title={`Validar o certificado de ${c.titulo} ${c.validador} (${c.dominioValidacao})`} aria-label={`Validar ${c.validador} o certificado de ${c.titulo} (abre em nova guia)`}>Validar {c.validador} <span aria-hidden="true">↗</span></a>}
+                        {c.pdfUrl && !c.validacao && <a href={c.pdfUrl} target="_blank" rel="noopener" title={`Ver o certificado de ${c.titulo} em PDF`} aria-label={`Ver o certificado de ${c.titulo} em PDF (abre em nova guia)`}>Ver certificado (PDF) <span aria-hidden="true">↗</span></a>}
+                        {c.pdfUrl && <a href={c.pdfUrl} download title={`Baixar o certificado de ${c.titulo} em PDF`}>Baixar PDF</a>}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    );
+    return i === 0 ? lista : grupos.length > 0 && <details class="linha__mais"><summary>Ver todos os {r.total} certificados</summary>{lista}</details>;
+  })}
+</section>
+
+<section class="linha reveal" id="imprensa" aria-labelledby="imprensa-titulo">
+  <h2 id="imprensa-titulo" class="linha__titulo">Imprensa e participações</h2>
+  <ol class="linha__anos">
+    {porAno(imprensa).map((g) => (
+      <li class="linha__ano">
+        <p class="linha__marca">{g.ano}</p>
+        <ul class="linha__itens">
+          {g.itens.map((m) => (
+            <li class="linha__item">
+              <h3 class="linha__nome">{m.url
+                ? <a href={m.url} target="_blank" rel="noopener noreferrer" data-content-type="imprensa" data-content-id={m.titulo} title={m.dominio === 'youtube.com' ? `Assistir no canal ${m.titulo} (youtube.com)` : `Ler a matéria no ${m.titulo} (${m.dominio})`} aria-label={`${m.titulo} (abre em nova guia)`}>{m.titulo} <span aria-hidden="true">↗</span></a>
+                : m.titulo}</h3>
+              <p class="linha__meta">{m.data.length > 4 ? <time datetime={m.data}>{m.quando}</time> : m.quando}</p>
+              <p class="linha__texto">{m.texto}</p>
+              {m.extra && <p class="linha__links"><a href={m.extra.url} target="_blank" rel="noopener noreferrer" title={`${m.extra.rotulo} (${new URL(m.extra.url).hostname.replace(/^www\./, '')})`} aria-label={`${m.extra.rotulo} (abre em nova guia)`} data-content-type="imprensa" data-content-id={`${m.titulo} blog`}>{m.extra.rotulo} <span aria-hidden="true">↗</span></a></p>}
+            </li>
+          ))}
+        </ul>
+      </li>
+    ))}
+  </ol>
+</section>
+
+{publicacoes.length > 0 && (
+  <section class="linha reveal" id="publicacoes" aria-labelledby="publicacoes-titulo">
+    <h2 id="publicacoes-titulo" class="linha__titulo">Artigos e publicações</h2>
+    <ol class="linha__anos">
+      {porAno(publicacoes).map((g) => (
+        <li class="linha__ano">
+          <p class="linha__marca">{g.ano}</p>
+          <ul class="linha__itens">
+            {g.itens.map((p) => (
+              <li class="linha__item">
+                <h3 class="linha__nome"><a href={p.url} target="_blank" rel="noopener noreferrer" title={`Ler o artigo ${p.titulo} no ${p.veiculo} (${p.dominio})`} aria-label={`${p.titulo} (abre em nova guia)`} data-content-type="publicacao" data-content-id={p.titulo}>{p.titulo} <span aria-hidden="true">↗</span></a></h3>
+                <p class="linha__meta">{p.veiculo} · <time datetime={p.data}>{p.quando}</time></p>
+                {p.nota && <p class="linha__texto">{p.nota}</p>}
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}
+
+<section class="linha reveal" id="projetos" aria-labelledby="projetos-titulo">
+  <h2 id="projetos-titulo" class="linha__titulo">Projetos próprios</h2>
+  <ul class="projetos-cv">
+    {projetos.map((p) => (
+      <li class="projetos-cv__item">
+        <h3 class="linha__nome">{p.href.startsWith('http')
+          ? <a href={p.href} target="_blank" rel="noopener noreferrer" title={`${p.nome} (${new URL(p.href).hostname.replace(/^www\./, '')})`} aria-label={`${p.nome} (abre em nova guia)`} data-content-type="projeto_sobre" data-content-id={p.nome}>{p.nome} <span aria-hidden="true">↗</span></a>
+          : <a href={p.href} title={`${p.nome} no portfólio`} data-content-type="projeto_sobre" data-content-id={p.nome}>{p.nome}</a>}</h3>
+        <p class="linha__meta">{p.status}</p>
+        <p class="linha__texto">{p.texto}</p>
+      </li>
+    ))}
+  </ul>
+  <ProvaIaHoje nivel={3} />
+</section>

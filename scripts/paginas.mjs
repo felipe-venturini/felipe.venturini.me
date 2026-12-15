@@ -248,7 +248,7 @@ function fontesConteudo() {
   // Currículo em PDF: gerado dos mesmos dados do site (npm run curriculo). Se alguma fonte mudou depois do PDF, avisa.
   const pdf = path.resolve('public/curriculo-felipe-venturini.pdf');
   if (fs.existsSync(pdf)) {
-    const fontesCv = ['sobre.md', 'src/config.ts', 'src/data/ia-hoje.json', 'src/data/dominio.json', 'scripts/curriculo/curriculo.html', 'scripts/curriculo/gerar.mjs', 'portfolio/canais-de-midia-numa-tabela.md'];
+    const fontesCv = ['sobre.md', 'src/data/curriculo.json', 'src/config.ts', 'src/data/ia-hoje.json', 'src/data/dominio.json', 'scripts/curriculo/curriculo.html', 'scripts/curriculo/gerar.mjs', 'portfolio/canais-de-midia-numa-tabela.md'];
     const velhas = fontesCv.filter((f) => fs.existsSync(f) && fs.statSync(f).mtimeMs > fs.statSync(pdf).mtimeMs + 1000);
     if (velhas.length) avisos.push(`currículo em PDF desatualizado (mudou depois dele: ${velhas.join(', ')}); rode npm run curriculo`);
   }

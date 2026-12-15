@@ -1,10 +1,10 @@
-import fs from 'node:fs';
 import { SITE } from '../config';
 import { publicados } from '../lib';
 import { comoMarkdown, dominioMarkdown } from '../md';
 import { semLinksFuturos } from '../datas.mjs';
+import { sobreMd } from '../curriculo-md';
 export async function GET() {
-  const partes: string[] = [`# ${SITE.nome}: conteúdo completo\n\n> ${SITE.descricao}\n`, fs.readFileSync('sobre.md', 'utf8').replace(/^---[\s\S]*?---\n/, '')];
+  const partes: string[] = [`# ${SITE.nome}: conteúdo completo\n\n> ${SITE.descricao}\n`, sobreMd(SITE, false)];
   for (const c of ['artigos', 'tutoriais'] as const) for (const e of await publicados(c)) partes.push(await comoMarkdown(e, c));
   for (const c of ['biblioteca', 'portfolio'] as const) {
     const itens = await publicados(c);

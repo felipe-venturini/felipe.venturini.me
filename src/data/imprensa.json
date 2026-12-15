@@ -1,0 +1,25 @@
+{
+  "_sobre": "Aparições fora do IA Hoje (entrevistas e vídeos). Entram no Saiu na imprensa do Sobre, junto com as matérias de src/data/ia-hoje.json. Títulos e datas como estão no YouTube.",
+  "outras": [
+    {
+      "veiculo": "Mestre GP",
+      "curto": "entrevista sobre gestão de projetos",
+      "data": "2016-05-24",
+      "angulo": "“TV GP - 2 temp - Ep 15: Felipe Venturini da Pulso”, entrevista sobre gestão de projetos",
+      "url": "https://www.youtube.com/watch?v=KgG85bz_KTE",
+      "confirmada": true
+    },
+    {
+      "veiculo": "Agência Pulso",
+      "curto": "vídeo sobre gestão de projetos",
+      "data": "2016-04-27",
+      "angulo": "“Gerência de Projetos na visão do nosso Project Manager - Felipe Venturini”",
+      "url": "https://www.youtube.com/watch?v=yGfn8eeW274",
+      "confirmada": true,
+      "extra": {
+        "rotulo": "Ler no blog da Agência Pulso",
+        "url": "https://www.agenciapulso.com.br/pulsamos/gerencia-de-projetos-na-visao-do-nosso-project-manager-felipe-venturini/"
+      }
+    }
+  ]
+}

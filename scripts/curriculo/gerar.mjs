@@ -1,5 +1,6 @@
 // Gera public/curriculo-felipe-venturini.pdf a partir de curriculo.html (A4, sem cabeçalho do navegador),
 // preenchendo o modelo com os mesmos dados do site, para o currículo não desatualizar:
+//   experiência, formação, frentes e cursos do src/data/curriculo.json (o mesmo do Sobre) ·
 //   abertura do sobre.md · contato do src/config.ts · números do src/data/ia-hoje.json ·
 //   habilidades (nota 4 ou mais) do src/data/dominio.json · caso de mídia só se a página do portfólio estiver publicada.
 // Uso: npm run curriculo. Usa o Google Chrome instalado (modo headless); sem ele, tenta o Playwright.
@@ -15,6 +16,17 @@ const semMd = (s) => s.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\[([^\]]+)\]\(
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const mesAno = (iso) => { const [a, m] = iso.split('-'); return `${MESES[+m - 1]}/${a}`; };
 const dataBR = (iso) => iso.split('-').reverse().join('/');
+
+// Experiência, frentes, formação e cursos: src/data/curriculo.json, a mesma fonte da página Sobre.
+const cv = JSON.parse(ler('src/data/curriculo.json'));
+const quando = (d) => (d === null ? 'atual' : d.length === 4 ? d : mesAno(d));
+const periodo = (i, f) => `${quando(i)} a ${quando(f)}`;
+const experiencia = cv.experiencia.map((e) => `  <h3>${e.url ? `<a href="${e.url}">${esc(e.empresa)}</a>` : esc(e.empresa)} <span>· ${periodo(e.inicio, e.fim)}</span></h3>\n  <ul>${e.cargos.map((c) => {
+  const texto = [...c.bullets.map(semMd), ...(c.casoMidia ? ['{{CASO_MIDIA}}'] : [])].join(' ');
+  return `<li><strong>${esc(c.cargo)}</strong> (${periodo(c.inicio, c.fim)})${texto ? `: ${/^[A-ZÀ-Ú][a-zà-ú]/.test(texto) ? texto.charAt(0).toLowerCase() + texto.slice(1) : texto}` : '.'}</li>`;
+}).join('')}</ul>`).join('\n');
+const frentes = cv.frentesCv.map((f) => `<li>${esc(f)}</li>`).join('');
+const formacao = cv.formacao.map((f) => `<p>${esc(f.curso)}, ${esc(f.instituicao)}, ${f.inicio} a ${f.fim}.</p>`).join('');
 
 // Abertura: as duas frases do sobre.md que começam em "Domino".
 const sobre = ler('sobre.md').replace(/^---[\s\S]*?---\s*/, '');
@@ -38,7 +50,17 @@ const iaHoje = `<strong>IA Hoje</strong> (no ar desde ${mesAno(ia.noArDesde)}${i
   + `laboratório público de produção de vídeo e áudio com IA. Jornal diário ${esc(ia.automacao)}, no ${ia.canais.join(', ').replace(/, ([^,]*)$/, ' e $1')}. `
   + `${esc(ia.videosPublicados.replace(/^c/, 'C'))} vídeos, ${ia.youtube.visualizacoes} visualizações e ${ia.youtube.horasAssistidas} horas assistidas no YouTube (até ${dataBR(ia.numerosAte)}). Construído e realizado com a Sioux.`;
 const imprensa = ia.imprensa.filter((i) => i.confirmada && i.data).slice(0, 3)
-  .map((i) => `<li>${esc(i.veiculo)}, ${dataBR(i.data)}: ${esc(i.curto ?? i.angulo)}.</li>`).join('');
+  .map((i) => `<li>${esc(i.veiculo)}, ${dataBR(i.data)}: ${esc(i.curto ?? i.angulo)}.</li>`).join('')
+  // Palestras e artigos assinados, da fonte única (curriculo.json).
+  + (cv.participacoes ?? []).map((p) => `<li>${esc(p.titulo)}, ${esc(p.local ?? p.data)}.</li>`).join('');
+
+// Artigos assinados, agrupados por veículo.
+const artigos = (cv.publicacoes ?? []).length ? `<p><strong>Artigos:</strong> ${Object.entries(Object.groupBy(cv.publicacoes, (p) => p.veiculo.replace(/^Blog da /, '')))
+  .map(([v, ps]) => `${esc(v)} (${ps.map((p) => p.data.slice(0, 4)).join(' e ')})`).join(', ')}.</p>` : '';
+// Total de certificados e período (src/data/certificados.json).
+const certs = JSON.parse(ler('src/data/certificados.json'));
+const anosCert = certs.map((c) => +c.data.slice(0, 4));
+const nCert = `${certs.length} certificados de ${Math.min(...anosCert)} a ${Math.max(...anosCert)}`;
 
 // Habilidades: nota 4 ou mais, por área; nota 5 em negrito.
 const dominio = JSON.parse(ler('src/data/dominio.json'));
@@ -55,7 +77,8 @@ const caso = casoPublicado
   : 'Dados de vários canais de mídia numa tabela única, atualizada todo dia.';
 
 const html = ler('scripts/curriculo/curriculo.html')
-  .replace('{{FRASE}}', esc(frase)).replace('{{CONTATO}}', contato).replace('{{IA_HOJE}}', iaHoje)
+  .replace('{{CARGO}}', cv.cabecalho.linhaCv).replace('{{EXPERIENCIA}}', experiencia).replace('{{FRENTES}}', frentes)
+  .replace('{{FORMACAO}}', formacao).replace('{{CURSOS}}', esc(cv.cursosCv)).replace('{{N_CERT}}', nCert).replace('{{ARTIGOS}}', artigos).replace('{{FRASE}}', esc(frase)).replace('{{CONTATO}}', contato).replace('{{IA_HOJE}}', iaHoje)
   .replace('{{HABILIDADES}}', habilidades).replace('{{IMPRENSA}}', imprensa).replace('{{CASO_MIDIA}}', caso);
 if (/\{\{\w+\}\}/.test(html)) throw new Error('curriculo.html: marcador sem preencher');
 if (/—/.test(html)) throw new Error('currículo com travessão');

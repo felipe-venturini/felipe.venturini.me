@@ -1,0 +1,185 @@
+{
+  "_sobre": "Fonte única do currículo: a página /sobre/ (e a versão .md) e o PDF (npm run curriculo) leem daqui. Datas em AAAA-MM ou AAAA; fim null = atual. Bullets aceitam links em markdown. Repositório público: trabalho e clientes só em linhas gerais, sem números internos.",
+  "cabecalho": {
+    "cargo": "Head de Inovação na Sioux",
+    "cidade": "São Paulo, Brasil",
+    "linhaCv": "Head de Inovação na Sioux · IA, inovação e automação · Dados &amp; BI"
+  },
+  "experiencia": [
+    {
+      "empresa": "Sioux",
+      "url": "https://sioux.ag",
+      "inicio": "2018-08",
+      "fim": null,
+      "cargos": [
+        {
+          "cargo": "Head de Inovação",
+          "inicio": "2025-01",
+          "fim": null,
+          "bullets": [
+            "IA, automação e produtos de IA em produção.",
+            "Laboratórios públicos e agentes."
+          ]
+        },
+        {
+          "cargo": "Head de Performance",
+          "inicio": "2022-08",
+          "fim": "2025-01",
+          "bullets": [
+            "Arquitetura de dados com [BigQuery](/habilidades/bigquery/) e [Dataform](/habilidades/#dataform).",
+            "BI e mídia ligados à decisão."
+          ],
+          "casoMidia": true
+        },
+        {
+          "cargo": "Head de Projetos",
+          "inicio": "2022-01",
+          "fim": "2022-08",
+          "bullets": []
+        },
+        {
+          "cargo": "Gerente de Projetos",
+          "inicio": "2018-08",
+          "fim": "2022-01",
+          "bullets": [
+            "Projetos de grande porte.",
+            "Equipes multidisciplinares e stakeholders."
+          ]
+        }
+      ]
+    },
+    {
+      "empresa": "Agência Pulso",
+      "url": "https://www.agenciapulso.com.br/",
+      "inicio": "2008",
+      "fim": "2018",
+      "cargos": [
+        {
+          "cargo": "Sócio e Gerente de Projetos",
+          "inicio": "2015-06",
+          "fim": "2018-07",
+          "bullets": []
+        },
+        {
+          "cargo": "Atendimento",
+          "inicio": "2014-11",
+          "fim": "2015-05",
+          "bullets": []
+        },
+        {
+          "cargo": "Coordenador de Projetos",
+          "inicio": "2013-10",
+          "fim": "2014-11",
+          "bullets": []
+        },
+        {
+          "cargo": "Coordenador e Front-End",
+          "inicio": "2012-01",
+          "fim": "2013-10",
+          "bullets": []
+        },
+        {
+          "cargo": "Programador Front-End",
+          "inicio": "2008",
+          "fim": "2011",
+          "bullets": []
+        }
+      ]
+    },
+    {
+      "empresa": "Hosterlive",
+      "inicio": "2007-03",
+      "fim": "2008-08",
+      "cargos": [
+        {
+          "cargo": "Fundador e CEO",
+          "inicio": "2007-03",
+          "fim": "2008-08",
+          "bullets": [
+            "Empresa de hospedagem criada e liderada desde a concepção."
+          ]
+        }
+      ]
+    }
+  ],
+  "leitura": "Passei por quase todas as cadeiras de um projeto digital: fundador, front-end, coordenação, atendimento, sócio, projetos, performance e dados, e inovação. É isso que me deixa ligar o código, o dado e a decisão de negócio na mesma conversa.",
+  "frentes": [
+    "**Automação com IA em empresas:** processos que rodam todo dia, com regras e travas. Exemplos no [Portfólio](/portfolio/).",
+    "**Dados, BI e mídia:** do dado solto ao painel que alguém usa para decidir. As ferramentas, com a nota de cada uma, estão em [Habilidades](/habilidades/).",
+    "**Produção de vídeo e áudio com IA:** o [IA Hoje](/portfolio/ia-hoje/) e o [newsreel](/portfolio/newsreel/).",
+    "**Construir com agentes:** os [tutoriais](/tutoriais/) mostram o passo a passo."
+  ],
+  "frentesCv": [
+    "Automação com IA em empresas",
+    "Dados, BI, ETL e mídia ligados à decisão",
+    "Produção de vídeo e áudio com IA",
+    "Construção com agentes de IA"
+  ],
+  "formacao": [
+    {
+      "curso": "Publicidade e Propaganda",
+      "instituicao": "Universidade Anhembi Morumbi",
+      "inicio": "2013",
+      "fim": "2016"
+    }
+  ],
+  "cursosCv": "Gerente Ágil, SEO e Python (Alura); Estratégia Corporativa e Gestão de Projetos (Mackenzie); Introdução à IA (IBM).",
+  "participacoes": [
+    {
+      "data": "2016",
+      "titulo": "Palestra: gestão de projetos",
+      "local": "Intermídias 2016, Goiânia",
+      "texto": "Palestra sobre gestão de projetos no evento Intermídias 2016, em Goiânia."
+    }
+  ],
+  "publicacoes": [
+    {
+      "titulo": "Tendências de SEO para 2023: o foco agora é o usuário",
+      "veiculo": "AnaMid",
+      "veiculoUrl": "https://www.anamid.com.br/",
+      "data": "2023-04-17",
+      "url": "https://www.anamid.com.br/tendencias-de-seo-para-2023-o-foco-agora-e-o-usuario/"
+    },
+    {
+      "titulo": "Chatbot: Inteligência artificial a nosso favor",
+      "veiculo": "Blog da Agência Pulso",
+      "veiculoUrl": "https://www.agenciapulso.com.br/",
+      "data": "2017-02-08",
+      "url": "https://www.agenciapulso.com.br/artigos/chatbot-inteligencia-artificial-nosso-favor/",
+      "nota": "Escrito em 2017, antes da onda de IA generativa."
+    },
+    {
+      "titulo": "Qual a sua privacidade no Facebook?",
+      "veiculo": "Blog da Agência Pulso",
+      "veiculoUrl": "https://www.agenciapulso.com.br/",
+      "data": "2014-05-19",
+      "url": "https://www.agenciapulso.com.br/artigos/privacidade-no-facebook/"
+    }
+  ],
+  "projetos": [
+    {
+      "nome": "IA Hoje",
+      "href": "/portfolio/ia-hoje/",
+      "status": "No ar todos os dias desde maio de 2025",
+      "texto": "Laboratório público de produção de vídeo e áudio com IA, construído e realizado por mim e pela Sioux."
+    },
+    {
+      "nome": "newsreel",
+      "href": "/portfolio/newsreel/",
+      "status": "Laboratório aberto desde dezembro de 2026",
+      "texto": "A ferramenta open source por trás do IA Hoje."
+    },
+    {
+      "nome": "Wefta",
+      "href": "/portfolio/wefta/",
+      "status": "Em construção, no tempo livre",
+      "texto": "Ainda não aberto."
+    },
+    {
+      "nome": "Mind++",
+      "href": "https://github.com/felipe-venturini/mind-plus-plus",
+      "status": "Em pausa desde julho de 2026",
+      "texto": "Com retomada prevista."
+    }
+  ]
+}
