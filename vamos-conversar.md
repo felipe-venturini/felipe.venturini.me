@@ -49,4 +49,4 @@ O [currículo em PDF](/curriculo-felipe-venturini.pdf) resume a trajetória e as
 
 ### Foto
 
-A [foto oficial em JPG](/foto/felipe-venturini-800.jpg) (800 x 800 px) pode ser usada em matérias e pautas, com crédito.
+A [foto oficial em JPG](/foto/felipe-venturini-1024.jpg) (1024 x 1024 px) pode ser usada em matérias e pautas, com crédito.
