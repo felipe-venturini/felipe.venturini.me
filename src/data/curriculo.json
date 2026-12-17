@@ -177,9 +177,9 @@
     },
     {
       "nome": "Mind++",
-      "href": "https://github.com/felipe-venturini/mind-plus-plus",
-      "status": "Em pausa desde julho de 2026",
-      "texto": "Com retomada prevista."
+      "href": "/portfolio/#segundo-cerebro",
+      "status": "Open source, versão 1.3.0 em dezembro de 2026",
+      "texto": "Segundo cérebro para Obsidian que funciona com Claude, Codex e outros agentes que leem AGENTS.md."
     }
   ]
 }
