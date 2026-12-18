@@ -1,6 +1,6 @@
 // Índices em markdown (home, artigos, tutoriais, portfólio e /en/): título, descrição e links, para leitura por pessoas e IAs.
 import { SITE } from './config';
-import { publicados, dataBR, proximoArtigo } from './lib';
+import { publicados, dataBR, dataCurta, proximoArtigo } from './lib';
 import { mdResp } from './md';
 import ia from './data/ia-hoje.json';
 
@@ -27,7 +27,7 @@ Estou aberto a conversar sobre posição em empresa e consultoria em automação
 
 ## IA Hoje em números
 
-${ia.videosPublicados} vídeos publicados, ${ia.youtube.visualizacoes} visualizações e ${ia.youtube.horasAssistidas} horas assistidas no YouTube (${ia.fonte}).
+${ia.videosPublicados} vídeos publicados, ${ia.youtube.visualizacoes} visualizações e ${ia.youtube.horasAssistidas} horas assistidas no YouTube (${ia.fonte}, até ${dataCurta(ia.numerosAte)}).
 `);
 }
 

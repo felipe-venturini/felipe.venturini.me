@@ -9,6 +9,9 @@ export async function publicados<C extends CollectionKey>(nome: C) {
   return itens.sort((a: any, b: any) => b.data.data.getTime() - a.data.data.getTime());
 }
 
+// "2026-12-11" vira "11/12/2026" (datas de referência dos números, como a do IA Hoje).
+export const dataCurta = (iso: string) => iso.slice(0, 10).split('-').reverse().join('/');
+
 export const dataBR = (d: Date) =>
   d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' });
 

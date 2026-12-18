@@ -612,7 +612,7 @@ p.intro a { color: var(--amber); text-decoration: underline; text-underline-offs
   .retrato--kit { width: min(260px, 70%); }
 }
 
-/* episódio de hoje do IA Hoje: capa do site até o clique, depois o player */
+/* episódio mais recente do IA Hoje: capa do site até o clique, depois o player */
 .episodio__grade { display: grid; gap: 1.2rem; }
 .episodio__player { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 1px solid rgba(245,166,35,.28); background: #0d0d0f; }
 .episodio__capa, .episodio__player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }

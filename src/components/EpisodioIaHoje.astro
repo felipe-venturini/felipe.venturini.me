@@ -1,40 +1,52 @@
 ---
-// Episódio de hoje do IA Hoje. Sai um episódio novo todo dia, então a página não fixa nenhum:
-// o player usa a playlist de vídeos longos do canal (UULF + ID do canal sem o UC: envios sem os Shorts), que começa sempre no mais recente.
+// Episódio mais recente do IA Hoje. Título, link, data e player saem do MESMO vídeo, lido no build
+// do feed público do canal (o site é reconstruído todo dia). Se o feed não responder, vale o último
+// episódio salvo em src/data/ia-hoje.json (ultimoEpisodio), e o build não quebra.
 // LGPD: nada do YouTube carrega antes do clique. A capa é do próprio site; o iframe (youtube-nocookie)
 // só entra quando a pessoa toca em assistir ou se ela já aceitou os cookies no banner.
 import { SITE } from '../config';
+import { dataBR } from '../lib';
+import dados from '../data/ia-hoje.json';
 const CANAL = 'UCUtgahFU_1lES-jxP1zf_YQ';
-const player = `https://www.youtube-nocookie.com/embed/videoseries?list=UULF${CANAL.slice(2)}&rel=0`;
 const todos = `${SITE.youtube ?? 'https://www.youtube.com/@iahojenews'}/videos`;
-// Título e link do episódio mais recente, lidos no build do feed público da mesma playlist (o site é reconstruído
-// todo dia). Se o feed não responder, a página mostra só o link para todos os episódios.
-let ultimo: { titulo: string; url: string } | null = null;
+type Episodio = { id: string; titulo: string; publicado: string };
+const desescapar = (t: string) => t.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+let ultimo: Episodio | null = null;
+// Os dois feeds: o da playlist de vídeos longos (UULF, sem Shorts) e o do canal (com Shorts, que são descartados).
+// Fica o vídeo longo com a data de publicação mais nova entre os dois.
 const feeds = [`https://www.youtube.com/feeds/videos.xml?playlist_id=UULF${CANAL.slice(2)}`, `https://www.youtube.com/feeds/videos.xml?channel_id=${CANAL}`];
-// O feed recusa (503) alguns User-Agents; com um cliente simples ele responde. Duas tentativas por feed.
-for (const feed of feeds.flatMap((f) => [f, f])) {
-  if (ultimo) break;
-  try {
-    const r = await fetch(feed, { signal: AbortSignal.timeout(8000), headers: { 'User-Agent': 'curl/8.7.1', Accept: '*/*' } });
-    if (!r.ok) { console.warn(`[episodio] feed do YouTube respondeu ${r.status}: ${feed}`); continue; }
-    // No feed do canal entram os Shorts; fica o primeiro vídeo que não é Short.
-    const entrada = (await r.text()).split('<entry>').slice(1).find((e) => !/\/shorts\//.test(e)) ?? '';
-    const id = entrada.match(/<yt:videoId>([^<]+)</)?.[1];
-    const titulo = entrada.match(/<title>([^<]+)</)?.[1]?.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-    if (id && titulo) { ultimo = { titulo, url: `https://www.youtube.com/watch?v=${id}` }; break; }
-  } catch (e) { console.warn(`[episodio] feed do YouTube indisponível: ${(e as Error).message}`); }
+for (const feed of feeds) {
+  // O feed recusa (503) alguns User-Agents; com um cliente simples ele responde. Duas tentativas por feed.
+  for (let tentativa = 0; tentativa < 2; tentativa++) {
+    try {
+      const r = await fetch(feed, { signal: AbortSignal.timeout(8000), headers: { 'User-Agent': 'curl/8.7.1', Accept: '*/*' } });
+      if (!r.ok) { console.warn(`[episodio] feed do YouTube respondeu ${r.status}: ${feed}`); continue; }
+      for (const e of (await r.text()).split('<entry>').slice(1)) {
+        if (/\/shorts\//.test(e)) continue;
+        const id = e.match(/<yt:videoId>([^<]+)</)?.[1];
+        const titulo = e.match(/<title>([^<]+)</)?.[1];
+        const publicado = e.match(/<published>([^<]+)</)?.[1];
+        if (id && titulo && publicado && (!ultimo || publicado > ultimo.publicado)) ultimo = { id, titulo: desescapar(titulo), publicado };
+      }
+      break;
+    } catch (e) { console.warn(`[episodio] feed do YouTube indisponível: ${(e as Error).message}`); }
+  }
 }
-const tituloIframe = ultimo ? `IA Hoje: ${ultimo.titulo} (player do YouTube)` : 'IA Hoje: episódio mais recente (player do YouTube)';
+if (!ultimo) { console.warn('[episodio] usando o último episódio salvo em src/data/ia-hoje.json'); ultimo = dados.ultimoEpisodio; }
+const url = `https://www.youtube.com/watch?v=${ultimo.id}`;
+const player = `https://www.youtube-nocookie.com/embed/${ultimo.id}?rel=0`;
+const tituloIframe = `IA Hoje: ${ultimo.titulo} (player do YouTube)`;
+const quando = dataBR(new Date(ultimo.publicado));
 ---
 <section class="episodio reveal" aria-labelledby="episodio-titulo">
-  <h2 id="episodio-titulo" class="prova-ia__titulo">Episódio de hoje</h2>
-  {ultimo && <p class="episodio__titulo">Mais recente: <a href={ultimo.url} target="_blank" rel="noopener noreferrer" aria-label={`${ultimo.titulo}, no YouTube (abre em nova guia)`} title={`${ultimo.titulo} (youtube.com)`} data-content-type="episodio_ia_hoje" data-content-id="ultimo">{ultimo.titulo}</a></p>}
+  <h2 id="episodio-titulo" class="prova-ia__titulo">Episódio mais recente</h2>
+  <p class="episodio__titulo">Publicado em <time datetime={ultimo.publicado}>{quando}</time>: <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${ultimo.titulo}, no YouTube (abre em nova guia)`} title={`${ultimo.titulo} (youtube.com)`} data-content-type="episodio_ia_hoje" data-content-id={ultimo.id}>{ultimo.titulo}</a></p>
   <div class="episodio__grade">
-    <div class="episodio__player" data-player={player} data-titulo={tituloIframe}>
+    <div class="episodio__player" data-player={player} data-titulo={tituloIframe} data-video={ultimo.titulo}>
       <img class="episodio__capa" src="/capas/capa-projeto-ia-hoje.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Capa do IA Hoje, o jornal diário sobre IA feito por IA" />
       <div class="episodio__sobre">
-        <button type="button" class="episodio__play" title="Assistir ao episódio de hoje do IA Hoje (player do YouTube)" data-assistir>
-          <span class="episodio__icone" aria-hidden="true">▶</span>Assistir ao episódio de hoje
+        <button type="button" class="episodio__play" title={`Assistir a ${ultimo.titulo} (player do YouTube)`} data-assistir>
+          <span class="episodio__icone" aria-hidden="true">▶</span>Assistir ao episódio
         </button>
         <p class="episodio__aviso">O vídeo é do YouTube. Ao tocar em assistir, o player do YouTube carrega e pode registrar a sua visita.</p>
       </div>
@@ -62,7 +74,7 @@ const tituloIframe = ultimo ? `IA Hoje: ${ultimo.titulo} (player do YouTube)` : 
     };
     caixa.querySelector('[data-assistir]')?.addEventListener('click', () => {
       if (window.__gaCarregado && window.gtag) {
-        window.gtag('event', 'video_start', { ...(window.__ga?.pagina ?? {}), video_provider: 'youtube', video_title: 'IA Hoje: episódio de hoje', video_url: caixa.dataset.player, ui_location: 'pagina' });
+        window.gtag('event', 'video_start', { ...(window.__ga?.pagina ?? {}), video_provider: 'youtube', video_title: `IA Hoje: ${caixa.dataset.video ?? 'episódio mais recente'}`, video_url: caixa.dataset.player, ui_location: 'pagina' });
       }
       carregar(true);
     });

@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { publicados, dataBR } from "../lib";
+import { publicados, dataBR, dataCurta } from "../lib";
 import { SITE } from "../config";
 import iaHoje from "../data/ia-hoje.json";
 // Os bastidores: o último artigo e o último tutorial já publicados (o build diário das 8h31 atualiza sozinho).
@@ -112,7 +112,7 @@ const prova = [
   { pt: `${iaHoje.videosPublicados.replace(/^c/, "C")} vídeos publicados`, en: `About ${iaHoje.videosPublicados.replace(/\D/g, "")} videos published` },
 ];
 const provaNota = {
-  pt: `No YouTube: ${iaHoje.youtube.visualizacoes} visualizações e ${iaHoje.youtube.horasAssistidas} horas assistidas. Fonte: ${iaHoje.fonte}.`,
+  pt: `No YouTube: ${iaHoje.youtube.visualizacoes} visualizações e ${iaHoje.youtube.horasAssistidas} horas assistidas. Fonte: ${iaHoje.fonte}, até ${dataCurta(iaHoje.numerosAte)}.`,
   en: `On YouTube: ${iaHoje.youtube.visualizacoes.replace(".", ",")} views and ${iaHoje.youtube.horasAssistidas} hours watched. Source: YouTube Studio and platforms, as of ${emIngles(iaHoje.numerosAte)}.`,
 };
 const provaLinks = [
