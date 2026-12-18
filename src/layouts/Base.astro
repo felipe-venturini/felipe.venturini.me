@@ -56,7 +56,7 @@ const pessoa = {
   homeLocation: { '@type': 'Place', name: 'São Paulo, Brasil', address: { '@type': 'PostalAddress', addressLocality: 'São Paulo', addressRegion: 'SP', addressCountry: 'BR' } },
   // sameAs: só perfis pessoais. Projetos e o canal do IA Hoje entram como subjectOf.
   sameAs: [SITE.linkedin, SITE.github, SITE.x, SITE.instagram].filter(Boolean),
-  subjectOf: SITE.projetos.map((p) => ({ '@type': 'CreativeWork', name: p.nome, url: p.url })),
+  subjectOf: SITE.projetos.map((p: { nome: string; url: string; codigo?: string }) => ({ '@type': 'CreativeWork', name: p.nome, url: p.url, ...(p.codigo ? { sameAs: p.codigo } : {}) })),
 };
 const redes = [
   [SITE.linkedin, 'LinkedIn', 'linkedin.com'], [SITE.github, 'GitHub', 'github.com'], [SITE.youtube, 'YouTube', 'youtube.com'], [SITE.x, 'X', 'x.com'],

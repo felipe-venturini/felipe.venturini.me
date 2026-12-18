@@ -2,6 +2,7 @@
 titulo: Claude Code
 descricao: "A ferramenta que eu mais uso: começou como assistente e virou o orquestrador dos meus projetos."
 data: 2026-12-04T01:00:00-03:00
+atualizado: 2026-12-17T22:22:54-03:00
 categoria: "Agentes e automação"
 tags: [agentes, código, automação, IA]
 link: https://code.claude.com/docs
@@ -21,7 +22,7 @@ Nos projetos maiores, a sessão principal não escreve código: ela escreve o pe
 
 ## Onde já usei
 
-É o motor do [IA Hoje](/portfolio/ia-hoje/) (uma tarefa agendada roda o jornal inteiro toda noite), do [newsreel](/portfolio/newsreel/), das [rotinas agendadas](/portfolio/), do Mind++ e [deste site](/tutoriais/site-gratis-astro-github-pages/).
+É o motor do [IA Hoje](/portfolio/ia-hoje/) (uma tarefa agendada roda o jornal inteiro toda noite), do [newsreel](/portfolio/newsreel/), das [rotinas agendadas](/portfolio/), do [Alembra](/portfolio/#segundo-cerebro) e [deste site](/tutoriais/site-gratis-astro-github-pages/).
 
 ## O que aprendi
 

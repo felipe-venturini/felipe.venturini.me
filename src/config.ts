@@ -15,7 +15,7 @@ export const SITE = {
   // Projetos da pessoa: entram no JSON-LD como subjectOf (o sameAs fica só com perfis pessoais).
   projetos: [
     { nome: 'newsreel', url: 'https://github.com/iahojenews/newsreel' },
-    { nome: 'Mind++', url: 'https://github.com/felipe-venturini/mind-plus-plus' },
+    { nome: 'Alembra', url: 'https://felipe-venturini.github.io/alembra/', codigo: 'https://github.com/felipe-venturini/alembra' },
     { nome: 'Wefta', url: 'https://wefta.ai/' },
     { nome: 'IA Hoje', url: 'https://www.youtube.com/@iahojenews' },
   ],

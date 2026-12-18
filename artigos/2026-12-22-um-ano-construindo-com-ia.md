@@ -59,7 +59,7 @@ Três lições desse caminho:
 
 O contexto que eu acumulo virou o ativo mais valioso do ano. É a conclusão da Bain aplicada a uma pessoa só: o modelo qualquer um tem, o que muda o resultado é o que você entrega para ele.
 
-Por isso passei a registrar quase tudo. O [Muesli](/habilidades/muesli/) transcreve, no meu próprio Mac, as reuniões e as ideias que eu dito ao longo do dia. Esse texto alimenta o [Mind++](/portfolio/), o meu segundo cérebro: um cofre de notas em markdown onde a IA transforma conversa em ata, pendência e resumo do dia. Quanto mais ele sabe, menos eu preciso explicar.
+Por isso passei a registrar quase tudo. O [Muesli](/habilidades/muesli/) transcreve, no meu próprio Mac, as reuniões e as ideias que eu dito ao longo do dia. Esse texto alimenta o [Alembra](/portfolio/#segundo-cerebro), o meu segundo cérebro: um cofre de notas em markdown onde a IA transforma conversa em ata, pendência e resumo do dia. Quanto mais ele sabe, menos eu preciso explicar.
 
 O mesmo vale para fora. Este site foi feito no fim do ano para isso: tudo em markdown, de graça, num [repositório aberto](https://github.com/felipe-venturini/felipe.venturini.me), pensado para ser lido pelo Google e também por IAs. Quem quiser fazer um igual tem o [passo a passo no tutorial](/tutoriais/site-gratis-astro-github-pages/), e as ferramentas que uso estão na [Biblioteca](/habilidades/).
 

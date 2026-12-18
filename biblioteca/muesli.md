@@ -2,6 +2,7 @@
 titulo: Muesli
 descricao: "Meu app preferido para reuniões e anotações: grátis, aberto e rodando 100% no meu Mac."
 data: 2026-12-04T01:00:00-03:00
+atualizado: 2026-12-17T22:22:54-03:00
 categoria: "Reuniões e voz"
 tags: [transcrição, reuniões, ditado, local, grátis]
 link: https://muesli.works
@@ -17,4 +18,4 @@ Comecei com o Krisp e fui atrás de uma alternativa gratuita. Encontrei o Muesli
 
 ## Onde usei
 
-Em todas as minhas reuniões e no registro do dia a dia. No [Mind++](/portfolio/), o meu segundo cérebro, cada transcrição vira nota, ata e lista de pendências, e dá mais contexto para a IA que me ajuda no dia a dia.
+Em todas as minhas reuniões e no registro do dia a dia. No [Alembra](/portfolio/#segundo-cerebro), o meu segundo cérebro, cada transcrição vira nota, ata e lista de pendências, e dá mais contexto para a IA que me ajuda no dia a dia.
