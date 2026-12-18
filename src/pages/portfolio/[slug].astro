@@ -19,8 +19,8 @@ const ld = {
   '@context': 'https://schema.org', '@type': tipo, '@id': `${SITE.url}/portfolio/${i.id}/#projeto`, name: i.data.titulo, description: i.data.descricao,
   url: `${SITE.url}/portfolio/${i.id}/`, dateCreated: i.data.data.toISOString(), dateModified: atualizado.toISOString(),
   creativeWorkStatus: i.data.status, author: { '@id': `${SITE.url}/#pessoa` }, inLanguage: 'pt-BR',
-  ...(i.data.link ? { sameAs: i.data.link } : {}),
-  ...(tipo === 'SoftwareSourceCode' && i.data.link ? { codeRepository: i.data.link, license: 'https://opensource.org/licenses/MIT' } : {}),
+  ...(i.data.link ? { sameAs: i.data.repo ? [i.data.link, i.data.repo] : i.data.link } : {}),
+  ...(tipo === 'SoftwareSourceCode' && (i.data.repo ?? i.data.link) ? { codeRepository: i.data.repo ?? i.data.link, license: 'https://opensource.org/licenses/MIT' } : {}),
   ...(tipo === 'PodcastSeries' ? { genre: 'Notícias de inteligência artificial', publisher: { '@id': `${SITE.url}/#pessoa` } } : {}),
 };
 // IA Hoje: o resumo de números entra logo depois da seção "O que é hoje" (antes do próximo h2).
@@ -45,6 +45,12 @@ if (i.id === 'ia-hoje') {
       <a class="repo reveal" href={i.data.link} target="_blank" rel="noopener noreferrer" title={`Abrir ${i.data.titulo} (${dominio})`} data-content-type="projeto_externo" data-content-id={i.id}>
         <span class="repo__k">{dominio === 'github.com' ? 'Código' : dominio === 'youtube.com' ? 'Canal' : 'Site'}</span>
         <span class="repo__v">{dominio} <span aria-hidden="true">↗</span></span>
+      </a>
+    )}
+    {i.data.repo && (
+      <a class="repo reveal" href={i.data.repo} target="_blank" rel="noopener noreferrer" title={`Ver o código de ${i.data.titulo} (github.com)`} data-content-type="projeto_codigo" data-content-id={i.id}>
+        <span class="repo__k">Código</span>
+        <span class="repo__v">{i.data.repo.replace(/^https?:\/\/(www\.)?/, '')} <span aria-hidden="true">↗</span></span>
       </a>
     )}
     {i.id === 'ia-hoje'

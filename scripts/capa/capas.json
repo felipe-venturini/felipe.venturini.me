@@ -61,5 +61,12 @@
     "data": "Em construção",
     "titulo": "Wefta",
     "destaque": "O fio de contexto para agências com IA."
+  },
+  {
+    "arquivo": "capa-projeto-alembra.jpg",
+    "tema": "onda",
+    "data": "Laboratório aberto",
+    "titulo": "Alembra",
+    "destaque": "Segundo cérebro open source para Obsidian."
   }
 ]

@@ -177,9 +177,9 @@
     },
     {
       "nome": "Alembra",
-      "href": "/portfolio/#segundo-cerebro",
+      "href": "/portfolio/segundo-cerebro/",
       "status": "Open source, versão 2.0.0 em dezembro de 2026",
-      "texto": "Segundo cérebro para Obsidian que funciona com Claude, Codex e outros agentes que leem AGENTS.md."
+      "texto": "Segundo cérebro para Obsidian que funciona com Claude, Codex e outros agentes que leem AGENTS.md. Mais de 2.800 instalações no diretório de plugins da Claude."
     }
   ]
 }

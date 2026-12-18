@@ -46,6 +46,8 @@ const biblioteca = defineCollection({
 const portfolio = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './portfolio' }),
   schema: z.object({ ...base, status: z.string(), link: z.string().url().optional(), ordem: z.number().default(99),
+    // Repositório do código, quando o link principal é o site do projeto (vira codeRepository no JSON-LD).
+    repo: z.string().url().optional(),
     // Estado do projeto (um <h2> por grupo na página do portfólio).
     grupo: z.enum(['No ar', 'Laboratório aberto', 'Em uso no dia a dia', 'Em construção', 'Em pausa', 'Trabalho']),
     // grupo Trabalho: caso do trabalho na Sioux, em linhas gerais; tem página própria, mas fica fora da lista de laboratórios.
